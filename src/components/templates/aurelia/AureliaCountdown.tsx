@@ -4,10 +4,12 @@ import { Fragment, type ReactNode } from "react";
 import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
 import { AureliaLotus, Reveal } from "@/components/templates/aurelia/AureliaDecor";
 import { useCountdown } from "@/components/templates/shared/useCountdown";
+import DatePickerInput from "@/components/templates/shared/DatePickerInput";
 import {
   AURELIA_COUNTDOWN_LAYOUTS,
   type AureliaCountdownLayout,
 } from "@/components/templates/aurelia/aurelia-layouts";
+import { toDatetimeLocal } from "@/lib/event-date";
 
 function SparkleIcon({ className = "" }: { className?: string }) {
   return (
@@ -54,10 +56,10 @@ export default function AureliaCountdown({
   function renderDateEdit(className = "au-date-edit", lined = false) {
     if (!editing || !onEventDateChange) return null;
     const input = (
-      <input
-        type="datetime-local"
-        value={toLocalInput(eventDateIso)}
-        onChange={(e) => onEventDateChange(e.target.value)}
+      <DatePickerInput
+        value={toDatetimeLocal(eventDateIso)}
+        onChange={onEventDateChange}
+        aria-label="Choose event date and time"
       />
     );
     return (
@@ -220,12 +222,4 @@ export default function AureliaCountdown({
       )}
     </section>
   );
-}
-
-function toLocalInput(iso?: string) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

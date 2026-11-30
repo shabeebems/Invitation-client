@@ -232,12 +232,6 @@ export default function InvitationEditChrome({
       return;
     }
 
-    // Pre-pay draft flow keeps themes local until publish. Existing works still hit the API.
-    if (canPublish && source !== "work") {
-      onThemeChange(themeId, themes);
-      return;
-    }
-
     setThemeSaving(true);
     setThemeError("");
 

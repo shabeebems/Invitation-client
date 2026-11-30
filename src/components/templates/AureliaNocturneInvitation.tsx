@@ -22,20 +22,14 @@ import {
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
-import { type InvitationTemplate, type PendingImage, imageUrl } from "@/lib/api";
+import { type InvitationTemplate, imageUrl } from "@/lib/api";
 
 export default function AureliaNocturneInvitation({
   template,
   editable = false,
-  onPublish,
 }: {
   template: InvitationTemplate;
   editable?: boolean;
-  onPublish?: (
-    draft: InvitationTemplate,
-    images: PendingImage[],
-    orderId?: string
-  ) => Promise<string | undefined | void>;
 }) {
   const [sealed, setSealed] = useState(true);
   const onCoverChange = useCallback((covering: boolean) => setSealed(covering), []);
@@ -71,7 +65,6 @@ export default function AureliaNocturneInvitation({
   } = useInvitationEditor({
     template,
     editable,
-    onPublish,
     sectionFamily: "aurelia",
   });
 

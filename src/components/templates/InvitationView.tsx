@@ -2,16 +2,11 @@
 
 import dynamic from "next/dynamic";
 import BrandLoader from "@/components/brand/BrandLoader";
-import type { InvitationTemplate, PendingImage } from "@/lib/api";
+import type { InvitationTemplate } from "@/lib/api";
 
 type ViewProps = {
   template: InvitationTemplate;
   editable?: boolean;
-  onPublish?: (
-    draft: InvitationTemplate,
-    images: PendingImage[],
-    orderId?: string
-  ) => Promise<string | undefined | void>;
 };
 
 const chunkFallback = () => <BrandLoader label="Opening invitation…" />;
@@ -46,8 +41,8 @@ function matches(template: InvitationTemplate, pattern: RegExp) {
   return pattern.test(slugOf(template));
 }
 
-export default function InvitationView({ template, editable = false, onPublish }: ViewProps) {
-  const props = { template, editable, onPublish };
+export default function InvitationView({ template, editable = false }: ViewProps) {
+  const props = { template, editable };
 
   if (matches(template, /parambil-house/i) || /house\s*warm/i.test(template.categoryName || "")) {
     return <HouseWarmingInvitation {...props} />;

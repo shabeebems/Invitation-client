@@ -135,6 +135,11 @@ export default function RoyalCountdown({
               className="rr-date-picker-input"
               min={minDateTime}
               value={toDatetimeLocal(eventDateIso)}
+              inputMode="none"
+              autoComplete="off"
+              onKeyDown={(event) => event.preventDefault()}
+              onPaste={(event) => event.preventDefault()}
+              onBeforeInput={(event) => event.preventDefault()}
               onChange={(event) => {
                 const next = event.target.value;
                 if (next && !isEventDateAllowed(next)) {

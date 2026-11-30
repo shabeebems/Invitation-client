@@ -9,7 +9,6 @@ import {
   invitationApiBase,
   invitationDoneHref,
   isInvitationLive,
-  rememberPendingImage,
   withImageUrl,
   type AdminUser,
   type GalleryItem,
@@ -17,7 +16,6 @@ import {
   type InvitationTemplate,
   type LocationItem,
   type LoveStoryItem,
-  type PendingImage,
   type ProgramItem,
   type TemplateContent,
 } from "@/lib/api";
@@ -35,8 +33,8 @@ import {
   maxForContentField,
 } from "@/lib/content-limits";
 import { isEventDateAllowed, partsFromEventDate, toEventDateIso } from "@/lib/event-date";
+import { prepareImageForUpload } from "@/lib/prepare-image-upload";
 import { loadSession } from "@/lib/session";
-import { saveUseDraft } from "@/lib/use-draft";
 import {
   resolveEnabledSections,
   sectionsForFamily,
@@ -123,6 +121,9 @@ type ContentTextKey = Exclude<
   "programItems" | "galleryItems" | "loveStoryItems" | "locationItems" | "enabledSections"
 >;
 
+/** Derived from eventDateIso via the date picker — never typed inline. */
+const EVENT_DATE_DISPLAY_KEYS = new Set<ContentTextKey>(["weekday", "day", "monthYear", "time"]);
+
 const emptyGalleryItem = (): GalleryItem => ({
   eyebrow: "Moment",
   title: "New photo",
@@ -148,19 +149,54 @@ const emptyLoveStoryItem = (): LoveStoryItem => ({
   publicId: "",
 });
 
+function draftUsesUrl(draft: InvitationTemplate, url: string): boolean {
+  if (draft.images?.some((image) => image.url === url)) {
+    return true;
+  }
+  if (draft.content.galleryItems?.some((item) => item.url === url)) {
+    return true;
+  }
+  if (draft.content.programItems?.some((item) => item.url === url)) {
+    return true;
+  }
+  if (draft.content.loveStoryItems?.some((item) => item.url === url)) {
+    return true;
+  }
+  return false;
+}
+
+function collectBlobUrls(draft: InvitationTemplate): string[] {
+  const urls = [
+    ...(draft.images || []).map((image) => image.url),
+    ...(draft.content.galleryItems || []).map((item) => item.url),
+    ...(draft.content.programItems || []).map((item) => item.url || ""),
+    ...(draft.content.loveStoryItems || []).map((item) => item.url || ""),
+  ];
+  return urls.filter((url) => url.startsWith("blob:"));
+}
+
+function withoutBlobUrl<T extends { url?: string }>(item: T): T {
+  const url = item.url || "";
+  return url.startsWith("blob:") ? { ...item, url: "" } : item;
+}
+
+/** Never persist ephemeral blob: preview URLs into Mongo. */
+function contentForApi(content: TemplateContent): TemplateContent {
+  return {
+    ...content,
+    galleryItems: content.galleryItems?.map(withoutBlobUrl),
+    programItems: content.programItems?.map(withoutBlobUrl),
+    loveStoryItems: content.loveStoryItems?.map(withoutBlobUrl),
+  };
+}
+
 export function useInvitationEditor({
   template,
   editable = false,
-  onPublish,
   sectionFamily,
 }: {
   template: InvitationTemplate;
   editable?: boolean;
-  onPublish?: (
-    draft: InvitationTemplate,
-    images: PendingImage[],
-    orderId?: string
-  ) => Promise<string | undefined | void>;
   /** Enables section add/remove in the bottom edit bar for this template family. */
   sectionFamily?: TemplateSectionFamily;
 }) {
@@ -172,7 +208,6 @@ export function useInvitationEditor({
   const [previewing, setPreviewing] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
   const [role, setRole] = useState<AdminUser["role"] | undefined>();
-  const pendingImages = useRef<PendingImage[]>([]);
   const draftRef = useRef(draft);
   const savesInFlight = useRef<Promise<boolean>[]>([]);
   const lastSaveOk = useRef(true);
@@ -181,6 +216,15 @@ export function useInvitationEditor({
   useEffect(() => {
     draftRef.current = draft;
   }, [draft]);
+
+  // Free unused blob previews when leaving the editor.
+  useEffect(() => {
+    return () => {
+      for (const url of collectBlobUrls(draftRef.current)) {
+        URL.revokeObjectURL(url);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -203,48 +247,76 @@ export function useInvitationEditor({
     };
   }, [editable, router, template.source, template.userId]);
 
-  function autosaveDraft(nextContent: TemplateContent) {
-    if (!onPublish) {
-      return;
+  function applySavedImage(
+    current: InvitationTemplate,
+    saved: InvitationTemplate,
+    image: SaveImage
+  ): InvitationTemplate {
+    const slot = image.slot || "hero";
+
+    if (slot === "gallery" && image.galleryIndex !== undefined) {
+      const items = [...(current.content.galleryItems || [])];
+      const savedItem = saved.content.galleryItems?.[image.galleryIndex];
+      if (items[image.galleryIndex] && savedItem) {
+        items[image.galleryIndex] = {
+          ...items[image.galleryIndex],
+          url: savedItem.url,
+          publicId: savedItem.publicId || "",
+        };
+      }
+      return { ...current, content: { ...current.content, galleryItems: items } };
     }
 
-    // Pre-pay draft flow: keep editor progress across refresh (text/theme; blob photos still pending).
-    const templateSlug = template.slug;
-    saveUseDraft(templateSlug, {
-      name: draftRef.current.name || template.name,
-      content: clampContent(nextContent),
-      selectedThemeId: draftRef.current.selectedThemeId,
-    });
+    if (slot === "loveStory" && image.loveStoryIndex !== undefined) {
+      const items = [...(current.content.loveStoryItems || [])];
+      const savedItem = saved.content.loveStoryItems?.[image.loveStoryIndex];
+      if (items[image.loveStoryIndex] && savedItem) {
+        items[image.loveStoryIndex] = {
+          ...items[image.loveStoryIndex],
+          url: savedItem.url,
+          publicId: savedItem.publicId || "",
+        };
+      }
+      return { ...current, content: { ...current.content, loveStoryItems: items } };
+    }
+
+    if (slot === "program" && image.programIndex !== undefined) {
+      const items = [...(current.content.programItems || [])];
+      const savedItem = saved.content.programItems?.[image.programIndex];
+      if (items[image.programIndex] && savedItem) {
+        items[image.programIndex] = {
+          ...items[image.programIndex],
+          url: savedItem.url,
+          publicId: savedItem.publicId || "",
+        };
+      }
+      return { ...current, content: { ...current.content, programItems: items } };
+    }
+
+    const savedImage = saved.images?.find((item) => item.slot === slot);
+    if (!savedImage) {
+      return current;
+    }
+
+    const images = [...(current.images || [])];
+    const index = images.findIndex((item) => item.slot === slot);
+    if (index >= 0) {
+      images[index] = { ...images[index], url: savedImage.url, publicId: savedImage.publicId };
+    } else {
+      images.push({ slot, url: savedImage.url, publicId: savedImage.publicId });
+    }
+    return { ...current, images };
   }
 
   async function persist(nextContent: TemplateContent, image?: SaveImage): Promise<boolean> {
-    const safeContent = clampContent(nextContent);
-
-    if (onPublish) {
-      if (image) {
-        pendingImages.current = rememberPendingImage(pendingImages.current, {
-          file: image.file,
-          slot: image.slot || "hero",
-          galleryIndex: image.galleryIndex,
-          loveStoryIndex: image.loveStoryIndex,
-          programIndex: image.programIndex,
-        });
-      }
-      autosaveDraft(safeContent);
-      lastSaveOk.current = true;
-      setStatus("saved");
-      setStatusMessage("");
-      return true;
-    }
-
     setStatus("saving");
-    setStatusMessage("");
+    setStatusMessage(image ? "Uploading photo…" : "");
 
     const body = new FormData();
-    body.append("content", JSON.stringify(safeContent));
+    // Always send content for multipart shape; server ignores it when an image file is present.
+    body.append("content", JSON.stringify(contentForApi(clampContent(nextContent))));
 
     if (image) {
-      body.append("image", image.file);
       body.append("imageSlot", image.slot || "hero");
       if (image.slot === "gallery" && image.galleryIndex !== undefined) {
         body.append("galleryIndex", String(image.galleryIndex));
@@ -255,6 +327,7 @@ export function useInvitationEditor({
       if (image.slot === "program" && image.programIndex !== undefined) {
         body.append("programIndex", String(image.programIndex));
       }
+      body.append("image", image.file);
     }
 
     const request = (async () => {
@@ -273,11 +346,24 @@ export function useInvitationEditor({
 
         const saved = data.template || data.work;
         if (!response.ok || !data.success || !saved) {
-          throw new Error(data.message || "Save failed");
+          const message = data.message || `Save failed (${response.status})`;
+          console.error("[persist]", {
+            status: response.status,
+            message,
+            imageSlot: image?.slot,
+            galleryIndex: image?.galleryIndex,
+            fileType: image?.file?.type,
+            fileName: image?.file?.name,
+            fileSize: image?.file?.size,
+          });
+          throw new Error(message);
         }
 
-        setDraft(saved);
-        draftRef.current = saved;
+        setDraft((prev) => {
+          const next = image ? applySavedImage(prev, saved, image) : saved;
+          draftRef.current = next;
+          return next;
+        });
         lastSaveOk.current = true;
         setStatus("saved");
         setStatusMessage("");
@@ -305,6 +391,10 @@ export function useInvitationEditor({
   }
 
   function commit(key: ContentTextKey, value: string) {
+    if (EVENT_DATE_DISPLAY_KEYS.has(key)) {
+      return;
+    }
+
     const safeValue = clampText(value, maxForContentField(key));
     setDraft((prev) => {
       if ((prev.content[key] || "") === safeValue) {
@@ -348,20 +438,55 @@ export function useInvitationEditor({
     return true;
   }
 
-  function changeImage(file: File, slot: ImageSlot = "hero") {
+  function releasePreviewIfUnused(...urls: string[]) {
+    const draft = draftRef.current;
+    for (const url of urls) {
+      if (url.startsWith("blob:") && !draftUsesUrl(draft, url)) {
+        URL.revokeObjectURL(url);
+      }
+    }
+  }
+
+  function changeImage(rawFile: File, slot: ImageSlot = "hero") {
     const previousImages = draftRef.current.images;
-    const preview = URL.createObjectURL(file);
+    const previousUrl = previousImages?.find((image) => image.slot === slot)?.url || "";
     lastSaveOk.current = false;
     setStatus("saving");
     setStatusMessage("Uploading photo…");
-    setDraft((prev) => ({ ...prev, images: withImageUrl(prev.images, slot, preview) }));
-    void persist(draftRef.current.content, { file, slot }).then((ok) => {
-      URL.revokeObjectURL(preview);
-      if (!ok) {
-        setDraft((prev) => ({ ...prev, images: previousImages }));
-        setStatusMessage("Photo not saved — try again");
+
+    void (async () => {
+      let preview = "";
+      try {
+        const file = await prepareImageForUpload(rawFile);
+        preview = URL.createObjectURL(file);
+        setDraft((prev) => {
+          const next = { ...prev, images: withImageUrl(prev.images, slot, preview) };
+          draftRef.current = next;
+          return next;
+        });
+        const ok = await persist(draftRef.current.content, { file, slot });
+        if (!ok) {
+          setDraft((prev) => {
+            const next = { ...prev, images: previousImages };
+            draftRef.current = next;
+            return next;
+          });
+          if (preview) URL.revokeObjectURL(preview);
+          return;
+        }
+        releasePreviewIfUnused(preview, previousUrl);
+      } catch (error) {
+        lastSaveOk.current = false;
+        setStatus("error");
+        setStatusMessage(error instanceof Error ? error.message : "Could not upload photo");
+        if (preview) URL.revokeObjectURL(preview);
+        setDraft((prev) => {
+          const next = { ...prev, images: previousImages };
+          draftRef.current = next;
+          return next;
+        });
       }
-    });
+    })();
   }
 
   async function finishEditing() {
@@ -388,29 +513,49 @@ export function useInvitationEditor({
     });
   }
 
-  function changeGalleryImage(index: number, file: File) {
+  function changeGalleryImage(index: number, rawFile: File) {
     const previousItems = draftRef.current.content.galleryItems || [];
-    const preview = URL.createObjectURL(file);
+    const previousUrl = previousItems[index]?.url || "";
     lastSaveOk.current = false;
     setStatus("saving");
     setStatusMessage("Uploading photo…");
-    setDraft((prev) => {
-      const items = [...(prev.content.galleryItems || [])];
-      const item = items[index] || emptyGalleryItem();
-      items[index] = { ...item, url: preview };
-      const nextContent = { ...prev.content, galleryItems: items };
-      void persist(nextContent, { file, slot: "gallery", galleryIndex: index }).then((ok) => {
-        URL.revokeObjectURL(preview);
+
+    void (async () => {
+      let preview = "";
+      try {
+        const file = await prepareImageForUpload(rawFile);
+        preview = URL.createObjectURL(file);
+        let nextContent: TemplateContent = draftRef.current.content;
+        setDraft((prev) => {
+          const items = [...(prev.content.galleryItems || [])];
+          const item = items[index] || emptyGalleryItem();
+          items[index] = { ...item, url: preview };
+          nextContent = { ...prev.content, galleryItems: items };
+          const next = { ...prev, content: nextContent };
+          draftRef.current = next;
+          return next;
+        });
+        const ok = await persist(nextContent, { file, slot: "gallery", galleryIndex: index });
         if (!ok) {
-          setDraft((current) => ({
-            ...current,
-            content: { ...current.content, galleryItems: previousItems },
-          }));
-          setStatusMessage("Photo not saved — try again");
+          setDraft((current) => {
+            const reverted = {
+              ...current,
+              content: { ...current.content, galleryItems: previousItems },
+            };
+            draftRef.current = reverted;
+            return reverted;
+          });
+          if (preview) URL.revokeObjectURL(preview);
+          return;
         }
-      });
-      return { ...prev, content: nextContent };
-    });
+        releasePreviewIfUnused(preview, previousUrl);
+      } catch (error) {
+        lastSaveOk.current = false;
+        setStatus("error");
+        setStatusMessage(error instanceof Error ? error.message : "Could not upload photo");
+        if (preview) URL.revokeObjectURL(preview);
+      }
+    })();
   }
 
   function commitGalleryItem(index: number, key: keyof Pick<GalleryItem, "eyebrow" | "title" | "caption">, value: string) {
@@ -587,29 +732,49 @@ export function useInvitationEditor({
     persistLocations((draft.content.locationItems || []).filter((_, itemIndex) => itemIndex !== index));
   }
 
-  function changeProgramImage(index: number, file: File) {
+  function changeProgramImage(index: number, rawFile: File) {
     const previousItems = draftRef.current.content.programItems || [];
-    const preview = URL.createObjectURL(file);
+    const previousUrl = previousItems[index]?.url || "";
     lastSaveOk.current = false;
     setStatus("saving");
     setStatusMessage("Uploading photo…");
-    setDraft((prev) => {
-      const items = [...(prev.content.programItems || [])];
-      if (!items[index]) return prev;
-      items[index] = { ...items[index], url: preview };
-      const nextContent = { ...prev.content, programItems: items };
-      void persist(nextContent, { file, slot: "program", programIndex: index }).then((ok) => {
-        URL.revokeObjectURL(preview);
+
+    void (async () => {
+      let preview = "";
+      try {
+        const file = await prepareImageForUpload(rawFile);
+        preview = URL.createObjectURL(file);
+        let nextContent: TemplateContent = draftRef.current.content;
+        setDraft((prev) => {
+          const items = [...(prev.content.programItems || [])];
+          if (!items[index]) return prev;
+          items[index] = { ...items[index], url: preview };
+          nextContent = { ...prev.content, programItems: items };
+          const next = { ...prev, content: nextContent };
+          draftRef.current = next;
+          return next;
+        });
+        const ok = await persist(nextContent, { file, slot: "program", programIndex: index });
         if (!ok) {
-          setDraft((current) => ({
-            ...current,
-            content: { ...current.content, programItems: previousItems },
-          }));
-          setStatusMessage("Photo not saved — try again");
+          setDraft((current) => {
+            const reverted = {
+              ...current,
+              content: { ...current.content, programItems: previousItems },
+            };
+            draftRef.current = reverted;
+            return reverted;
+          });
+          if (preview) URL.revokeObjectURL(preview);
+          return;
         }
-      });
-      return { ...prev, content: nextContent };
-    });
+        releasePreviewIfUnused(preview, previousUrl);
+      } catch (error) {
+        lastSaveOk.current = false;
+        setStatus("error");
+        setStatusMessage(error instanceof Error ? error.message : "Could not upload photo");
+        if (preview) URL.revokeObjectURL(preview);
+      }
+    })();
   }
 
   function commitProgramItem(index: number, key: keyof ProgramItem, value: string) {
@@ -684,72 +849,74 @@ export function useInvitationEditor({
     persistLoveStory(current.filter((_, itemIndex) => itemIndex !== index));
   }
 
-  function changeLoveStoryImage(index: number, file: File) {
+  function changeLoveStoryImage(index: number, rawFile: File) {
     const previousItems = draftRef.current.content.loveStoryItems || [];
-    const preview = URL.createObjectURL(file);
+    const previousUrl = previousItems[index]?.url || "";
     lastSaveOk.current = false;
     setStatus("saving");
     setStatusMessage("Uploading photo…");
-    setDraft((prev) => {
-      const items = ensureLoveStoryItems(prev.content.loveStoryItems, index + 1);
-      items[index] = { ...items[index], url: preview };
-      const nextContent = { ...prev.content, loveStoryItems: items };
-      void persist(nextContent, { file, slot: "loveStory", loveStoryIndex: index }).then((ok) => {
-        URL.revokeObjectURL(preview);
+
+    void (async () => {
+      let preview = "";
+      try {
+        const file = await prepareImageForUpload(rawFile);
+        preview = URL.createObjectURL(file);
+        let nextContent: TemplateContent = draftRef.current.content;
+        setDraft((prev) => {
+          const items = ensureLoveStoryItems(prev.content.loveStoryItems, index + 1);
+          items[index] = { ...items[index], url: preview };
+          nextContent = { ...prev.content, loveStoryItems: items };
+          const next = { ...prev, content: nextContent };
+          draftRef.current = next;
+          return next;
+        });
+        const ok = await persist(nextContent, { file, slot: "loveStory", loveStoryIndex: index });
         if (!ok) {
-          setDraft((current) => ({
-            ...current,
-            content: { ...current.content, loveStoryItems: previousItems },
-          }));
-          setStatusMessage("Photo not saved — try again");
+          setDraft((current) => {
+            const reverted = {
+              ...current,
+              content: { ...current.content, loveStoryItems: previousItems },
+            };
+            draftRef.current = reverted;
+            return reverted;
+          });
+          if (preview) URL.revokeObjectURL(preview);
+          return;
         }
-      });
-      return { ...prev, content: nextContent };
-    });
+        releasePreviewIfUnused(preview, previousUrl);
+      } catch (error) {
+        lastSaveOk.current = false;
+        setStatus("error");
+        setStatusMessage(error instanceof Error ? error.message : "Could not upload photo");
+        if (preview) URL.revokeObjectURL(preview);
+      }
+    })();
   }
 
-  async function publish(orderId?: string) {
+  async function publish(_orderId?: string) {
     if (publishing) {
       return;
     }
 
-    // Unpaid existing work: payment modal already linked/published via workSlug.
-    if (!onPublish) {
-      if (draft.source !== "work" || isInvitationLive(draft)) {
-        return;
-      }
-
-      setPublishing(true);
-      setStatus("saving");
-
-      try {
-        const ok = await flushSaves();
-        if (!ok) {
-          throw new Error("Could not save before publishing");
-        }
-
-        markNavigationStart();
-        router.push(
-          role === "admin" ? `/${draft.slug}` : `/user/published/${draft.slug}`
-        );
-        return draft.slug;
-      } catch (err) {
-        setStatus("error");
-        setPublishing(false);
-        throw err;
-      }
+    // Payment modal already marked the work paid via workSlug; finish by flushing + redirect.
+    if (draft.source !== "work" || isInvitationLive(draft)) {
+      return;
     }
 
     setPublishing(true);
     setStatus("saving");
 
     try {
-      const slug = await onPublish(
-        { ...draft, content: clampContent(draft.content) },
-        pendingImages.current,
-        orderId
+      const ok = await flushSaves();
+      if (!ok) {
+        throw new Error("Could not save before publishing");
+      }
+
+      markNavigationStart();
+      router.push(
+        role === "admin" ? `/${draft.slug}` : `/user/published/${draft.slug}`
       );
-      return typeof slug === "string" ? slug : undefined;
+      return draft.slug;
     } catch (err) {
       setStatus("error");
       setPublishing(false);
@@ -757,8 +924,7 @@ export function useInvitationEditor({
     }
   }
 
-  const canPublish =
-    Boolean(onPublish) || (draft.source === "work" && !isInvitationLive(draft));
+  const canPublish = draft.source === "work" && !isInvitationLive(draft);
 
   function field(key: ContentTextKey, className = "", multiline = false) {
     const raw = draft.content[key];
@@ -770,10 +936,11 @@ export function useInvitationEditor({
           ? "View full gallery"
           : "";
     const value = typeof raw === "string" && raw.trim().length > 0 ? raw : defaultValue;
+    const canEdit = editing && !EVENT_DATE_DISPLAY_KEYS.has(key);
     return (
       <EditableField
         value={value}
-        editable={editing}
+        editable={canEdit}
         className={className}
         multiline={multiline}
         maxLength={maxForContentField(key)}
@@ -861,13 +1028,6 @@ export function useInvitationEditor({
             themes,
           };
           draftRef.current = next;
-          if (onPublish) {
-            saveUseDraft(template.slug, {
-              name: next.name || template.name,
-              content: clampContent(next.content),
-              selectedThemeId,
-            });
-          }
           return next;
         });
         setStatus("saved");

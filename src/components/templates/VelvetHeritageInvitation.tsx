@@ -16,7 +16,7 @@ import {
 } from "@/components/templates/royal/AmbianceEffects";
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
-import { type InvitationTemplate, type PendingImage, imageUrl } from "@/lib/api";
+import { type InvitationTemplate, imageUrl } from "@/lib/api";
 import { buildWeddingShareMessage } from "@/lib/share-message";
 import { useShareMessage } from "@/components/templates/shared/useShareMessage";
 
@@ -25,15 +25,9 @@ const SHARE_OPTIONS = { occasion: "wedding", closing: "We would be honored to ha
 export default function VelvetHeritageInvitation({
   template,
   editable = false,
-  onPublish,
 }: {
   template: InvitationTemplate;
   editable?: boolean;
-  onPublish?: (
-    draft: InvitationTemplate,
-    images: PendingImage[],
-    orderId?: string
-  ) => Promise<string | undefined | void>;
 }) {
   const [sealed, setSealed] = useState(true);
   const onCoverChange = useCallback((covering: boolean) => setSealed(covering), []);
@@ -65,7 +59,6 @@ export default function VelvetHeritageInvitation({
   } = useInvitationEditor({
     template,
     editable,
-    onPublish,
     sectionFamily: "velvet",
   });
   const hideShare = previewing || payOpen;

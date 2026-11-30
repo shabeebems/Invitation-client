@@ -3,7 +3,12 @@
 import { FormEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type InvitationTemplate, type TemplateContent } from "@/lib/api";
+import {
+  createWork,
+  invitationEditHref,
+  type InvitationTemplate,
+  type TemplateContent,
+} from "@/lib/api";
 import { cormorant } from "@/lib/fonts";
 import {
   EVENT_DATE_TOO_SOON_MESSAGE,
@@ -13,7 +18,6 @@ import {
   partsFromEventDate,
 } from "@/lib/event-date";
 import { markNavigationStart } from "@/lib/navigation-busy";
-import { saveUseDraft } from "@/lib/use-draft";
 
 type DetailField = {
   key: keyof TemplateContent;
@@ -152,6 +156,11 @@ function EventDateField({
         type="datetime-local"
         min={minDatetimeLocal()}
         value={value}
+        inputMode="none"
+        autoComplete="off"
+        onKeyDown={(event) => event.preventDefault()}
+        onPaste={(event) => event.preventDefault()}
+        onBeforeInput={(event) => event.preventDefault()}
         onChange={(event) => onChange(event.target.value)}
         tabIndex={-1}
         aria-hidden="true"
@@ -168,6 +177,7 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
   const [name, setName] = useState("");
   const [details, setDetails] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   function setEventDate(value: string) {
     if (value && !isEventDateAllowed(value)) {
@@ -186,6 +196,10 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
+
+    if (submitting) {
+      return;
+    }
 
     if (!name.trim()) {
       setError("Invitation title is required");
@@ -210,6 +224,7 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
     }
 
     setError("");
+    setSubmitting(true);
 
     const payload: Record<string, string> = {};
 
@@ -237,12 +252,21 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
       payload.time = derived.time;
     }
 
-    saveUseDraft(template.slug, {
-      name: name.trim(),
-      content: payload as Partial<TemplateContent>,
-    });
-    markNavigationStart();
-    router.push(`/user/use/${template.slug}/edit`);
+    try {
+      const work = await createWork({
+        name: name.trim(),
+        categoryId: template.categoryId,
+        templateId: template.id,
+        selectedThemeId: template.selectedThemeId,
+        details: payload,
+      });
+
+      markNavigationStart();
+      router.push(invitationEditHref(work, "customer"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not create invitation");
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -267,6 +291,7 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
             onChange={(event) => setName(event.target.value)}
             className={inputClass}
             placeholder="Give this invitation a name"
+            disabled={submitting}
           />
         </label>
 
@@ -296,6 +321,7 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
                 <input
                   required={field.required}
                   readOnly={field.readOnly}
+                  disabled={submitting}
                   type={field.type || "text"}
                   inputMode={field.type === "tel" ? "tel" : undefined}
                   autoComplete={field.type === "tel" ? "tel" : undefined}
@@ -335,9 +361,10 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
         </Link>
         <button
           type="submit"
-          className="h-10 rounded-md bg-[#173a2c] px-5 text-[13px] font-semibold text-[#fbf6ea] transition-colors hover:bg-[#245440]"
+          disabled={submitting}
+          className="h-10 rounded-md bg-[#173a2c] px-5 text-[13px] font-semibold text-[#fbf6ea] transition-colors hover:bg-[#245440] disabled:cursor-wait disabled:opacity-70"
         >
-          Continue to editor
+          {submitting ? "Creating…" : "Continue to editor"}
         </button>
       </div>
     </form>

@@ -5,10 +5,12 @@ import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/L
 import { CreamPh, DiamondRule, Reveal } from "@/components/templates/cream/CreamDecor";
 import { CreamBlossomSpray, CreamLeafSprig } from "@/components/templates/cream/CreamWelcomeArt";
 import { useCountdown } from "@/components/templates/shared/useCountdown";
+import DatePickerInput from "@/components/templates/shared/DatePickerInput";
 import {
   CREAM_COUNTDOWN_LAYOUTS,
   type CreamCountdownLayout,
 } from "@/components/templates/cream/cream-layouts";
+import { toDatetimeLocal } from "@/lib/event-date";
 
 const MONTHS = [
   "January",
@@ -104,10 +106,10 @@ export default function CreamCountdown({
     return editing && onEventDateChange ? (
       <label className="ce-date-edit ce-ct-date-edit">
         Event date
-        <input
-          type="datetime-local"
-          value={toLocalInput(eventDateIso)}
-          onChange={(e) => onEventDateChange(e.target.value)}
+        <DatePickerInput
+          value={toDatetimeLocal(eventDateIso)}
+          onChange={onEventDateChange}
+          aria-label="Choose event date and time"
         />
       </label>
     ) : null;
@@ -355,12 +357,4 @@ export default function CreamCountdown({
       ) : null}
     </section>
   );
-}
-
-function toLocalInput(iso?: string) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

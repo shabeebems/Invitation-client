@@ -13,7 +13,6 @@ import { useInvitationEditor } from "@/components/templates/useInvitationEditor"
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import {
   type InvitationTemplate,
-  type PendingImage,
   type ProgramItem,
   imageUrl,
 } from "@/lib/api";
@@ -29,15 +28,9 @@ import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-section
 export default function HouseWarmingInvitation({
   template,
   editable = false,
-  onPublish,
 }: {
   template: InvitationTemplate;
   editable?: boolean;
-  onPublish?: (
-    draft: InvitationTemplate,
-    images: PendingImage[],
-    orderId?: string
-  ) => Promise<string | undefined | void>;
 }) {
   const {
     draft,
@@ -59,7 +52,6 @@ export default function HouseWarmingInvitation({
   } = useInvitationEditor({
     template,
     editable,
-    onPublish,
     sectionFamily: "house",
   });
   const ambianceEffect = normalizeAmbianceEffect(content.ambianceEffect, "house");

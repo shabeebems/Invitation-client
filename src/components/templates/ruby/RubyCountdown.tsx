@@ -4,10 +4,12 @@ import { Fragment, type ReactNode } from "react";
 import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
 import { Reveal, SectionTitle } from "@/components/templates/ruby/RubyDecor";
 import { useCountdown } from "@/components/templates/shared/useCountdown";
+import DatePickerInput from "@/components/templates/shared/DatePickerInput";
 import {
   RUBY_COUNTDOWN_LAYOUTS,
   type RubyCountdownLayout,
 } from "@/components/templates/ruby/ruby-layouts";
+import { toDatetimeLocal } from "@/lib/event-date";
 
 const RINGS = [
   { key: "days" as const, label: "DAYS", max: 365 },
@@ -248,10 +250,10 @@ export default function RubyCountdown({
     editing && onEventDateChange ? (
       <label className="rb-date-edit">
         Event date
-        <input
-          type="datetime-local"
-          value={toLocalInput(eventDateIso)}
-          onChange={(e) => onEventDateChange(e.target.value)}
+        <DatePickerInput
+          value={toDatetimeLocal(eventDateIso)}
+          onChange={onEventDateChange}
+          aria-label="Choose event date and time"
         />
       </label>
     ) : null;
@@ -475,12 +477,4 @@ export default function RubyCountdown({
       ) : null}
     </section>
   );
-}
-
-function toLocalInput(iso?: string) {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

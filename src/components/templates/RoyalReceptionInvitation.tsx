@@ -14,7 +14,7 @@ import RoyalLocation from "@/components/templates/royal/RoyalLocation";
 import RoyalFooter from "@/components/templates/royal/RoyalFooter";
 import { normalizeAmbianceEffect, SiteAmbiance } from "@/components/templates/royal/AmbianceEffects";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
-import { type InvitationTemplate, type PendingImage, imageUrl } from "@/lib/api";
+import { type InvitationTemplate, imageUrl } from "@/lib/api";
 import { buildWeddingShareMessage } from "@/lib/share-message";
 import { useShareMessage } from "@/components/templates/shared/useShareMessage";
 
@@ -23,15 +23,9 @@ const SHARE_OPTIONS = { occasion: "wedding reception", closing: "Please join us 
 export default function RoyalReceptionInvitation({
   template,
   editable = false,
-  onPublish,
 }: {
   template: InvitationTemplate;
   editable?: boolean;
-  onPublish?: (
-    draft: InvitationTemplate,
-    images: PendingImage[],
-    orderId?: string
-  ) => Promise<string | undefined | void>;
 }) {
   const [sealed, setSealed] = useState(true);
   const onCoverChange = useCallback((covering: boolean) => setSealed(covering), []);
@@ -66,7 +60,6 @@ export default function RoyalReceptionInvitation({
   } = useInvitationEditor({
     template,
     editable,
-    onPublish,
     sectionFamily: "royal",
   });
   const hideShare = previewing || payOpen;

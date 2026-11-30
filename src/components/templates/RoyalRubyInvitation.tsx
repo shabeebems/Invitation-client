@@ -20,20 +20,14 @@ import {
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
-import { imageUrl, type InvitationTemplate, type PendingImage } from "@/lib/api";
+import { imageUrl, type InvitationTemplate } from "@/lib/api";
 
 export default function RoyalRubyInvitation({
   template,
   editable = false,
-  onPublish,
 }: {
   template: InvitationTemplate;
   editable?: boolean;
-  onPublish?: (
-    draft: InvitationTemplate,
-    images: PendingImage[],
-    orderId?: string
-  ) => Promise<string | undefined | void>;
 }) {
   const [sealed, setSealed] = useState(true);
   const onCoverChange = useCallback((covering: boolean) => setSealed(covering), []);
@@ -65,7 +59,6 @@ export default function RoyalRubyInvitation({
   } = useInvitationEditor({
     template,
     editable,
-    onPublish,
     sectionFamily: "ruby",
   });
 

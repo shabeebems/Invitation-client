@@ -23,7 +23,6 @@ import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-section
 import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
 import {
   type InvitationTemplate,
-  type PendingImage,
   type ImageSlot,
   imageUrl,
 } from "@/lib/api";
@@ -31,15 +30,9 @@ import {
 export default function BotanicalScriptInvitation({
   template,
   editable = false,
-  onPublish,
 }: {
   template: InvitationTemplate;
   editable?: boolean;
-  onPublish?: (
-    draft: InvitationTemplate,
-    images: PendingImage[],
-    orderId?: string
-  ) => Promise<string | undefined | void>;
 }) {
   const [sealed, setSealed] = useState(true);
   const onCoverChange = useCallback((covering: boolean) => setSealed(covering), []);
@@ -73,7 +66,6 @@ export default function BotanicalScriptInvitation({
   } = useInvitationEditor({
     template,
     editable,
-    onPublish,
     sectionFamily: "botanical",
   });
 

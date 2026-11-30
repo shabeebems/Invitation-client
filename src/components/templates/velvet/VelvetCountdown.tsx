@@ -128,6 +128,11 @@ export default function VelvetCountdown({
         className="vh-cd-date-input"
         min={minDateTime}
         value={toDatetimeLocal(eventDateIso || "")}
+        inputMode="none"
+        autoComplete="off"
+        onKeyDown={(event) => event.preventDefault()}
+        onPaste={(event) => event.preventDefault()}
+        onBeforeInput={(event) => event.preventDefault()}
         onChange={(event) => {
           const value = event.target.value;
           if (!isEventDateAllowed(value)) {
