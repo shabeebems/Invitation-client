@@ -50,3 +50,10 @@ html[data-nav-busy="1"] {
 html[data-nav-busy="1"] a[href] {
   pointer-events: none;
 }
+
+/* Invitation copy — keep long unbroken strings inside the layout */
+.invite-text {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

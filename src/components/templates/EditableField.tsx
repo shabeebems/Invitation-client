@@ -77,14 +77,16 @@ export default function EditableField({
     onCommit(readValue());
   }
 
+  const classes = `${className} invite-text${editable ? " editable-field" : ""}`.trim();
+
   if (!editable) {
-    return <span className={className}>{value}</span>;
+    return <span className={classes}>{value}</span>;
   }
 
   return (
     <span
       ref={ref}
-      className={`${className} editable-field`.trim()}
+      className={classes}
       contentEditable
       role="textbox"
       aria-multiline={multiline || undefined}

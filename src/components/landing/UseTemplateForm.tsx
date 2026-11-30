@@ -1,12 +1,13 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type InvitationTemplate, type TemplateContent } from "@/lib/api";
 import { cormorant } from "@/lib/fonts";
 import {
   EVENT_DATE_TOO_SOON_MESSAGE,
+  formatEventDateDisplay,
   isEventDateAllowed,
   minDatetimeLocal,
   partsFromEventDate,
@@ -100,6 +101,65 @@ function detailFieldsFor(categoryName: string): DetailField[] {
 
 const inputClass =
   "mt-1.5 h-10 w-full rounded-md border border-[#ddd1bb] bg-[#fffdf8] px-3 text-sm text-[#173a2c] outline-none transition-[border-color,box-shadow] placeholder:text-[#b7b9b1] focus:border-[#173a2c] focus:shadow-[0_0_0_3px_rgba(23,58,44,0.1)]";
+
+function EventDateField({
+  label,
+  required,
+  value,
+  onChange,
+}: {
+  label: string;
+  required?: boolean;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function openPicker() {
+    const input = inputRef.current;
+    if (!input) {
+      return;
+    }
+
+    try {
+      if (typeof input.showPicker === "function") {
+        void input.showPicker();
+        return;
+      }
+    } catch {
+      // Fall through when the browser blocks showPicker outside a direct gesture.
+    }
+
+    input.focus();
+    input.click();
+  }
+
+  return (
+    <span className="relative mt-1.5 block">
+      <button
+        type="button"
+        className={`${inputClass} mt-0 flex w-full cursor-pointer items-center text-left ${
+          value ? "text-[#173a2c]" : "text-[#b7b9b1]"
+        }`}
+        onClick={openPicker}
+        aria-label={label}
+      >
+        {formatEventDateDisplay(value) || "Choose date and time"}
+      </button>
+      <input
+        ref={inputRef}
+        required={required}
+        type="datetime-local"
+        min={minDatetimeLocal()}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        tabIndex={-1}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
+      />
+    </span>
+  );
+}
 
 export default function UseTemplateForm({ template }: { template: InvitationTemplate }) {
   const router = useRouter();
@@ -225,31 +285,36 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
                 </span>
                 {field.hint ? <span className="text-[11px] font-normal text-[#8d8f87]">{field.hint}</span> : null}
               </span>
-              <input
-                required={field.required}
-                readOnly={field.readOnly}
-                type={field.type || "text"}
-                inputMode={field.type === "tel" ? "tel" : undefined}
-                autoComplete={field.type === "tel" ? "tel" : undefined}
-                maxLength={field.type === "tel" ? 20 : undefined}
-                placeholder={field.placeholder}
-                min={field.type === "datetime-local" ? minDatetimeLocal() : undefined}
-                value={details[field.key] || ""}
-                onChange={(event) => {
-                  if (field.key === "eventDateIso") {
-                    setEventDate(event.target.value);
-                    return;
-                  }
-
-                  setDetails((current) => ({
-                    ...current,
-                    [field.key]: event.target.value,
-                  }));
-                }}
-                className={`${inputClass} ${
-                  field.readOnly ? "cursor-default border-[#e5dac7] bg-[#efe8da] text-[#686d65] focus:border-[#e5dac7] focus:shadow-none" : ""
-                }`}
-              />
+              {field.type === "datetime-local" ? (
+                <EventDateField
+                  label={field.label}
+                  required={field.required}
+                  value={details[field.key] || ""}
+                  onChange={setEventDate}
+                />
+              ) : (
+                <input
+                  required={field.required}
+                  readOnly={field.readOnly}
+                  type={field.type || "text"}
+                  inputMode={field.type === "tel" ? "tel" : undefined}
+                  autoComplete={field.type === "tel" ? "tel" : undefined}
+                  maxLength={field.type === "tel" ? 20 : undefined}
+                  placeholder={field.placeholder}
+                  value={details[field.key] || ""}
+                  onChange={(event) => {
+                    setDetails((current) => ({
+                      ...current,
+                      [field.key]: event.target.value,
+                    }));
+                  }}
+                  className={`${inputClass} ${
+                    field.readOnly
+                      ? "cursor-default border-[#e5dac7] bg-[#efe8da] text-[#686d65] focus:border-[#e5dac7] focus:shadow-none"
+                      : ""
+                  }`}
+                />
+              )}
             </label>
           ))}
         </div>

@@ -279,14 +279,17 @@ body:has(.royal-invitation.palette-emerald) {
   }
 }
 
+.royal-invitation .invite-text {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .royal-invitation .editable-field {
   cursor: text;
   border-radius: 4px;
   outline: 1px dashed transparent;
   outline-offset: 3px;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  max-width: 100%;
 }
 
 .royal-invitation .rr-section-intro,

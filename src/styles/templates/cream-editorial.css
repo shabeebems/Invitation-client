@@ -620,17 +620,23 @@ body:has(.cream-editorial) {
 
 .ce-hx-names {
   margin: clamp(1rem, 2.4vw, 1.5rem) 0 0;
+  max-width: 100%;
+  min-width: 0;
   font-family: var(--ce-serif);
   font-weight: 300;
   font-size: clamp(3.2rem, 13vw, 5.8rem);
   line-height: 1.02;
   letter-spacing: -0.015em;
   color: var(--hx-ink);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ce-hx-names > span {
   display: block;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ce-hx-names em {
@@ -640,8 +646,11 @@ body:has(.cream-editorial) {
 
 .ce-hx-script {
   margin: clamp(0.7rem, 2vw, 1.3rem) 0 0;
+  max-width: 100%;
   font: 400 clamp(2.1rem, 6vw, 3.2rem) / 1.1 var(--font-allura), cursive;
   color: color-mix(in srgb, var(--ce-gold) 85%, var(--ce-ivory));
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ce-hx-meta {
@@ -770,8 +779,11 @@ body:has(.cream-editorial) {
 
 .ce-hx-note {
   margin: 0;
+  max-width: 100%;
   font: italic 300 clamp(1.3rem, 2vw, 1.7rem) / 1.35 var(--ce-serif);
   color: var(--ce-soft);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ce-hx-rule {
@@ -1759,15 +1771,19 @@ body:has(.cream-editorial) {
 
 .ce-cx-pp-label {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: clamp(0.6rem, 1.2vw, 1rem);
+  max-width: min(100%, 28rem);
   margin: 0;
   padding: 0.55rem clamp(1.2rem, 2.4vw, 2rem) 0.85rem;
   background: color-mix(in srgb, #fff 55%, var(--ce-ivory));
   clip-path: polygon(0 6%, 12% 0, 30% 5%, 52% 1%, 74% 4%, 100% 0, 98% 52%, 100% 96%, 78% 100%, 55% 95%, 30% 100%, 8% 96%, 1% 100%, 2% 50%);
   font: 400 clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem) / 1 var(--font-allura), cursive;
   color: color-mix(in srgb, var(--ce-gold) 82%, var(--ce-brown));
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .ce-cx-pp-label > span:first-child {

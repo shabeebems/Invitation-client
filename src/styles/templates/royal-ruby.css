@@ -1168,12 +1168,18 @@ body:has(.royal-ruby) {
   font-size: clamp(70px, 20vw, 190px);
   line-height: 1;
   margin: 6px 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .rb-nm > span {
   display: block;
+  max-width: 100%;
   clip-path: inset(-20% 100% -20% 0);
   padding: 0 0.15em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .rb-nm .rb-am {

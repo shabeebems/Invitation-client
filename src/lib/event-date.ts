@@ -59,6 +59,36 @@ function formatClock(date: Date) {
   return `${String(h12).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${ampm}`;
 }
 
+const SHORT_MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+/** Visible form label, e.g. `10 Jan 2027, 07:41 PM`. */
+export function formatEventDateDisplay(value: string) {
+  if (!value) {
+    return "";
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  const month = SHORT_MONTHS[date.getMonth()];
+  return `${date.getDate()} ${month} ${date.getFullYear()}, ${formatClock(date)}`;
+}
+
 export type EventDateParts = {
   weekday: string;
   day: string;

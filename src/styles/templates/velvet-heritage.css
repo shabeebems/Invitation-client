@@ -987,6 +987,9 @@ body.vh-lock {
   color: var(--vh-bur);
   line-height: 1.1;
   margin: 0.8rem 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .vh-hero-amp {

@@ -1336,6 +1336,9 @@ body:has(.botanical-script.palette-twilight) {
   font-size: clamp(2.85rem, 6.5vw, 5rem);
   line-height: 0.95;
   margin: 0.75rem 0 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .bs-hero-amp {

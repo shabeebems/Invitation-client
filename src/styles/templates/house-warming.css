@@ -250,14 +250,17 @@ body:has(.house-warming.palette-sage.is-sealed) {
   box-shadow: 0 10px 25px #128c7e66, 0 2px 8px #00000026;
 }
 
+.house-warming .invite-text {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 .house-warming .editable-field {
   cursor: text;
   border-radius: 4px;
   outline: 1px dashed transparent;
   outline-offset: 3px;
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  max-width: 100%;
 }
 
 .house-warming .editable-field:hover,
