@@ -82,6 +82,23 @@ function settle(user: AdminUser | null) {
 
 let pendingSession: Promise<AdminUser | null> | null = null;
 
+export const SESSION_REFRESH_EVENT = "stk:session-refresh";
+
+/** Tell open tabs/nav to re-fetch /me (e.g. after email verification). */
+export function requestSessionRefresh() {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  window.dispatchEvent(new Event(SESSION_REFRESH_EVENT));
+
+  try {
+    localStorage.setItem(SESSION_REFRESH_EVENT, String(Date.now()));
+  } catch {
+    // private mode / blocked storage — in-tab event above is enough
+  }
+}
+
 export function loadSession(): Promise<AdminUser | null> {
   if (!pendingSession) {
     pendingSession = resolveSession()

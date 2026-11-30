@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { imageUrl, type AdminUser, type InvitationTemplate } from "@/lib/api";
+import { imageUrl, type InvitationTemplate } from "@/lib/api";
 import "./landing.css";
-import { homeFor, loadSession } from "@/lib/session";
+import { homeFor } from "@/lib/session";
+import { useSessionUser } from "@/lib/use-session-user";
 import { BRAND_NAME } from "@/lib/brand";
 import BrandMark from "@/components/brand/BrandMark";
 import BrandWordmark from "@/components/brand/BrandWordmark";
@@ -51,33 +52,13 @@ function thumbnailFor(template: InvitationTemplate) {
 export default function LandingNav({ templates = [] }: { templates?: InvitationTemplate[] }) {
   const pathname = usePathname();
   const onHome = pathname === "/";
-  const [user, setUser] = useState<AdminUser | null>(null);
-  const [checked, setChecked] = useState(false);
+  const { user, checked } = useSessionUser();
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState<LinkId | null>(onHome ? "home" : null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      const next = await loadSession();
-
-      if (!cancelled) {
-        setUser(next);
-        setChecked(true);
-      }
-    }
-
-    void load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

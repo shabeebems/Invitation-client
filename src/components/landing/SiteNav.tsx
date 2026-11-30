@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import type { AdminUser } from "@/lib/api";
-import { homeFor, loadSession } from "@/lib/session";
+import { homeFor } from "@/lib/session";
+import { useSessionUser } from "@/lib/use-session-user";
 import ProfileMenu from "./ProfileMenu";
 import VerifyEmailBanner from "./VerifyEmailBanner";
 import BrandMark from "@/components/brand/BrandMark";
@@ -11,29 +10,7 @@ import BrandWordmark from "@/components/brand/BrandWordmark";
 import { BRAND_NAME } from "@/lib/brand";
 
 export default function SiteNav() {
-  const [user, setUser] = useState<AdminUser | null>(null);
-  const [checked, setChecked] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function load() {
-      const next = await loadSession();
-
-      if (cancelled) {
-        return;
-      }
-
-      setUser(next);
-      setChecked(true);
-    }
-
-    void load();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { user, checked } = useSessionUser();
 
   return (
     <header className="sticky top-0 z-20 border-b border-[#e8dfd0]/90 bg-[#f5efe4]/90 backdrop-blur">

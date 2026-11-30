@@ -18,10 +18,7 @@ import CreamFaq from "@/components/templates/cream/CreamFaq";
 import CreamFinal from "@/components/templates/cream/CreamFinal";
 import CreamFooter from "@/components/templates/cream/CreamFooter";
 import { CreamGrain } from "@/components/templates/cream/CreamDecor";
-import {
-  SiteAmbiance,
-  normalizeAmbianceEffect as normalizeRoyalAmbiance,
-} from "@/components/templates/royal/AmbianceEffects";
+import CreamAmbiance from "@/components/templates/cream/CreamAmbiance";
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { MAX_LOVE_STORY_ITEMS, MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
@@ -91,9 +88,7 @@ export default function CreamEditorialInvitation({
   const venueImageUrl = imageUrl(draft.images, "story");
   const countdownImageUrl = imageUrl(draft.images, "countdown");
 
-  const ambianceEffect = normalizeRoyalAmbiance(
-    normalizeAmbianceEffect(content.ambianceEffect, "cream")
-  );
+  const ambianceEffect = normalizeAmbianceEffect(content.ambianceEffect, "cream");
   const enabled = useMemo(
     () => resolveEnabledSections("cream", content.enabledSections),
     [content.enabledSections]
@@ -260,7 +255,7 @@ export default function CreamEditorialInvitation({
       />
 
       <div className="ce-site" aria-hidden={sealed || undefined} inert={sealed || undefined}>
-        <SiteAmbiance effect={ambianceEffect} />
+        <CreamAmbiance effect={ambianceEffect} />
         <CreamNav
           logo={
             <>

@@ -6695,6 +6695,70 @@ body:has(.cream-editorial) {
   background: var(--ce-cream);
 }
 
+/* Background ambiance — cream-owned (royal rr-ambiance CSS does not apply here) */
+.cream-editorial .ce-ambiance {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cream-editorial .ce-fx-dust {
+  position: absolute;
+  bottom: -8%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ce-gold) 78%, #fff) 0%,
+    color-mix(in srgb, var(--ce-van) 55%, transparent) 55%,
+    transparent 75%
+  );
+  box-shadow: 0 0 8px color-mix(in srgb, var(--ce-gold) 35%, transparent);
+  opacity: 0;
+  animation: ce-dust-rise linear infinite;
+}
+
+.cream-editorial .ce-fx-leaf {
+  position: absolute;
+  top: -40px;
+  display: block;
+  opacity: 0;
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--ce-brown) 12%, transparent));
+  animation: ce-leaf-drift linear infinite;
+}
+
+@keyframes ce-dust-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  12% {
+    opacity: 0.7;
+  }
+  70% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 16px), -112vh, 0) scale(1);
+  }
+}
+
+@keyframes ce-leaf-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4vh, 0) rotate(0deg);
+  }
+  10% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0.12;
+    transform: translate3d(var(--sway, 30px), 108vh, 0) rotate(var(--spin, 300deg));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cream-editorial *,
   .cream-editorial *::before,
@@ -6702,6 +6766,10 @@ body:has(.cream-editorial) {
     animation: none !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .cream-editorial .ce-ambiance {
+    display: none;
   }
 
   .ce-rv,

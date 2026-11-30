@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { API_URL, type AdminUser } from "@/lib/api";
-import { loadSession } from "@/lib/session";
+import { SESSION_REFRESH_EVENT, loadSession } from "@/lib/session";
 import { cormorant } from "@/lib/fonts";
 
 type Gate = { status: "checking" } | { status: "verified" } | { status: "unverified"; user: AdminUser };
@@ -39,18 +39,34 @@ export default function RequireVerifiedEmail({ children }: { children: React.Rea
       return;
     }
 
+    function clearIfVerified() {
+      void check().then((unverified) => {
+        if (!unverified) {
+          setGate({ status: "verified" });
+        }
+      });
+    }
+
     function recheckOnReturn() {
       if (document.visibilityState === "visible") {
-        void check().then((unverified) => {
-          if (!unverified) {
-            setGate({ status: "verified" });
-          }
-        });
+        clearIfVerified();
+      }
+    }
+
+    function onStorage(event: StorageEvent) {
+      if (event.key === SESSION_REFRESH_EVENT) {
+        clearIfVerified();
       }
     }
 
     document.addEventListener("visibilitychange", recheckOnReturn);
-    return () => document.removeEventListener("visibilitychange", recheckOnReturn);
+    window.addEventListener(SESSION_REFRESH_EVENT, clearIfVerified);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      document.removeEventListener("visibilitychange", recheckOnReturn);
+      window.removeEventListener(SESSION_REFRESH_EVENT, clearIfVerified);
+      window.removeEventListener("storage", onStorage);
+    };
   }, [check, gate.status]);
 
   async function resend(email: string) {

@@ -14,25 +14,37 @@ function ResetForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    const response = await fetch(`${API_URL}/api/auth/reset-password`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ token, password }),
-    });
-    const data = (await response.json()) as { message?: string };
+    if (loading) return;
 
-    if (!response.ok) {
-      setError(data.message || "Could not reset password");
-      return;
+    setError("");
+    setLoading(true);
+
+    try {
+      const response = await fetch(`${API_URL}/api/auth/reset-password`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, password }),
+      });
+      const data = (await response.json()) as { message?: string };
+
+      if (!response.ok) {
+        setError(data.message || "Could not reset password");
+        return;
+      }
+
+      // Server cleared httpOnly cookies; drop the client role cookie too.
+      markSignedOut();
+      router.replace("/login");
+    } catch {
+      setError("Could not reset password. Try again.");
+    } finally {
+      setLoading(false);
     }
-
-    // Server cleared httpOnly cookies; drop the client role cookie too.
-    markSignedOut();
-    router.replace("/login");
   }
 
   return (
@@ -63,9 +75,9 @@ function ResetForm() {
           }
         />
 
-        <button type="submit" className="auth-submit">
-          <span>Update password</span>
-          <ArrowIcon />
+        <button type="submit" className="auth-submit" disabled={loading || !password.trim()}>
+          <span>{loading ? "Updating…" : "Update password"}</span>
+          {loading ? null : <ArrowIcon />}
         </button>
       </div>
     </form>

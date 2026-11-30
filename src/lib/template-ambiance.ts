@@ -78,13 +78,23 @@ export const AURELIA_AMBIANCE_EFFECTS: LayoutOption<AmbianceEffect>[] = [
   { id: "none", label: "None" },
 ];
 
-/** Cream Editorial — soft petals over paper grain (optional). */
+/** Cream Editorial — clean paper-garden effects (not royal particle CSS). */
 export const CREAM_AMBIANCE_EFFECTS: LayoutOption<AmbianceEffect>[] = [
   { id: "none", label: "None" },
-  { id: "petals", label: "Petals" },
-  { id: "sparkles", label: "Sparkles" },
-  { id: "hearts", label: "Hearts" },
+  { id: "dust", label: "Soft Dust" },
+  { id: "leaves", label: "Garden Drift" },
 ];
+
+const CREAM_ALIASES: Record<string, AmbianceEffect> = {
+  petals: "leaves",
+  sparkles: "dust",
+  hearts: "dust",
+  stars: "dust",
+  butterflies: "leaves",
+  "floral-bloom": "leaves",
+  "floating-lights": "dust",
+  "starry-glow": "dust",
+};
 
 const ROYAL_ALIASES: Record<string, AmbianceEffect> = {
   leaves: "petals",
@@ -139,6 +149,6 @@ export function normalizeAmbianceEffect(
     value,
     options,
     fallback,
-    family === "house" ? HOUSE_ALIASES : ROYAL_ALIASES
+    family === "house" ? HOUSE_ALIASES : family === "cream" ? CREAM_ALIASES : ROYAL_ALIASES
   );
 }

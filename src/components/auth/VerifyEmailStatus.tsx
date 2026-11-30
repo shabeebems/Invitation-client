@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { API_URL } from "@/lib/api";
 import { cormorant } from "@/lib/fonts";
+import { requestSessionRefresh } from "@/lib/session";
 import { ArrowIcon } from "./auth-icons";
 
 type Result = { status: "pending" } | { status: "verified" } | { status: "failed"; message: string };
@@ -50,8 +51,14 @@ export default function VerifyEmailStatus() {
     let active = true;
 
     void verifyToken(token).then((next) => {
-      if (active) {
-        setResult(next);
+      if (!active) {
+        return;
+      }
+
+      setResult(next);
+
+      if (next.status === "verified") {
+        requestSessionRefresh();
       }
     });
 
