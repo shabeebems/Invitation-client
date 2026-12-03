@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { API_URL } from "@/lib/api";
 import { markSignedOut } from "@/lib/session";
 import { useAdmin } from "./AdminContext";
@@ -50,7 +50,6 @@ function initials(name: string) {
 
 export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { user, loading } = useAdmin();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
@@ -72,7 +71,7 @@ export default function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       markSignedOut();
       onNavigate?.();
-      router.replace("/login");
+      window.location.replace("/login");
     } catch {
       setLogoutError("Could not log out");
       setLoggingOut(false);

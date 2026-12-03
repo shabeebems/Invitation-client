@@ -9,7 +9,6 @@ import AureliaHero from "@/components/templates/aurelia/AureliaHero";
 import AureliaCouple from "@/components/templates/aurelia/AureliaCouple";
 import AureliaGallery from "@/components/templates/aurelia/AureliaGallery";
 import AureliaStory from "@/components/templates/aurelia/AureliaStory";
-import AureliaVenue from "@/components/templates/aurelia/AureliaVenue";
 import AureliaCountdown from "@/components/templates/aurelia/AureliaCountdown";
 import AureliaDress from "@/components/templates/aurelia/AureliaDress";
 import AureliaFinal from "@/components/templates/aurelia/AureliaFinal";
@@ -21,7 +20,6 @@ import {
 } from "@/components/templates/royal/AmbianceEffects";
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
-import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
 
 export default function AureliaNocturneInvitation({
@@ -36,14 +34,11 @@ export default function AureliaNocturneInvitation({
 
   const {
     draft,
-    setDraft,
     content,
     editing,
     field,
-    persist,
     changeImage,
     commitEventDate,
-    commitProgramItem,
     commitLoveStoryItem,
     addLoveStoryItem,
     removeLoveStoryItem,
@@ -56,7 +51,6 @@ export default function AureliaNocturneInvitation({
     setHeroLayout,
     setMeetCoupleLayout,
     setLoveStoryLayout,
-    setLocationLayout,
     setFooterLayout,
     setStoryLayout,
     setDressColors,
@@ -80,7 +74,6 @@ export default function AureliaNocturneInvitation({
     () => resolveEnabledSections("aurelia", content.enabledSections),
     [content.enabledSections]
   );
-  const mapsUrl = (content.mapsUrl ?? content.googleMapsUrl) || "";
   const themeClass = /emerald|jade|forest/i.test(themeTitle)
     ? " palette-emerald"
     : /blush|daybreak|dawn/i.test(themeTitle)
@@ -90,41 +83,10 @@ export default function AureliaNocturneInvitation({
   const brideInitial = (content.brideName || "").trim().charAt(0) || "E";
   const groomInitial = (content.groomName || "").trim().charAt(0) || "A";
   const sealLabel = `${brideInitial}\u00A0${groomInitial}`;
-  const dateLine =
-    [content.weekday, [content.day, content.monthYear].filter(Boolean).join(" ")]
-      .filter(Boolean)
-      .join(", ") ||
-    content.monthYear ||
-    "";
-
   const navLinks = [
     { href: "#hero", label: "Wedding" },
     ...(isSectionEnabled(enabled, "gallery") ? [{ href: "#gallery", label: "Story" }] : []),
-    ...(isSectionEnabled(enabled, "venue") ? [{ href: "#venue", label: "Venue" }] : []),
   ];
-
-  function addProgram() {
-    setDraft((prev) => {
-      const current = prev.content.programItems || [];
-      if (current.length >= MAX_PROGRAM_ITEMS) return prev;
-      const nextItems = [
-        ...current,
-        { time: "6:00 PM", title: "New Event", description: "Add details here" },
-      ];
-      const nextContent = { ...prev.content, programItems: nextItems };
-      void persist(nextContent);
-      return { ...prev, content: nextContent };
-    });
-  }
-
-  function removeProgram(index: number) {
-    setDraft((prev) => {
-      const nextItems = (prev.content.programItems || []).filter((_, i) => i !== index);
-      const nextContent = { ...prev.content, programItems: nextItems };
-      void persist(nextContent);
-      return { ...prev, content: nextContent };
-    });
-  }
 
   return (
     <main
@@ -210,25 +172,6 @@ export default function AureliaNocturneInvitation({
             onCommitItem={commitLoveStoryItem}
             onAddItem={addLoveStoryItem}
             onRemoveItem={removeLoveStoryItem}
-          />
-        ) : null}
-
-        {isSectionEnabled(enabled, "venue") ? (
-          <AureliaVenue
-            items={content.programItems || []}
-            layout={content.locationLayout}
-            editing={editing}
-            dateLine={dateLine}
-            day={content.day || ""}
-            monthYear={content.monthYear || ""}
-            venueName={content.venueName || ""}
-            venueCity={content.venueCity || ""}
-            mapsUrl={mapsUrl}
-            field={field}
-            onLayoutChange={setLocationLayout}
-            onCommitItem={commitProgramItem}
-            onAddItem={addProgram}
-            onRemoveItem={removeProgram}
           />
         ) : null}
 

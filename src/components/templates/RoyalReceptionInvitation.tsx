@@ -52,9 +52,6 @@ export default function RoyalReceptionInvitation({
     setMeetCoupleLayout,
     setLoveStoryLayout,
     setLocationLayout,
-    commitLocationItem,
-    addLocationItem,
-    removeLocationItem,
     themeTitle,
     chrome,
   } = useInvitationEditor({
@@ -187,8 +184,7 @@ export default function RoyalReceptionInvitation({
 
         {isSectionEnabled(enabled, "location") ? (
           <RoyalLocation
-            items={content.locationItems || []}
-            fallback={{
+            venue={{
               label: content.venueLabel || "Venue",
               title: [content.venueName, content.venueHall].filter(Boolean).join(" — ") || "Grand Palace",
               address: [content.venueHall, content.venueCity].filter(Boolean).join(", ") || "Kozhikode",
@@ -197,9 +193,6 @@ export default function RoyalReceptionInvitation({
             editing={editing}
             layout={content.locationLayout}
             field={field}
-            onCommitItem={commitLocationItem}
-            onAddItem={addLocationItem}
-            onRemoveItem={removeLocationItem}
             onLayoutChange={setLocationLayout}
           />
         ) : null}

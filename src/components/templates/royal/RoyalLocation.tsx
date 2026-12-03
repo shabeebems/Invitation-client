@@ -1,16 +1,20 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
-import EditableField from "@/components/templates/EditableField";
 import LayoutPicker, {
   LOCATION_LAYOUTS,
   normalizeLayoutId,
   type LocationLayout,
 } from "@/components/templates/royal/LayoutPicker";
-import { LOCATION_ITEM_MAX, MAX_LOCATION_ITEMS } from "@/lib/content-limits";
-import type { LocationItem } from "@/lib/api";
-
 export type { LocationLayout };
+
+/** The single venue of the Royal Reception location section, with its one map link. */
+export type Venue = {
+  label: string;
+  title: string;
+  address: string;
+  mapsUrl: string;
+};
 
 function mapsEmbed(url: string, fallbackQuery: string) {
   const source = (url || fallbackQuery || "").trim();
@@ -39,15 +43,15 @@ function mapsEmbed(url: string, fallbackQuery: string) {
   return `https://maps.google.com/maps?q=${encodeURIComponent(query || "Kozhikode")}&z=16&output=embed`;
 }
 
-function googleDirectionsUrl(item: LocationItem) {
-  if (item.mapsUrl) return item.mapsUrl;
-  const query = encodeURIComponent([item.title, item.address].filter(Boolean).join(", "));
+function googleDirectionsUrl(venue: Venue) {
+  if (venue.mapsUrl) return venue.mapsUrl;
+  const query = encodeURIComponent([venue.title, venue.address].filter(Boolean).join(", "));
   return `https://www.google.com/maps/dir/?api=1&destination=${query}`;
 }
 
-function shareTextFor(item: LocationItem) {
-  const link = item.mapsUrl || googleDirectionsUrl(item);
-  return [`📍 ${item.label || "Venue"}`, item.title, item.address, link].filter(Boolean).join("\n");
+function shareTextFor(venue: Venue) {
+  const link = venue.mapsUrl || googleDirectionsUrl(venue);
+  return [`📍 ${venue.label || "Venue"}`, venue.title, venue.address, link].filter(Boolean).join("\n");
 }
 
 function MapFrame({ title, src }: { title: string; src: string }) {
@@ -60,17 +64,17 @@ function MapFrame({ title, src }: { title: string; src: string }) {
 }
 
 function ActionButtons({
-  item,
+  venue,
   editing,
   copied,
   onCopy,
 }: {
-  item: LocationItem;
+  venue: Venue;
   editing: boolean;
   copied: "link" | "address" | null;
   onCopy: (kind: "link" | "address", value: string) => void;
 }) {
-  const waShare = `https://wa.me/?text=${encodeURIComponent(shareTextFor(item))}`;
+  const waShare = `https://wa.me/?text=${encodeURIComponent(shareTextFor(venue))}`;
 
   return (
     <div className="rr-location-actions">
@@ -79,7 +83,7 @@ function ActionButtons({
       ) : (
         <a
           className="rr-location-btn is-primary font-caps"
-          href={googleDirectionsUrl(item)}
+          href={googleDirectionsUrl(venue)}
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -90,7 +94,7 @@ function ActionButtons({
       <button
         type="button"
         className="rr-location-btn font-caps"
-        onClick={() => onCopy("address", [item.title, item.address].filter(Boolean).join(" — "))}
+        onClick={() => onCopy("address", [venue.title, venue.address].filter(Boolean).join(" — "))}
       >
         {copied === "address" ? "Address copied" : "Copy address"}
       </button>
@@ -98,7 +102,7 @@ function ActionButtons({
       <button
         type="button"
         className="rr-location-btn font-caps"
-        onClick={() => onCopy("link", item.mapsUrl || googleDirectionsUrl(item))}
+        onClick={() => onCopy("link", venue.mapsUrl || googleDirectionsUrl(venue))}
       >
         {copied === "link" ? "Link copied" : "Copy map link"}
       </button>
@@ -114,44 +118,29 @@ function ActionButtons({
   );
 }
 
+/** One venue with one map link. The venue fields come from the template's venue content. */
 export default function RoyalLocation({
-  items,
-  fallback,
+  venue,
   editing,
   layout,
   field,
-  onCommitItem,
-  onAddItem,
-  onRemoveItem,
   onLayoutChange,
 }: {
-  items: LocationItem[];
-  fallback: LocationItem;
+  venue: Venue;
   editing: boolean;
   layout?: string;
   field: (key: string, className?: string, multiline?: boolean) => ReactNode;
-  onCommitItem: (index: number, key: keyof LocationItem, value: string) => void;
-  onAddItem: () => void;
-  onRemoveItem: (index: number) => void;
   onLayoutChange?: (layout: LocationLayout) => void;
 }) {
-  const locations = items.length ? items : [fallback];
-  const [activeIndex, setActiveIndex] = useState(0);
   const [copied, setCopied] = useState<"link" | "address" | null>(null);
   const activeLayout = normalizeLayoutId(layout, LOCATION_LAYOUTS, "split", {
     stacked: "palace",
     mapfirst: "palace",
   });
-  const safeIndex = Math.min(activeIndex, Math.max(locations.length - 1, 0));
-  const active = locations[safeIndex] || fallback;
 
   const embedSrc = useMemo(
-    () =>
-      mapsEmbed(
-        active.mapsUrl || "",
-        [active.title, active.address].filter(Boolean).join(", ")
-      ),
-    [active]
+    () => mapsEmbed(venue.mapsUrl || "", [venue.title, venue.address].filter(Boolean).join(", ")),
+    [venue]
   );
 
   async function copyValue(kind: "link" | "address", value: string) {
@@ -164,36 +153,17 @@ export default function RoyalLocation({
     }
   }
 
-  function renderEditFields(index: number, item: LocationItem) {
+  function renderEditFields() {
     if (!editing) return null;
     return (
       <div className="rr-location-edit-links">
         <p className="font-caps">Google Maps URL</p>
-        <EditableField
-          value={item.mapsUrl}
-          editable
-          multiline
-          className="rr-location-url"
-          maxLength={LOCATION_ITEM_MAX.mapsUrl}
-          onCommit={(value) => onCommitItem(index, "mapsUrl", value)}
-        />
-        {locations.length > 1 ? (
-          <button
-            type="button"
-            className="rr-location-remove font-caps"
-            onClick={() => {
-              onRemoveItem(index);
-              setActiveIndex(0);
-            }}
-          >
-            Remove this venue
-          </button>
-        ) : null}
+        {field("mapsUrl", "rr-location-url", true)}
       </div>
     );
   }
 
-  function renderInfo(index: number, item: LocationItem, showKicker = true) {
+  function renderInfo(showKicker = true) {
     return (
       <div className="rr-location-info">
         {showKicker ? (
@@ -201,32 +171,22 @@ export default function RoyalLocation({
         ) : null}
 
         {editing ? (
-          <EditableField
-            value={item.title}
-            editable
-            className="rr-location-title font-invite-serif"
-            maxLength={LOCATION_ITEM_MAX.title}
-            onCommit={(value) => onCommitItem(index, "title", value)}
-          />
+          <div className="rr-location-title font-invite-serif">{field("venueName", "", false)}</div>
         ) : (
-          <h3 className="rr-location-title font-invite-serif">{item.title}</h3>
+          <h3 className="rr-location-title font-invite-serif">{venue.title}</h3>
         )}
 
         {editing ? (
-          <EditableField
-            value={item.address}
-            editable
-            multiline
-            className="rr-location-address font-invite-serif"
-            maxLength={LOCATION_ITEM_MAX.address}
-            onCommit={(value) => onCommitItem(index, "address", value)}
-          />
+          <div className="rr-location-address font-invite-serif">
+            {field("venueHall", "", true)}
+            {field("venueCity", "", true)}
+          </div>
         ) : (
-          <p className="rr-location-address font-invite-serif">{item.address}</p>
+          <p className="rr-location-address font-invite-serif">{venue.address}</p>
         )}
 
-        {renderEditFields(index, item)}
-        <ActionButtons item={item} editing={editing} copied={copied} onCopy={copyValue} />
+        {renderEditFields()}
+        <ActionButtons venue={venue} editing={editing} copied={copied} onCopy={copyValue} />
       </div>
     );
   }
@@ -257,78 +217,16 @@ export default function RoyalLocation({
           />
         ) : null}
 
-        {activeLayout !== "cards" && (locations.length > 1 || editing) ? (
-          <div className="rr-location-tabs" role="tablist" aria-label="Venue functions">
-            {locations.map((item, index) => (
-              <button
-                key={`${item.label}-${index}`}
-                type="button"
-                role="tab"
-                aria-selected={safeIndex === index}
-                className={`rr-location-tab font-caps ${safeIndex === index ? "is-active" : ""}`}
-                onClick={() => setActiveIndex(index)}
-              >
-                {editing ? (
-                  <EditableField
-                    value={item.label}
-                    editable
-                    className="rr-location-tab-edit"
-                    maxLength={LOCATION_ITEM_MAX.label}
-                    onCommit={(value) => onCommitItem(index, "label", value)}
-                  />
-                ) : (
-                  item.label || `Venue ${index + 1}`
-                )}
-              </button>
-            ))}
-            {editing && locations.length < MAX_LOCATION_ITEMS ? (
-              <button type="button" className="rr-location-tab rr-location-tab-add font-caps" onClick={onAddItem}>
-                + Add
-              </button>
-            ) : null}
-            {editing && locations.length >= MAX_LOCATION_ITEMS ? (
-              <span className="rr-location-tab-limit font-caps">Max {MAX_LOCATION_ITEMS}</span>
-            ) : null}
-          </div>
-        ) : null}
-
         {activeLayout === "cards" ? (
-          <>
-            {editing && locations.length < MAX_LOCATION_ITEMS ? (
-              <div className="rr-location-tabs">
-                <button type="button" className="rr-location-tab rr-location-tab-add font-caps" onClick={onAddItem}>
-                  + Add venue
-                </button>
-              </div>
-            ) : null}
-            {editing && locations.length >= MAX_LOCATION_ITEMS ? (
-              <p className="rr-timeline-add-limit font-caps">Maximum {MAX_LOCATION_ITEMS} venues</p>
-            ) : null}
-            <div className="rr-location-cards">
-              {locations.map((item, index) => {
-                const src = mapsEmbed(
-                  item.mapsUrl || "",
-                  [item.title, item.address].filter(Boolean).join(", ")
-                );
-                return (
-                  <article key={`${item.label}-${index}`} className="rr-location-card">
-                    <p className="rr-location-card-label font-caps">{item.label || `Venue ${index + 1}`}</p>
-                    {editing ? (
-                      <EditableField
-                        value={item.label}
-                        editable
-                        className="rr-location-tab-edit font-caps"
-                        maxLength={LOCATION_ITEM_MAX.label}
-                        onCommit={(value) => onCommitItem(index, "label", value)}
-                      />
-                    ) : null}
-                    <MapFrame title={item.title} src={src} />
-                    {renderInfo(index, item, false)}
-                  </article>
-                );
-              })}
-            </div>
-          </>
+          <div className="rr-location-cards">
+            <article className="rr-location-card">
+              <p className="rr-location-card-label font-caps">
+                {editing ? field("venueLabel", "rr-location-tab-edit font-caps") : venue.label || "Venue"}
+              </p>
+              <MapFrame title={venue.title} src={embedSrc} />
+              {renderInfo(false)}
+            </article>
+          </div>
         ) : null}
 
         {activeLayout === "palace" ? (
@@ -346,9 +244,9 @@ export default function RoyalLocation({
               <span />
             </div>
             <div className="rr-location-palace-body">
-              {renderInfo(safeIndex, active)}
+              {renderInfo()}
               <div className="rr-location-palace-map">
-                <MapFrame title={active.title} src={embedSrc} />
+                <MapFrame title={venue.title} src={embedSrc} />
               </div>
             </div>
           </div>
@@ -360,19 +258,19 @@ export default function RoyalLocation({
               <span className="rr-location-folio-pin" aria-hidden="true">
                 ✦
               </span>
-              <MapFrame title={active.title} src={embedSrc} />
+              <MapFrame title={venue.title} src={embedSrc} />
             </div>
             <div className="rr-location-folio-sheet">
               <p className="rr-location-folio-mark font-caps">Wayfinding</p>
-              {renderInfo(safeIndex, active, false)}
+              {renderInfo(false)}
             </div>
           </div>
         ) : null}
 
         {activeLayout === "split" || activeLayout === "compact" ? (
           <div className={`rr-location-panel is-${activeLayout}`}>
-            {renderInfo(safeIndex, active)}
-            <MapFrame title={active.title} src={embedSrc} />
+            {renderInfo()}
+            <MapFrame title={venue.title} src={embedSrc} />
           </div>
         ) : null}
       </div>

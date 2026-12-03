@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { API_URL, type AdminUser } from "@/lib/api";
 import { markSignedOut } from "@/lib/session";
 
@@ -21,7 +20,6 @@ export default function ProfileMenu({
   user: AdminUser;
   variant?: "default" | "brand";
 }) {
-  const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -63,7 +61,7 @@ export default function ProfileMenu({
 
       markSignedOut();
       setOpen(false);
-      router.replace("/login");
+      window.location.replace("/login");
     } catch {
       setLoggingOut(false);
     }

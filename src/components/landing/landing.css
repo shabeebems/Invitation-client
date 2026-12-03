@@ -681,11 +681,24 @@
   width: 100%;
   height: 48px;
   margin-top: 26px;
-  overflow: hidden;
+  padding: 0 18px;
   border: 1px solid #ebe4d6;
   border-radius: 999px;
   background: #fff;
   box-shadow: 0 1px 2px rgb(74 58 30 / 0.04);
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.auth-google:hover:not(:disabled) {
+  border-color: #d8ccb5;
+  background: #fdfbf7;
+}
+
+.auth-google:disabled {
+  cursor: wait;
+  opacity: 0.72;
 }
 
 .auth-google-face {

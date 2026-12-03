@@ -44,8 +44,7 @@ function weddingVenueLine(content: TemplateContent) {
     return line;
   }
 
-  const first = content.locationItems?.[0];
-  return [clean(first?.title), clean(first?.address)].filter(Boolean).join(", ") || clean(content.addressFull);
+  return clean(content.addressFull);
 }
 
 export function buildWeddingShareMessage(

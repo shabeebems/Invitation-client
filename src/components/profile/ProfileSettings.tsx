@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { API_URL, type AdminUser } from "@/lib/api";
 import { loadSession, markSignedOut } from "@/lib/session";
 import { cormorant } from "@/lib/fonts";
@@ -58,7 +57,6 @@ function lastActive(session: SessionRow) {
 }
 
 export default function ProfileSettings() {
-  const router = useRouter();
   const [user, setUser] = useState<AdminUser | null>(null);
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -126,7 +124,7 @@ export default function ProfileSettings() {
 
       if (data.signedOut) {
         markSignedOut();
-        router.replace("/login");
+        window.location.replace("/login");
         return;
       }
 
@@ -144,7 +142,7 @@ export default function ProfileSettings() {
 
     if (session.current) {
       markSignedOut();
-      router.replace("/login");
+      window.location.replace("/login");
       return;
     }
 
@@ -157,7 +155,7 @@ export default function ProfileSettings() {
   async function revokeAll() {
     await fetch(`${API_URL}/api/auth/sessions`, { method: "DELETE", credentials: "include" });
     markSignedOut();
-    router.replace("/login");
+    window.location.replace("/login");
   }
 
   return (

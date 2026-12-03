@@ -14,7 +14,6 @@ import {
   type GalleryItem,
   type ImageSlot,
   type InvitationTemplate,
-  type LocationItem,
   type LoveStoryItem,
   type ProgramItem,
   type TemplateContent,
@@ -22,10 +21,8 @@ import {
 import { markNavigationStart } from "@/lib/navigation-busy";
 import {
   GALLERY_ITEM_MAX,
-  LOCATION_ITEM_MAX,
   LOVE_STORY_ITEM_MAX,
   MAX_GALLERY_ITEMS,
-  MAX_LOCATION_ITEMS,
   MAX_LOVE_STORY_ITEMS,
   MAX_PROGRAM_ITEMS,
   PROGRAM_ITEM_MAX,
@@ -51,7 +48,6 @@ function clampContent(content: TemplateContent): TemplateContent {
       key === "programItems" ||
       key === "galleryItems" ||
       key === "loveStoryItems" ||
-      key === "locationItems" ||
       key === "enabledSections"
     ) {
       return;
@@ -67,9 +63,6 @@ function clampContent(content: TemplateContent): TemplateContent {
       time: clampText(item.time || "", PROGRAM_ITEM_MAX.time),
       title: clampText(item.title || "", PROGRAM_ITEM_MAX.title),
       description: clampText(item.description || "", PROGRAM_ITEM_MAX.description),
-      ...(typeof item.mapsUrl === "string"
-        ? { mapsUrl: clampText(item.mapsUrl, PROGRAM_ITEM_MAX.mapsUrl) }
-        : {}),
       ...(item.url ? { url: item.url } : {}),
       ...(item.publicId ? { publicId: item.publicId } : {}),
     }));
@@ -96,15 +89,6 @@ function clampContent(content: TemplateContent): TemplateContent {
     }));
   }
 
-  if (Array.isArray(next.locationItems)) {
-    next.locationItems = next.locationItems.slice(0, MAX_LOCATION_ITEMS).map((item) => ({
-      label: clampText(item.label || "", LOCATION_ITEM_MAX.label),
-      title: clampText(item.title || "", LOCATION_ITEM_MAX.title),
-      address: clampText(item.address || "", LOCATION_ITEM_MAX.address),
-      mapsUrl: clampText(item.mapsUrl || "", LOCATION_ITEM_MAX.mapsUrl),
-    }));
-  }
-
   if (Array.isArray(next.enabledSections)) {
     next.enabledSections = next.enabledSections
       .filter((item): item is string => typeof item === "string")
@@ -118,7 +102,7 @@ function clampContent(content: TemplateContent): TemplateContent {
 
 type ContentTextKey = Exclude<
   keyof TemplateContent,
-  "programItems" | "galleryItems" | "loveStoryItems" | "locationItems" | "enabledSections"
+  "programItems" | "galleryItems" | "loveStoryItems" | "enabledSections"
 >;
 
 /** Derived from eventDateIso via the date picker — never typed inline. */
@@ -694,44 +678,6 @@ export function useInvitationEditor({
     });
   }
 
-  function persistLocations(items: LocationItem[]) {
-    setDraft((prev) => {
-      const nextContent = { ...prev.content, locationItems: items };
-      void persist(nextContent);
-      return { ...prev, content: nextContent };
-    });
-  }
-
-  function commitLocationItem(index: number, key: keyof LocationItem, value: string) {
-    const current = [...(draft.content.locationItems || [])];
-    if (!current[index]) {
-      current[index] = { label: "Venue", title: "", address: "", mapsUrl: "" };
-    }
-    const max = LOCATION_ITEM_MAX[key as keyof typeof LOCATION_ITEM_MAX] ?? maxForContentField(key);
-    current[index] = { ...current[index], [key]: clampText(value, max) };
-    persistLocations(current);
-  }
-
-  function addLocationItem() {
-    const current = draft.content.locationItems || [];
-    if (current.length >= MAX_LOCATION_ITEMS) {
-      return;
-    }
-    persistLocations([
-      ...current,
-      {
-        label: "New venue",
-        title: "Venue name",
-        address: "Full address",
-        mapsUrl: "",
-      },
-    ]);
-  }
-
-  function removeLocationItem(index: number) {
-    persistLocations((draft.content.locationItems || []).filter((_, itemIndex) => itemIndex !== index));
-  }
-
   function changeProgramImage(index: number, rawFile: File) {
     const previousItems = draftRef.current.content.programItems || [];
     const previousUrl = previousItems[index]?.url || "";
@@ -1063,9 +1009,6 @@ export function useInvitationEditor({
     setStoryLayout,
     setQuoteLayout,
     setDressColors,
-    commitLocationItem,
-    addLocationItem,
-    removeLocationItem,
     commitProgramItem,
     commitLoveStoryItem,
     addLoveStoryItem,

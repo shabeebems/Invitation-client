@@ -132,7 +132,6 @@ export type TemplateContent = {
   /** journey | magazine | cards | path | album */
   loveStoryLayout?: string;
   loveStoryItems?: LoveStoryItem[];
-  locationItems?: LocationItem[];
   amenityOneLabel?: string;
   amenityOneDetail?: string;
   amenityTwoLabel?: string;
@@ -150,7 +149,6 @@ export type ProgramItem = {
   time: string;
   title: string;
   description: string;
-  mapsUrl?: string;
   url?: string;
   publicId?: string;
 };
@@ -170,13 +168,6 @@ export type LoveStoryItem = {
   title: string;
   url?: string;
   publicId?: string;
-};
-
-export type LocationItem = {
-  label: string;
-  title: string;
-  address: string;
-  mapsUrl: string;
 };
 
 export type InvitationTheme = {

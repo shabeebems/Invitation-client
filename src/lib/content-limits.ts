@@ -118,7 +118,6 @@ export const PROGRAM_ITEM_MAX = {
   time: 40,
   title: 80,
   description: 280,
-  mapsUrl: 500,
   url: 500,
   publicId: 200,
 } as const;
@@ -135,16 +134,8 @@ export const LOVE_STORY_ITEM_MAX = {
   title: 80,
 } as const;
 
-export const LOCATION_ITEM_MAX = {
-  label: 40,
-  title: 80,
-  address: 200,
-  mapsUrl: 500,
-} as const;
-
 export const MAX_GALLERY_ITEMS = 20;
 export const MAX_LOVE_STORY_ITEMS = 15;
-export const MAX_LOCATION_ITEMS = 8;
 export const MAX_PROGRAM_ITEMS = 16;
 
 export function maxForContentField(key: string | number | symbol): number {

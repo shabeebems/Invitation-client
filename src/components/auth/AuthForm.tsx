@@ -14,25 +14,17 @@ import { ArrowIcon, EyeIcon, GoogleMark, LockIcon, MailIcon, UserIcon } from "./
 declare global {
   interface Window {
     google?: {
-      accounts: {
-        id: {
-          initialize: (config: {
+      accounts?: {
+        oauth2?: {
+          initCodeClient: (config: {
             client_id: string;
-            callback: (response: { credential: string }) => void;
-            context?: "signin" | "signup" | "use";
-          }) => void;
-          renderButton: (
-            parent: HTMLElement,
-            options: {
-              type: "standard";
-              theme: "outline";
-              size: "large";
-              text: "continue_with";
-              shape: "pill";
-              width: number;
-              logo_alignment: "center";
-            }
-          ) => void;
+            scope: string;
+            ux_mode: "popup";
+            callback: (response: { code?: string; error?: string }) => void;
+            error_callback?: (error: { type?: string; message?: string }) => void;
+          }) => {
+            requestCode: () => void;
+          };
         };
       };
     };
@@ -52,11 +44,6 @@ type Errors = Partial<Record<keyof Fields, string>>;
 
 const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-let googleInitialized = false;
-
-/** Google keeps the callback from the first `initialize`, so it must reach whichever form is mounted now. */
-const mountedGoogleHandler: { current: (credential: string) => void } = { current: () => {} };
-
 export default function AuthForm({ mode }: { mode: Mode }) {
   const isSignup = mode === "signup";
   const router = useRouter();
@@ -71,10 +58,10 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const [submitting, setSubmitting] = useState(false);
   const nextPathRef = useRef("");
   const [nextPath, setNextPath] = useState("");
-  const onGoogleCredential = useRef<(credential: string) => void>(() => {});
-  const googleButtonRef = useRef<HTMLDivElement>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [googleState, setGoogleState] = useState<"loading" | "ready" | "failed">("loading");
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   useEffect(() => {
     const path = safeNextPath(new URLSearchParams(window.location.search).get("next"));
@@ -102,15 +89,15 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     router.push(role === "admin" ? "/admin/dashboard" : "/user/invitations");
   }
 
-  onGoogleCredential.current = async (credential) => {
+  async function exchangeGoogleCode(code: string) {
     setFormError("");
-    setSubmitting(true);
+    setGoogleBusy(true);
     try {
       const result = await fetch(`${API_URL}/api/auth/google`, {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ credential }),
+        body: JSON.stringify({ code }),
       });
       const data = (await result.json()) as {
         success?: boolean;
@@ -125,9 +112,9 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       afterAuth(data.user?.role);
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Could not continue");
-      setSubmitting(false);
+      setGoogleBusy(false);
     }
-  };
+  }
 
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) {
@@ -135,39 +122,20 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     }
 
     let cancelled = false;
-    mountedGoogleHandler.current = (credential) => onGoogleCredential.current(credential);
 
     function ready() {
-      const host = googleButtonRef.current;
-
-      if (cancelled || !host || !window.google?.accounts?.id) {
-        return;
+      if (!cancelled && window.google?.accounts?.oauth2) {
+        setGoogleState("ready");
       }
-
-      if (!googleInitialized) {
-        window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID!,
-          callback: (response) => {
-            mountedGoogleHandler.current(response.credential);
-          },
-          context: "use",
-        });
-        googleInitialized = true;
-      }
-
-      host.replaceChildren();
-      window.google.accounts.id.renderButton(host, {
-        type: "standard",
-        theme: "outline",
-        size: "large",
-        text: "continue_with",
-        shape: "pill",
-        width: Math.min(Math.max(host.offsetWidth || host.parentElement?.clientWidth || 280, 240), 400),
-        logo_alignment: "center",
-      });
     }
 
-    if (window.google?.accounts?.id) {
+    function failed() {
+      if (!cancelled && !window.google?.accounts?.oauth2) {
+        setGoogleState("failed");
+      }
+    }
+
+    if (window.google?.accounts?.oauth2) {
       ready();
       return () => {
         cancelled = true;
@@ -185,12 +153,58 @@ export default function AuthForm({ mode }: { mode: Mode }) {
     }
 
     script.addEventListener("load", ready);
+    script.addEventListener("error", failed);
 
     return () => {
       cancelled = true;
       script?.removeEventListener("load", ready);
+      script?.removeEventListener("error", failed);
     };
   }, []);
+
+  function onGoogleClick() {
+    if (googleBusy || submitting) {
+      return;
+    }
+
+    const oauth2 = window.google?.accounts?.oauth2;
+    if (!GOOGLE_CLIENT_ID || !oauth2) {
+      setFormError(
+        googleState === "failed"
+          ? "Google sign-in could not load. Check your connection or ad blocker, then refresh the page."
+          : "Google sign-in is still loading. Try again in a moment."
+      );
+      return;
+    }
+
+    setFormError("");
+
+    try {
+      const client = oauth2.initCodeClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: "openid email profile",
+        ux_mode: "popup",
+        callback: (response) => {
+          if (response.code) {
+            void exchangeGoogleCode(response.code);
+            return;
+          }
+
+          if (response.error && response.error !== "access_denied") {
+            setFormError("Could not continue with Google");
+          }
+        },
+        error_callback: (error) => {
+          if (error?.type === "popup_failed_to_open") {
+            setFormError("Allow popups to continue with Google.");
+          }
+        },
+      });
+      client.requestCode();
+    } catch {
+      setFormError("Could not open Google sign-in. Try again.");
+    }
+  }
 
   function update(key: keyof Fields, value: string) {
     setFields((current) => ({ ...current, [key]: value }));
@@ -274,13 +288,23 @@ export default function AuthForm({ mode }: { mode: Mode }) {
       </p>
 
       {GOOGLE_CLIENT_ID ? (
-        <div className="auth-google">
-          <span className="auth-google-face" aria-hidden="true">
+        <button
+          type="button"
+          className="auth-google"
+          onClick={onGoogleClick}
+          disabled={googleBusy || submitting}
+        >
+          <span className="auth-google-face">
             <GoogleMark />
-            Continue with Google
+            {googleBusy
+              ? "Signing in with Google..."
+              : googleState === "failed"
+                ? "Google sign-in unavailable"
+                : googleState === "loading"
+                  ? "Loading Google..."
+                  : "Continue with Google"}
           </span>
-          <div ref={googleButtonRef} className="auth-google-host" />
-        </div>
+        </button>
       ) : null}
 
       {GOOGLE_CLIENT_ID ? <div className="auth-rule">or</div> : null}

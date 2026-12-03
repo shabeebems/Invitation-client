@@ -23,12 +23,6 @@ export type AureliaStoryLayout =
   | "milestone-cards"
   | "center-spine"
   | "numbered-track";
-export type AureliaVenueLayout =
-  | "ivory-cards"
-  | "notched-frames"
-  | "date-divider"
-  | "linked-icons"
-  | "tilted-tickets";
 export type AureliaCountdownLayout =
   | "tabular-quartet"
   | "arched-pills"
@@ -67,14 +61,6 @@ export const AURELIA_STORY_LAYOUTS: LayoutOption<AureliaStoryLayout>[] = [
   { id: "milestone-cards", label: "Milestone Cards" },
   { id: "center-spine", label: "Center Spine" },
   { id: "numbered-track", label: "Numbered Track" },
-];
-
-export const AURELIA_VENUE_LAYOUTS: LayoutOption<AureliaVenueLayout>[] = [
-  { id: "ivory-cards", label: "Ivory Cards" },
-  { id: "notched-frames", label: "Notched Frames" },
-  { id: "date-divider", label: "Date Divider" },
-  { id: "linked-icons", label: "Linked Icons" },
-  { id: "tilted-tickets", label: "Tilted Tickets" },
 ];
 
 export const AURELIA_COUNTDOWN_LAYOUTS: LayoutOption<AureliaCountdownLayout>[] = [

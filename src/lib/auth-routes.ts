@@ -55,6 +55,28 @@ function homeForRole(role: Role) {
   return role === "admin" ? "/admin/dashboard" : "/user/invitations";
 }
 
+/** Where to land right after signing in, honouring `next` only when the role may open it. */
+export function postLoginPath(role: Role | null, next: string): string {
+  const signedInAs = role || "customer";
+  const path = safeNextPath(next);
+
+  if (!path) {
+    return homeForRole(signedInAs);
+  }
+
+  const { pathname } = new URL(path, "http://local");
+
+  if (signedInAs === "admin" && within(pathname, "/user")) {
+    return homeForRole("admin");
+  }
+
+  if (signedInAs !== "admin" && within(pathname, "/admin")) {
+    return homeForRole(signedInAs);
+  }
+
+  return path;
+}
+
 /** Where a visitor on `pathname` must be sent instead, or null when they may stay. */
 export function redirectFor(pathname: string, role: Role | null, next?: string | null): string | null {
   const area = audience(pathname);
