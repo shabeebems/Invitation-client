@@ -36,7 +36,12 @@ async function resolveSession(): Promise<AdminUser | null> {
       return null;
     }
 
-    const data = (await refreshed.json()) as { success?: boolean };
+    const data = (await refreshed.json()) as { success?: boolean; retry?: boolean };
+
+    // Another request already rotated the refresh cookie; the winner's cookies are valid now.
+    if (data.retry) {
+      return readMe();
+    }
 
     if (!data.success) {
       return null;
