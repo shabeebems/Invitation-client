@@ -209,6 +209,16 @@ export default function BotanicalLocation({
               aria-label="Open venue directions"
             >
               <MapArt />
+              {embed ? (
+                <iframe
+                  className="bs-loc-embed"
+                  src={embed}
+                  title="Venue map"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  tabIndex={-1}
+                />
+              ) : null}
               <div className="bs-map-compass" aria-hidden="true">
                 <span>N</span>
               </div>

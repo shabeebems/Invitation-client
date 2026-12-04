@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import EditableField from "@/components/templates/EditableField";
 import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
 import { FlourishRule, Reveal } from "@/components/templates/botanical/BotanicalDecor";
@@ -13,16 +13,10 @@ import type { GalleryItem } from "@/lib/api";
 
 const EMPTY_ITEM: GalleryItem = { eyebrow: "", title: "", caption: "", url: "", publicId: "" };
 
-const MOSAIC_SLOT_CLASS = [
-  "bs-gal-tall",
-  "bs-gal-stack-top",
-  "bs-gal-stack-bottom",
-  "bs-gal-tall",
-  "bs-gal-stack-top",
-  "bs-gal-stack-bottom",
-  "bs-gal-tall",
-];
+/** Mosaic columns repeat this pattern: one tall photo, a stack of two, a tall photo, a stack of two, a tall photo. */
+const MOSAIC_PATTERN = ["tall", "stack", "tall", "stack", "tall"] as const;
 
+/** Feature/pebble layouts give the first photo the hero slot; these classes place the next photos. */
 const PEBBLE_SLOT_CLASS = [
   "is-hero",
   "is-couple",
@@ -33,8 +27,44 @@ const PEBBLE_SLOT_CLASS = [
   "is-dusk",
 ];
 
-function padSlots(photos: GalleryItem[], count: number) {
-  return Array.from({ length: count }, (_, index) => photos[index] || EMPTY_ITEM);
+/** The pebble layout only has explicit desktop positions for the first 7 photos. */
+const PEBBLE_FULL_COUNT = PEBBLE_SLOT_CLASS.length;
+
+type IndexedPhoto = { item: GalleryItem; index: number };
+
+type MosaicColumn =
+  | { kind: "tall"; photo: IndexedPhoto }
+  | { kind: "stack"; photos: Array<IndexedPhoto & { className: string }> };
+
+/** Groups photos into mosaic columns so only real photos take up space. */
+function buildMosaicColumns(photos: GalleryItem[]): MosaicColumn[] {
+  const columns: MosaicColumn[] = [];
+  let cursor = 0;
+  let pattern = 0;
+
+  while (cursor < photos.length) {
+    const kind = MOSAIC_PATTERN[pattern % MOSAIC_PATTERN.length];
+
+    if (kind === "tall") {
+      columns.push({ kind: "tall", photo: { item: photos[cursor], index: cursor } });
+      cursor += 1;
+    } else {
+      const stack: Array<IndexedPhoto & { className: string }> = [];
+      for (let slot = 0; slot < 2 && cursor < photos.length; slot += 1) {
+        stack.push({
+          item: photos[cursor],
+          index: cursor,
+          className: slot === 0 ? "bs-gal-stack-top" : "bs-gal-stack-bottom",
+        });
+        cursor += 1;
+      }
+      columns.push({ kind: "stack", photos: stack });
+    }
+
+    pattern += 1;
+  }
+
+  return columns;
 }
 
 function stopMetaClick(event: MouseEvent) {
@@ -72,11 +102,10 @@ export default function BotanicalGallery({
   const [stripPage, setStripPage] = useState(0);
   const activeLayout = normalizeLayoutId(layout, BOTANICAL_GALLERY_LAYOUTS, "mosaic-five");
   const photos = items.length ? items : [];
-  const mosaicSlots = padSlots(photos, 7);
-  const evenSlots = editing ? padSlots(photos, Math.max(photos.length, 8)) : photos;
-  const featureSlots = padSlots(photos, 7);
-  const pebbleSlots = padSlots(photos, 7);
-  const stripItems = photos.length ? photos : editing ? [EMPTY_ITEM] : [];
+  // Only real photos are rendered. While editing an empty gallery, one placeholder keeps it clickable.
+  const visible = photos.length ? photos : editing ? [EMPTY_ITEM] : [];
+  const mosaicColumns = buildMosaicColumns(visible);
+  const pebbleIsFull = visible.length >= PEBBLE_FULL_COUNT;
 
   function openPhoto(index: number) {
     if (editing) {
@@ -138,49 +167,68 @@ export default function BotanicalGallery({
       </div>
 
       {activeLayout === "mosaic-five" ? (
-        <div className="bs-gallery-mosaic">
-          <GalleryCell item={mosaicSlots[0]} index={0} className={MOSAIC_SLOT_CLASS[0]} {...tileProps} />
-          <div className="bs-gal-stack">
-            <GalleryCell item={mosaicSlots[1]} index={1} className={MOSAIC_SLOT_CLASS[1]} {...tileProps} />
-            <GalleryCell item={mosaicSlots[2]} index={2} className={MOSAIC_SLOT_CLASS[2]} {...tileProps} />
-          </div>
-          <GalleryCell item={mosaicSlots[3]} index={3} className={MOSAIC_SLOT_CLASS[3]} {...tileProps} />
-          <div className="bs-gal-stack">
-            <GalleryCell item={mosaicSlots[4]} index={4} className={MOSAIC_SLOT_CLASS[4]} {...tileProps} />
-            <GalleryCell item={mosaicSlots[5]} index={5} className={MOSAIC_SLOT_CLASS[5]} {...tileProps} />
-          </div>
-          <GalleryCell item={mosaicSlots[6]} index={6} className={MOSAIC_SLOT_CLASS[6]} {...tileProps} />
+        <div
+          className="bs-gallery-mosaic"
+          style={{ ["--bs-mosaic-cols" as string]: Math.min(5, mosaicColumns.length) } as CSSProperties}
+        >
+          {mosaicColumns.map((column, columnIndex) =>
+            column.kind === "tall" ? (
+              <GalleryCell
+                key={`mosaic-col-${columnIndex}`}
+                item={column.photo.item}
+                index={column.photo.index}
+                className="bs-gal-tall"
+                {...tileProps}
+              />
+            ) : (
+              <div className="bs-gal-stack" key={`mosaic-col-${columnIndex}`}>
+                {column.photos.map((photo) => (
+                  <GalleryCell
+                    key={`mosaic-${photo.index}`}
+                    item={photo.item}
+                    index={photo.index}
+                    className={photo.className}
+                    {...tileProps}
+                  />
+                ))}
+              </div>
+            )
+          )}
         </div>
       ) : null}
 
       {activeLayout === "even-grid" ? (
         <div className="bs-gal-even">
-          {evenSlots.map((item, index) => (
+          {visible.map((item, index) => (
             <GalleryTile key={`even-${index}`} item={item} index={index} caption="below" {...tileProps} />
           ))}
         </div>
       ) : null}
 
       {activeLayout === "feature-board" ? (
-        <div className="bs-gal-feature">
-          <GalleryTile
-            item={featureSlots[0]}
-            index={0}
-            caption="overlay"
-            className="bs-gal-feature-hero"
-            {...tileProps}
-          />
-          <div className="bs-gal-feature-grid">
-            {featureSlots.slice(1).map((item, index) => (
-              <GalleryTile
-                key={`feat-${index + 1}`}
-                item={item}
-                index={index + 1}
-                caption="below"
-                {...tileProps}
-              />
-            ))}
-          </div>
+        <div className={`bs-gal-feature${visible.length <= 1 ? " is-solo" : ""}`}>
+          {visible[0] ? (
+            <GalleryTile
+              item={visible[0]}
+              index={0}
+              caption="overlay"
+              className="bs-gal-feature-hero"
+              {...tileProps}
+            />
+          ) : null}
+          {visible.length > 1 ? (
+            <div className="bs-gal-feature-grid">
+              {visible.slice(1).map((item, offset) => (
+                <GalleryTile
+                  key={`feat-${offset + 1}`}
+                  item={item}
+                  index={offset + 1}
+                  caption="below"
+                  {...tileProps}
+                />
+              ))}
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -195,7 +243,7 @@ export default function BotanicalGallery({
             ‹
           </button>
           <div className="bs-gal-strip" ref={stripRef} onScroll={onStripScroll}>
-            {stripItems.map((item, index) => (
+            {visible.map((item, index) => (
               <GalleryTile
                 key={`strip-${index}`}
                 item={item}
@@ -215,9 +263,9 @@ export default function BotanicalGallery({
           >
             ›
           </button>
-          {stripItems.length > 1 ? (
+          {visible.length > 1 ? (
             <div className="bs-gal-dots" role="tablist" aria-label="Gallery pages">
-              {stripItems.map((_, index) => (
+              {visible.map((_, index) => (
                 <button
                   key={`dot-${index}`}
                   type="button"
@@ -238,15 +286,15 @@ export default function BotanicalGallery({
       ) : null}
 
       {activeLayout === "pebble-mosaic" ? (
-        <div className="bs-gal-pebbles">
-          {pebbleSlots.map((item, index) => (
+        <div className={`bs-gal-pebbles ${pebbleIsFull ? "is-full" : "is-compact"}`}>
+          {visible.map((item, index) => (
             <GalleryTile
               key={`pebble-${index}`}
               item={item}
               index={index}
               caption={index === 0 ? "both" : "below"}
               diamond={index === 0}
-              className={PEBBLE_SLOT_CLASS[index]}
+              className={PEBBLE_SLOT_CLASS[index] ?? ""}
               {...tileProps}
             />
           ))}
