@@ -10,6 +10,7 @@ import {
   isInvitationLive,
   type InvitationTemplate,
 } from "@/lib/api";
+import { authFetch } from "@/lib/auth-fetch";
 import { cormorant } from "@/lib/fonts";
 import "./published.css";
 
@@ -28,7 +29,7 @@ export default function PublishedInvitation({ slug }: { slug: string }) {
 
     async function load() {
       try {
-        const response = await fetch(`${API_URL}/api/works/${slug}`, { credentials: "include" });
+        const response = await authFetch(`${API_URL}/api/works/${slug}`);
         const data = (await response.json()) as {
           success?: boolean;
           work?: InvitationTemplate;

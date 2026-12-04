@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { API_URL, fetchCategories, type Category } from "@/lib/api";
+import { authFetch } from "@/lib/auth-fetch";
 import CategoryForm, { type CategoryFormValues } from "@/components/categories/CategoryForm";
 import { EmptyState, PageHeader, Panel, PrimaryButton, StatusNote } from "@/components/admin/ui";
 
@@ -56,11 +57,10 @@ export default function CategoriesPage() {
         formData.append("image", values.image);
       }
 
-      const response = await fetch(
+      const response = await authFetch(
         isEdit ? `${API_URL}/api/categories/${editing.id}` : `${API_URL}/api/categories`,
         {
           method: isEdit ? "PUT" : "POST",
-          credentials: "include",
           body: formData,
         }
       );

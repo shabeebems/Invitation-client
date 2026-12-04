@@ -10,6 +10,7 @@ import {
   isInvitationLive,
   type InvitationTemplate,
 } from "@/lib/api";
+import { authFetch } from "@/lib/auth-fetch";
 import { cormorant } from "@/lib/fonts";
 import "./my-invitations.css";
 
@@ -131,7 +132,7 @@ export default function MyInvitations() {
   useEffect(() => {
     async function load() {
       try {
-        const response = await fetch(`${API_URL}/api/works`, { credentials: "include" });
+        const response = await authFetch(`${API_URL}/api/works`);
         const data = (await response.json()) as {
           success?: boolean;
           works?: InvitationTemplate[];

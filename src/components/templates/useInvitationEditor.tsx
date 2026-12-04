@@ -18,6 +18,7 @@ import {
   type ProgramItem,
   type TemplateContent,
 } from "@/lib/api";
+import { authFetch } from "@/lib/auth-fetch";
 import { markNavigationStart } from "@/lib/navigation-busy";
 import {
   GALLERY_ITEM_MAX,
@@ -316,9 +317,8 @@ export function useInvitationEditor({
 
     const request = (async () => {
       try {
-        const response = await fetch(invitationApiBase(draftRef.current), {
+        const response = await authFetch(invitationApiBase(draftRef.current), {
           method: "PUT",
-          credentials: "include",
           body,
         });
         const data = (await response.json()) as {

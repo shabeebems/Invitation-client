@@ -1,4 +1,5 @@
 import { API_URL, type AdminUser } from "@/lib/api";
+import { refreshAccessToken } from "@/lib/auth-fetch";
 import { ROLE_COOKIE, redirectFor, safeNextPath, type Role } from "@/lib/auth-routes";
 
 const ROLE_MAX_AGE = 7 * 24 * 60 * 60;
@@ -26,31 +27,13 @@ async function resolveSession(): Promise<AdminUser | null> {
     return current;
   }
 
-  try {
-    const refreshed = await fetch(`${API_URL}/api/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-    });
+  const refreshed = await refreshAccessToken();
 
-    if (!refreshed.ok) {
-      return null;
-    }
-
-    const data = (await refreshed.json()) as { success?: boolean; retry?: boolean };
-
-    // Another request already rotated the refresh cookie; the winner's cookies are valid now.
-    if (data.retry) {
-      return readMe();
-    }
-
-    if (!data.success) {
-      return null;
-    }
-
-    return readMe();
-  } catch {
+  if (!refreshed) {
     return null;
   }
+
+  return readMe();
 }
 
 function writeRoleCookie(value: string, maxAge: number) {

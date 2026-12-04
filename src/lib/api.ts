@@ -1,3 +1,5 @@
+import { authFetch } from "@/lib/auth-fetch";
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export type AdminUser = {
@@ -307,9 +309,8 @@ export async function saveInvitationTheme(
   invitation: Pick<InvitationTemplate, "slug" | "source">,
   selectedThemeId: string
 ): Promise<{ selectedThemeId: string; themes?: InvitationTheme[] }> {
-  const response = await fetch(`${invitationApiBase(invitation)}/theme`, {
+  const response = await authFetch(`${invitationApiBase(invitation)}/theme`, {
     method: "PUT",
-    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ selectedThemeId }),
   });
@@ -332,9 +333,8 @@ export async function saveTemplatePricing(
   slug: string,
   pricing: { actualPrice: number; offerPrice: number }
 ): Promise<Pick<InvitationTemplate, "actualPrice" | "offerPrice">> {
-  const response = await fetch(`${API_URL}/api/templates/${slug}/pricing`, {
+  const response = await authFetch(`${API_URL}/api/templates/${slug}/pricing`, {
     method: "PUT",
-    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(pricing),
   });
@@ -360,9 +360,8 @@ export async function uploadTemplateListingImage(
   body.append("image", file);
   body.append("imageSlot", slot);
 
-  const response = await fetch(`${API_URL}/api/templates/${slug}`, {
+  const response = await authFetch(`${API_URL}/api/templates/${slug}`, {
     method: "PUT",
-    credentials: "include",
     body,
   });
   const data = (await response.json()) as {
@@ -506,7 +505,8 @@ async function readInvitation(
 ): Promise<InvitationTemplate | null> {
   try {
     const headers = options.credentials ? await authCookieHeader() : {};
-    const response = await fetch(url, {
+    const fetcher = options.credentials ? authFetch : fetch;
+    const response = await fetcher(url, {
       ...fetchCacheInit(options),
       signal: serverFetchSignal(),
       ...(options.credentials ? { credentials: options.credentials, headers } : {}),
@@ -540,7 +540,8 @@ async function readList<T>(
 ): Promise<T[]> {
   try {
     const headers = options.credentials ? await authCookieHeader() : {};
-    const response = await fetch(url, {
+    const fetcher = options.credentials ? authFetch : fetch;
+    const response = await fetcher(url, {
       ...fetchCacheInit({
         fresh: options.fresh || Boolean(options.credentials),
         revalidate: options.revalidate,
@@ -619,9 +620,8 @@ export async function fetchCurrentUser(): Promise<AdminUser | null> {
 }
 
 export async function fetchUsers(): Promise<StudioUser[]> {
-  const response = await fetch(`${API_URL}/api/users`, {
+  const response = await authFetch(`${API_URL}/api/users`, {
     cache: "no-store",
-    credentials: "include",
   });
   const data = (await response.json()) as {
     success?: boolean;
@@ -643,9 +643,8 @@ export function fetchWork(slug: string, options: FetchFreshness = {}) {
 }
 
 export async function createWork(body: Record<string, unknown>) {
-  const response = await fetch(`${API_URL}/api/works`, {
+  const response = await authFetch(`${API_URL}/api/works`, {
     method: "POST",
-    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
@@ -684,9 +683,8 @@ export async function updateWork(
     }
   }
 
-  const response = await fetch(`${API_URL}/api/works/${slug}`, {
+  const response = await authFetch(`${API_URL}/api/works/${slug}`, {
     method: "PUT",
-    credentials: "include",
     body,
   });
   const data = (await response.json()) as {
@@ -732,9 +730,8 @@ export async function createPaymentOrder(input: {
   workSlug?: string;
   draftName?: string;
 }): Promise<PaymentOrder> {
-  const response = await fetch(`${API_URL}/api/payments/orders`, {
+  const response = await authFetch(`${API_URL}/api/payments/orders`, {
     method: "POST",
-    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
@@ -755,9 +752,8 @@ export async function verifyPayment(input: {
   razorpayPaymentId: string;
   razorpaySignature: string;
 }): Promise<PaymentVerifyResult> {
-  const response = await fetch(`${API_URL}/api/payments/verify`, {
+  const response = await authFetch(`${API_URL}/api/payments/verify`, {
     method: "POST",
-    credentials: "include",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });

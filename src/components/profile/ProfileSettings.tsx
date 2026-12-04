@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { API_URL, type AdminUser } from "@/lib/api";
+import { authFetch } from "@/lib/auth-fetch";
 import { loadSession, markSignedOut } from "@/lib/session";
 import { cormorant } from "@/lib/fonts";
 import "./profile.css";
@@ -65,7 +66,7 @@ export default function ProfileSettings() {
   const [notice, setNotice] = useState<Notice>(null);
 
   const fetchSessions = useCallback(async (): Promise<SessionRow[] | null> => {
-    const response = await fetch(`${API_URL}/api/auth/sessions`, { credentials: "include" });
+    const response = await authFetch(`${API_URL}/api/auth/sessions`);
 
     if (!response.ok) {
       return null;
@@ -109,9 +110,8 @@ export default function ProfileSettings() {
     setSaving(true);
 
     try {
-      const response = await fetch(`${API_URL}/api/auth/change-password`, {
+      const response = await authFetch(`${API_URL}/api/auth/change-password`, {
         method: "POST",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ currentPassword, password }),
       });
@@ -138,7 +138,7 @@ export default function ProfileSettings() {
   }
 
   async function revoke(session: SessionRow) {
-    await fetch(`${API_URL}/api/auth/sessions/${session.id}`, { method: "DELETE", credentials: "include" });
+    await authFetch(`${API_URL}/api/auth/sessions/${session.id}`, { method: "DELETE" });
 
     if (session.current) {
       markSignedOut();
@@ -153,7 +153,7 @@ export default function ProfileSettings() {
   }
 
   async function revokeAll() {
-    await fetch(`${API_URL}/api/auth/sessions`, { method: "DELETE", credentials: "include" });
+    await authFetch(`${API_URL}/api/auth/sessions`, { method: "DELETE" });
     markSignedOut();
     window.location.replace("/login");
   }

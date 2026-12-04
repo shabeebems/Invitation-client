@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { API_URL, type AdminUser } from "@/lib/api";
+import { authFetch } from "@/lib/auth-fetch";
 import { SESSION_REFRESH_EVENT, loadSession } from "@/lib/session";
 import { cormorant } from "@/lib/fonts";
 
@@ -74,9 +75,8 @@ export default function RequireVerifiedEmail({ children }: { children: React.Rea
     setNote("");
 
     try {
-      const response = await fetch(`${API_URL}/api/auth/resend-verification`, {
+      const response = await authFetch(`${API_URL}/api/auth/resend-verification`, {
         method: "POST",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });

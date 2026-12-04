@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { API_URL } from "@/lib/api";
+import { authFetch } from "@/lib/auth-fetch";
 
 export default function VerifyEmailBanner({ email }: { email: string }) {
   const [note, setNote] = useState("");
@@ -16,9 +17,8 @@ export default function VerifyEmailBanner({ email }: { email: string }) {
     setNote("");
 
     try {
-      const response = await fetch(`${API_URL}/api/auth/resend-verification`, {
+      const response = await authFetch(`${API_URL}/api/auth/resend-verification`, {
         method: "POST",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email }),
       });
