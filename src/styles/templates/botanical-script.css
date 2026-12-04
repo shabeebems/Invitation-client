@@ -209,17 +209,45 @@ body:has(.botanical-script.palette-twilight) {
   overflow-x: hidden;
   background-color: var(--bs-parchment);
   background-image:
-    radial-gradient(var(--bs-dot) 0.75px, transparent 0.75px),
-    radial-gradient(var(--bs-dot) 0.75px, var(--bs-parchment) 0.75px);
-  background-size: 30px 30px;
-  background-position: 0 0, 15px 15px;
+    radial-gradient(ellipse 85% 55% at 12% 6%, rgba(var(--bs-accent-rgb), 0.09) 0%, transparent 62%),
+    radial-gradient(ellipse 75% 50% at 88% 92%, rgba(var(--bs-accent-rgb), 0.08) 0%, transparent 64%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(var(--bs-shadow-rgb), 0.018) 0px,
+      rgba(var(--bs-shadow-rgb), 0.018) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(var(--bs-shadow-rgb), 0.014) 0px,
+      rgba(var(--bs-shadow-rgb), 0.014) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  background-attachment: fixed, fixed, scroll, scroll;
 }
 
 .botanical-script.palette-twilight {
   background-color: var(--bs-parchment);
   background-image:
-    radial-gradient(var(--bs-dot) 0.75px, transparent 0.75px),
-    radial-gradient(var(--bs-dot) 0.75px, var(--bs-parchment) 0.75px);
+    radial-gradient(ellipse 85% 55% at 15% 8%, rgba(var(--bs-accent-rgb), 0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 75% 50% at 85% 90%, rgba(var(--bs-accent-rgb), 0.09) 0%, transparent 62%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.016) 0px,
+      rgba(255, 255, 255, 0.016) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+  background-attachment: fixed, fixed, scroll, scroll;
 }
 
 .bs-shell {
@@ -586,9 +614,13 @@ body:has(.botanical-script.palette-twilight) {
   overflow: hidden;
   background-color: #14110d;
   background-image:
-    radial-gradient(ellipse 70% 60% at 50% 46%, rgba(84, 66, 42, 0.42) 0%, transparent 70%),
-    radial-gradient(rgba(224, 195, 137, 0.07) 0.8px, transparent 0.8px);
-  background-size: 100% 100%, 22px 22px;
+    radial-gradient(ellipse 72% 62% at 50% 44%, rgba(84, 66, 42, 0.44) 0%, transparent 72%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(224, 195, 137, 0.018) 0 2px,
+      transparent 2px 7px
+    );
+  background-size: 100% 100%, auto;
   color: var(--bs-open-ivory);
   transition: opacity 0.9s ease, visibility 0.9s ease;
 }
@@ -596,8 +628,12 @@ body:has(.botanical-script.palette-twilight) {
 .botanical-script.palette-twilight .bs-open {
   background-color: #0e130c;
   background-image:
-    radial-gradient(ellipse 70% 60% at 50% 46%, rgba(70, 88, 56, 0.4) 0%, transparent 70%),
-    radial-gradient(rgba(224, 195, 137, 0.07) 0.8px, transparent 0.8px);
+    radial-gradient(ellipse 72% 62% at 50% 44%, rgba(70, 88, 56, 0.42) 0%, transparent 72%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(224, 195, 137, 0.018) 0 2px,
+      transparent 2px 7px
+    );
 }
 
 .bs-open.is-revealing {
@@ -4393,6 +4429,137 @@ body:has(.botanical-script.palette-twilight) {
   letter-spacing: 0.12em;
   color: var(--bs-footer-muted);
   margin: 1rem 0 0;
+}
+
+/* Ambient Pressed Botanical Leaves (viewport overlay) */
+.botanical-script .bs-ambiance {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.botanical-script .bs-lf {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translate3d(0, -12vh, 0);
+  animation-name: bs-lf-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.botanical-script .bs-lf-sway {
+  display: block;
+  animation-name: bs-lf-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.botanical-script .bs-lf-svg {
+  display: block;
+  overflow: visible;
+  transform-origin: 50% 0%;
+  animation: bs-lf-turn var(--tn, 4.8s) ease-in-out infinite;
+}
+
+@keyframes bs-lf-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.78;
+  }
+  88% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes bs-lf-sway {
+  0%,
+  100% {
+    transform: translateX(calc(var(--sw, 2.8vw) * -1)) rotate(-14deg);
+  }
+  50% {
+    transform: translateX(var(--sw, 2.8vw)) rotate(14deg);
+  }
+}
+
+@keyframes bs-lf-turn {
+  0%,
+  100% {
+    transform: rotateY(0deg) rotate(0deg);
+  }
+  50% {
+    transform: rotateY(150deg) rotate(10deg);
+  }
+}
+
+/* Dandelion Drift (delicate ascending botanical seeds) */
+.botanical-script .bs-sd {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translate3d(0, 110vh, 0);
+  animation-name: bs-sd-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.botanical-script .bs-sd-sway {
+  display: block;
+  animation-name: bs-sd-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.botanical-script .bs-sd-svg {
+  display: block;
+  overflow: visible;
+  transform: translate(-50%, 0);
+}
+
+@keyframes bs-sd-rise {
+  0% {
+    transform: translate3d(0, 110vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.78;
+  }
+  86% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(var(--dx, 10vw), -14vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes bs-sd-sway {
+  0%,
+  100% {
+    transform: translateX(-1.6vw) rotate(-12deg);
+  }
+  50% {
+    transform: translateX(1.6vw) rotate(16deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .botanical-script .bs-ambiance {
+    display: none;
+  }
 }
 
 .sr-only {

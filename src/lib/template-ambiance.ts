@@ -7,6 +7,9 @@ export type AmbianceEffect =
   | "starry-glow"
   | "butterflies"
   | "rose-petals"
+  | "diya-lanterns"
+  | "gold-embers"
+  | "blossom-seeds"
   | "floral-bloom"
   | "floating-lights"
   | "petals"
@@ -53,23 +56,48 @@ export const VELVET_AMBIANCE_EFFECTS: LayoutOption<AmbianceEffect>[] = [
   { id: "none", label: "None" },
 ];
 
-/** Botanical Script — soft leaves / hearts for paper botanical atmosphere. */
+/** Botanical Script — pressed botanical leaves and drifting dandelion seeds. */
 export const BOTANICAL_AMBIANCE_EFFECTS: LayoutOption<AmbianceEffect>[] = [
-  { id: "leaves", label: "Leaves" },
-  { id: "hearts", label: "Hearts" },
-  { id: "petals", label: "Petals" },
-  { id: "sparkles", label: "Sparkles" },
+  { id: "leaves", label: "Pressed Leaves" },
+  { id: "blossom-seeds", label: "Dandelion Drift" },
   { id: "none", label: "None" },
 ];
 
-/** Royal Ruby — marigold gold petals matching the reference canvas effect. */
+const BOTANICAL_ALIASES: Record<string, AmbianceEffect> = {
+  hearts: "leaves",
+  petals: "leaves",
+  sparkles: "leaves",
+  stars: "leaves",
+  butterflies: "leaves",
+  dust: "leaves",
+  "rose-petals": "leaves",
+  "diya-lanterns": "leaves",
+  "gold-embers": "leaves",
+  "starry-glow": "leaves",
+  "floral-bloom": "leaves",
+  "floating-lights": "leaves",
+};
+
+/** Royal Ruby — marigold petals, royal filigree lanterns, and warm gold embers. */
 export const RUBY_AMBIANCE_EFFECTS: LayoutOption<AmbianceEffect>[] = [
   { id: "petals", label: "Marigold Petals" },
-  { id: "sparkles", label: "Sparkles" },
-  { id: "hearts", label: "Hearts" },
-  { id: "stars", label: "Stars" },
+  { id: "diya-lanterns", label: "Royal Lanterns" },
+  { id: "gold-embers", label: "Gold Embers" },
   { id: "none", label: "None" },
 ];
+
+const RUBY_ALIASES: Record<string, AmbianceEffect> = {
+  sparkles: "petals",
+  hearts: "petals",
+  stars: "petals",
+  butterflies: "petals",
+  leaves: "petals",
+  dust: "petals",
+  "rose-petals": "petals",
+  "starry-glow": "petals",
+  "floral-bloom": "petals",
+  "floating-lights": "petals",
+};
 
 /** Aurelia Nocturne — luminous butterflies and falling rose petals. */
 export const AURELIA_AMBIANCE_EFFECTS: LayoutOption<AmbianceEffect>[] = [
@@ -167,6 +195,10 @@ export function normalizeAmbianceEffect(
         ? CREAM_ALIASES
         : family === "aurelia"
           ? AURELIA_ALIASES
-          : ROYAL_ALIASES
+          : family === "ruby"
+            ? RUBY_ALIASES
+            : family === "botanical"
+              ? BOTANICAL_ALIASES
+              : ROYAL_ALIASES
   );
 }

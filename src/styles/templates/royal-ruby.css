@@ -5855,7 +5855,224 @@ button.rb-gx-cta:focus-visible {
   letter-spacing: 0.08em;
 }
 
+/* Ambient Marigold & Gold Foil Petals (viewport overlay) */
+.royal-ruby .rb-ambiance {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.royal-ruby .rb-pt {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translate3d(0, -12vh, 0);
+  animation-name: rb-pt-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.royal-ruby .rb-pt-sway {
+  display: block;
+  animation-name: rb-pt-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.royal-ruby .rb-pt-petal {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px rgba(var(--rb-gold-rgb), 0.35));
+  transform-origin: 50% 0%;
+  animation: rb-pt-flip var(--fl, 4s) ease-in-out infinite;
+}
+
+@keyframes rb-pt-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.92;
+  }
+  90% {
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes rb-pt-sway {
+  0%,
+  100% {
+    transform: translateX(calc(var(--sw, 3vw) * -1)) rotate(-10deg);
+  }
+  50% {
+    transform: translateX(var(--sw, 3vw)) rotate(10deg);
+  }
+}
+
+@keyframes rb-pt-flip {
+  0%,
+  100% {
+    transform: rotateY(0deg) rotate(0deg);
+  }
+  50% {
+    transform: rotateY(165deg) rotate(14deg);
+  }
+}
+
+/* Royal Filigree Lanterns (structured ascending lanterns) */
+.royal-ruby .rb-ln {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translate3d(0, 112vh, 0);
+  animation-name: rb-ln-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.royal-ruby .rb-ln.is-far {
+  opacity: 0.42;
+  filter: blur(0.6px);
+}
+
+.royal-ruby .rb-ln.is-mid {
+  opacity: 0.68;
+}
+
+.royal-ruby .rb-ln.is-near {
+  opacity: 0.88;
+}
+
+.royal-ruby .rb-ln-sway {
+  display: block;
+  animation-name: rb-ln-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.royal-ruby .rb-ln-svg {
+  display: block;
+  overflow: visible;
+  transform: translate(-50%, 0);
+  filter: drop-shadow(0 0 8px rgba(255, 224, 150, 0.55))
+    drop-shadow(0 0 18px rgba(var(--rb-gold-rgb), 0.32));
+}
+
+.royal-ruby .rb-ln-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: rb-ln-flicker 1.9s ease-in-out infinite;
+}
+
+@keyframes rb-ln-rise {
+  0% {
+    transform: translate3d(0, 112vh, 0);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(0, -18vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes rb-ln-sway {
+  0%,
+  100% {
+    transform: translateX(calc(var(--sw, 2vw) * -1)) rotate(-3deg);
+  }
+  50% {
+    transform: translateX(var(--sw, 2vw)) rotate(3deg);
+  }
+}
+
+@keyframes rb-ln-flicker {
+  0%,
+  100% {
+    transform: scale(0.92, 0.94);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.08, 1.1);
+    opacity: 1;
+  }
+}
+
+/* Gold Embers (minimal rising candlelight motes) */
+.royal-ruby .rb-em {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translate3d(0, 108vh, 0);
+  animation-name: rb-em-rise;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.royal-ruby .rb-em-dot {
+  display: block;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffaf0 0%, var(--rb-foil-b) 48%, rgba(var(--rb-gold-rgb), 0) 100%);
+  box-shadow:
+    0 0 6px 1px rgba(var(--rb-gold-rgb), 0.7),
+    0 0 14px 3px rgba(255, 224, 150, 0.28);
+  animation-name: rb-em-pulse;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes rb-em-rise {
+  0% {
+    transform: translate3d(0, 108vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  82% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(var(--ed, 2vw), -10vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes rb-em-pulse {
+  0%,
+  100% {
+    transform: scale(0.75);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .royal-ruby .rb-ambiance {
+    display: none;
+  }
+
   .royal-ruby *,
   .royal-ruby *::before,
   .royal-ruby *::after {

@@ -13,10 +13,7 @@ import RubyEvents from "@/components/templates/ruby/RubyEvents";
 import RubyLocation from "@/components/templates/ruby/RubyLocation";
 import RubyGallery from "@/components/templates/ruby/RubyGallery";
 import RubyFooter from "@/components/templates/ruby/RubyFooter";
-import {
-  SiteAmbiance,
-  normalizeAmbianceEffect as normalizeRoyalAmbiance,
-} from "@/components/templates/royal/AmbianceEffects";
+import RubyAmbiance from "@/components/templates/ruby/RubyAmbiance";
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
@@ -62,9 +59,7 @@ export default function RoyalRubyInvitation({
     sectionFamily: "ruby",
   });
 
-  const ambianceEffect = normalizeRoyalAmbiance(
-    normalizeAmbianceEffect(content.ambianceEffect, "ruby")
-  );
+  const ambianceEffect = normalizeAmbianceEffect(content.ambianceEffect, "ruby");
   const enabled = useMemo(
     () => resolveEnabledSections("ruby", content.enabledSections),
     [content.enabledSections]
@@ -150,7 +145,7 @@ export default function RoyalRubyInvitation({
       />
 
       <div className="rb-site" aria-hidden={sealed || undefined} inert={sealed || undefined}>
-        <SiteAmbiance effect={ambianceEffect} />
+        <RubyAmbiance effect={ambianceEffect} />
 
         {isSectionEnabled(enabled, "hero") ? (
           <RubyHero

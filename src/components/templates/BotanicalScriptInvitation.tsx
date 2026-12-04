@@ -13,11 +13,8 @@ import BotanicalFamily from "@/components/templates/botanical/BotanicalFamily";
 import BotanicalLocation from "@/components/templates/botanical/BotanicalLocation";
 import BotanicalFooter from "@/components/templates/botanical/BotanicalFooter";
 import BotanicalOpening from "@/components/templates/botanical/BotanicalOpening";
+import BotanicalAmbiance from "@/components/templates/botanical/BotanicalAmbiance";
 import { BotanicalSprigs } from "@/components/templates/botanical/BotanicalDecor";
-import {
-  SiteAmbiance,
-  normalizeAmbianceEffect as normalizeRoyalAmbiance,
-} from "@/components/templates/royal/AmbianceEffects";
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
@@ -76,9 +73,7 @@ export default function BotanicalScriptInvitation({
   const parentLeftUrl = imageUrl(draft.images, "parentsLeft");
   const parentRightUrl = imageUrl(draft.images, "parentsRight");
 
-  const ambianceEffect = normalizeRoyalAmbiance(
-    normalizeAmbianceEffect(content.ambianceEffect, "botanical")
-  );
+  const ambianceEffect = normalizeAmbianceEffect(content.ambianceEffect, "botanical");
   const enabled = useMemo(
     () => resolveEnabledSections("botanical", content.enabledSections),
     [content.enabledSections]
@@ -142,7 +137,7 @@ export default function BotanicalScriptInvitation({
 
       <div className="bs-site" aria-hidden={sealed || undefined} inert={sealed || undefined}>
         <BotanicalSprigs />
-        <SiteAmbiance effect={ambianceEffect} />
+        <BotanicalAmbiance effect={ambianceEffect} />
 
         <div className="bs-shell">
           <header className="bs-nav">
