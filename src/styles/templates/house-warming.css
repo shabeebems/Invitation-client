@@ -648,7 +648,7 @@ body:has(.house-warming.palette-sage.is-sealed) {
 .house-warming .hw-rail-scroll {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--color-terracotta) 55%, transparent) transparent;
-  touch-action: pan-x;
+  touch-action: pan-x pan-y;
 }
 
 .house-warming .hw-rail-scroll::-webkit-scrollbar {

@@ -185,7 +185,7 @@ function ZigzagSchedule({
                 {editing ? (
                   <RemoveButton
                     onClick={() => onRemoveProgram(index)}
-                    className={`absolute top-0 ${left ? "left-0 md:left-auto md:right-0" : "right-0"}`}
+                    className={`absolute top-0 ${left ? "right-0 md:right-auto md:left-0" : "right-0"}`}
                   />
                 ) : null}
                 <p className="mb-2.5 text-[0.84rem] font-bold tracking-[0.06em] text-[var(--color-terracotta-dark)]">

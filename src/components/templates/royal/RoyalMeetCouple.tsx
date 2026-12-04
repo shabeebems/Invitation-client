@@ -1,12 +1,11 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import LayoutPicker, {
   MEET_COUPLE_LAYOUTS,
   normalizeLayoutId,
   type MeetCoupleLayout,
 } from "@/components/templates/royal/LayoutPicker";
-import ImageCropModal from "@/components/templates/shared/ImageCropModal";
 import type { ImageSlot } from "@/lib/api";
 
 export type { MeetCoupleLayout };
@@ -73,30 +72,7 @@ export default function RoyalMeetCouple({
 }) {
   const groomInputRef = useRef<HTMLInputElement>(null);
   const brideInputRef = useRef<HTMLInputElement>(null);
-  const [cropSrc, setCropSrc] = useState("");
-  const [cropSlot, setCropSlot] = useState<PortraitSlot | null>(null);
   const activeLayout = normalizeLayoutId(layout, MEET_COUPLE_LAYOUTS, "classic");
-  const cropAspect = activeLayout === "oval" ? 1 : 4 / 5;
-
-  function beginCrop(slot: PortraitSlot, file: File) {
-    const preview = URL.createObjectURL(file);
-    setCropSlot(slot);
-    setCropSrc(preview);
-  }
-
-  function closeCrop() {
-    if (cropSrc) {
-      URL.revokeObjectURL(cropSrc);
-    }
-    setCropSrc("");
-    setCropSlot(null);
-  }
-
-  async function saveCrop(file: File) {
-    if (!cropSlot) return;
-    onChangeImage(cropSlot, file);
-    closeCrop();
-  }
 
   return (
     <section
@@ -149,7 +125,7 @@ export default function RoyalMeetCouple({
                 className="hidden"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
-                  if (file) beginCrop("groom", file);
+                  if (file) onChangeImage("groom", file);
                   event.target.value = "";
                 }}
               />
@@ -192,7 +168,7 @@ export default function RoyalMeetCouple({
                 className="hidden"
                 onChange={(event) => {
                   const file = event.target.files?.[0];
-                  if (file) beginCrop("bride", file);
+                  if (file) onChangeImage("bride", file);
                   event.target.value = "";
                 }}
               />
@@ -200,16 +176,6 @@ export default function RoyalMeetCouple({
           </article>
         </div>
       </div>
-
-      <ImageCropModal
-        open={Boolean(cropSrc && cropSlot)}
-        imageSrc={cropSrc}
-        aspect={cropAspect}
-        title={cropSlot === "bride" ? "Crop bride photo" : "Crop groom photo"}
-        confirmLabel="Save & upload"
-        onCancel={closeCrop}
-        onConfirm={saveCrop}
-      />
     </section>
   );
 }

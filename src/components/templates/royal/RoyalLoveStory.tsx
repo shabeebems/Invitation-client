@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import EditableField from "@/components/templates/EditableField";
 import LayoutPicker, {
   LOVE_STORY_LAYOUTS,
@@ -8,7 +8,6 @@ import LayoutPicker, {
   type LoveStoryLayout,
 } from "@/components/templates/royal/LayoutPicker";
 import { LOVE_STORY_ITEM_MAX, MAX_LOVE_STORY_ITEMS } from "@/lib/content-limits";
-import ImageCropModal from "@/components/templates/shared/ImageCropModal";
 import type { LoveStoryItem } from "@/lib/api";
 
 export type { LoveStoryLayout };
@@ -111,7 +110,7 @@ function ChapterShot({
             ×
           </button>
           <button type="button" className="rr-story-shot-btn font-caps" onClick={onPick}>
-            {item.url ? "Crop / change" : "Add & crop"}
+            {item.url ? "Change photo" : "Add photo"}
           </button>
         </>
       ) : null}
@@ -145,33 +144,12 @@ export default function RoyalLoveStory({
   onLayoutChange?: (layout: LoveStoryLayout) => void;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [cropSrc, setCropSrc] = useState("");
-  const [cropIndex, setCropIndex] = useState<number | null>(null);
+  const uploadIndexRef = useRef<number | null>(null);
   const story = items.length ? items : DEFAULT_STORY;
   const activeLayout = normalizeLayoutId(layout, LOVE_STORY_LAYOUTS, "journey");
-  const cropAspect =
-    activeLayout === "magazine" || activeLayout === "album" || activeLayout === "path" ? 3 / 2 : 4 / 5;
-
-  function beginCrop(index: number, file: File) {
-    const preview = URL.createObjectURL(file);
-    setCropIndex(index);
-    setCropSrc(preview);
-  }
-
-  function closeCrop() {
-    if (cropSrc) URL.revokeObjectURL(cropSrc);
-    setCropSrc("");
-    setCropIndex(null);
-  }
-
-  async function saveCrop(file: File) {
-    if (cropIndex === null) return;
-    onChangeImage(cropIndex, file);
-    closeCrop();
-  }
 
   function pickPhoto(index: number) {
-    setCropIndex(index);
+    uploadIndexRef.current = index;
     fileInputRef.current?.click();
   }
 
@@ -327,23 +305,14 @@ export default function RoyalLoveStory({
             className="hidden"
             onChange={(event) => {
               const file = event.target.files?.[0];
-              if (file && cropIndex !== null) {
-                beginCrop(cropIndex, file);
+              if (file && uploadIndexRef.current !== null) {
+                onChangeImage(uploadIndexRef.current, file);
+                uploadIndexRef.current = null;
               }
               event.target.value = "";
             }}
           />
         ) : null}
-
-        <ImageCropModal
-          open={Boolean(cropSrc && cropIndex !== null)}
-          imageSrc={cropSrc}
-          aspect={cropAspect}
-          title="Crop chapter photo"
-          confirmLabel="Save & upload"
-          onCancel={closeCrop}
-          onConfirm={saveCrop}
-        />
       </div>
     </section>
   );
