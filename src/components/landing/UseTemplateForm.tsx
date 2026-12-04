@@ -61,7 +61,7 @@ function detailFieldsFor(categoryName: string): DetailField[] {
   if (/house\s*warm/i.test(categoryName)) {
     return [
       { key: "hostNames", label: "Host names", required: true, placeholder: "e.g. Rahul & Priya" },
-      { key: "houseName", label: "House name", required: true, placeholder: "e.g. Parambil House" },
+      { key: "houseName", label: "House name", required: true, placeholder: "e.g. Sandalwood Terrace" },
       DATE_FIELD,
       WEEKDAY_FIELD,
       { key: "addressFull", label: "Full address", placeholder: "House, street and area" },

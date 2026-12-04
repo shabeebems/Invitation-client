@@ -44,7 +44,7 @@ function matches(template: InvitationTemplate, pattern: RegExp) {
 export default function InvitationView({ template, editable = false }: ViewProps) {
   const props = { template, editable };
 
-  if (matches(template, /parambil-house/i) || /house\s*warm/i.test(template.categoryName || "")) {
+  if (matches(template, /sandalwood-terrace/i) || /house\s*warm/i.test(template.categoryName || "")) {
     return <HouseWarmingInvitation {...props} />;
   }
 
