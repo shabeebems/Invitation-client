@@ -299,6 +299,8 @@ body:has(.aurelia-nocturne) {
 
 .au-sec {
   position: relative;
+  max-width: 100%;
+  overflow-x: clip;
   padding: clamp(5rem, 16vw, 11rem) clamp(1.25rem, 6vw, 6rem);
 }
 
@@ -1620,15 +1622,19 @@ body:has(.aurelia-nocturne) {
 .au-sf-eyebrow.is-trail {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 16px;
   margin: 0;
-  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .au-sf-eyebrow.is-lined::before,
 .au-sf-eyebrow.is-lined::after {
   content: "";
-  width: clamp(40px, 8vw, 90px);
+  flex: 0 0 clamp(28px, 6vw, 90px);
   height: 1px;
   background: rgba(var(--au-champ-rgb), 0.55);
 }
@@ -2675,14 +2681,18 @@ body:has(.aurelia-nocturne) {
 .au-cx-eyebrow.is-lined {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 14px;
-  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .au-cx-eyebrow.is-lined::before,
 .au-cx-eyebrow.is-lined::after {
   content: "";
-  width: clamp(36px, 9vw, 72px);
+  flex: 0 0 clamp(28px, 7vw, 72px);
   height: 1px;
   background: rgba(var(--cd-accent-rgb), 0.55);
 }
@@ -2985,13 +2995,16 @@ body:has(.aurelia-nocturne) {
   align-items: center;
   justify-content: center;
   gap: clamp(12px, 2vw, 18px);
-  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.4;
+  text-align: center;
 }
 
 .au-dx-eyebrow.is-lined::before,
 .au-dx-eyebrow.is-lined::after {
   content: "";
-  width: clamp(36px, 8vw, 84px);
+  flex: 0 0 clamp(28px, 6vw, 84px);
   height: 1px;
   background: rgba(var(--dx-accent-rgb), 0.55);
 }
@@ -3000,7 +3013,9 @@ body:has(.aurelia-nocturne) {
   display: flex;
   align-items: center;
   gap: 16px;
-  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.4;
 }
 
 .au-dx-trail {
@@ -3496,16 +3511,20 @@ body:has(.aurelia-nocturne) {
   align-items: center;
   gap: 0.9rem;
   margin-bottom: 1rem;
+  max-width: 100%;
+  min-width: 0;
+  line-height: 1.4;
 }
 
 .au-lc-eyebrow.is-lined {
   justify-content: center;
+  text-align: center;
 }
 
 .au-lc-eyebrow.is-lined::before,
 .au-lc-eyebrow.is-lined::after {
   content: "";
-  width: 28px;
+  flex: 0 0 28px;
   height: 1px;
   background: rgba(var(--au-champ-rgb), 0.45);
 }

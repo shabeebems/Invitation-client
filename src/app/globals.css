@@ -54,6 +54,7 @@ html[data-nav-busy="1"] a[href] {
 /* Invitation copy — keep long unbroken strings inside the layout */
 .invite-text {
   max-width: 100%;
+  min-width: 0;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
