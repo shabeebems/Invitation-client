@@ -10,6 +10,7 @@ import AureliaCouple from "@/components/templates/aurelia/AureliaCouple";
 import AureliaGallery from "@/components/templates/aurelia/AureliaGallery";
 import AureliaStory from "@/components/templates/aurelia/AureliaStory";
 import AureliaCountdown from "@/components/templates/aurelia/AureliaCountdown";
+import AureliaLocation from "@/components/templates/aurelia/AureliaLocation";
 import AureliaDress from "@/components/templates/aurelia/AureliaDress";
 import AureliaFinal from "@/components/templates/aurelia/AureliaFinal";
 import AureliaFooter from "@/components/templates/aurelia/AureliaFooter";
@@ -48,6 +49,7 @@ export default function AureliaNocturneInvitation({
     removeGalleryItem,
     setGalleryLayout,
     setCountdownLayout,
+    setLocationLayout,
     setHeroLayout,
     setMeetCoupleLayout,
     setLoveStoryLayout,
@@ -65,6 +67,7 @@ export default function AureliaNocturneInvitation({
   const heroImageUrl = imageUrl(draft.images, "hero");
   const brideUrl = imageUrl(draft.images, "bride");
   const groomUrl = imageUrl(draft.images, "groom");
+  const venueImageUrl = imageUrl(draft.images, "venue");
   const finalImageUrl = imageUrl(draft.images, "envelope");
 
   const ambianceEffect = normalizeRoyalAmbiance(
@@ -86,6 +89,7 @@ export default function AureliaNocturneInvitation({
   const navLinks = [
     { href: "#hero", label: "Wedding" },
     ...(isSectionEnabled(enabled, "gallery") ? [{ href: "#gallery", label: "Story" }] : []),
+    ...(isSectionEnabled(enabled, "location") ? [{ href: "#location", label: "Venue" }] : []),
   ];
 
   return (
@@ -183,6 +187,21 @@ export default function AureliaNocturneInvitation({
             field={field}
             onLayoutChange={setCountdownLayout}
             onEventDateChange={(value) => commitEventDate(value, "wedding")}
+          />
+        ) : null}
+
+        {isSectionEnabled(enabled, "location") ? (
+          <AureliaLocation
+            editing={editing}
+            layout={content.locationLayout}
+            venueImageUrl={venueImageUrl}
+            mapsUrl={content.mapsUrl || ""}
+            mapQuery={[content.venueName, content.addressFull, content.venueCity]
+              .filter(Boolean)
+              .join(", ")}
+            field={field}
+            onChangeImage={(file) => changeImage(file, "venue")}
+            onLayoutChange={setLocationLayout}
           />
         ) : null}
 

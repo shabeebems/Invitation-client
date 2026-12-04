@@ -28,6 +28,11 @@ export type AureliaCountdownLayout =
   | "arched-pills"
   | "linked-rings"
   | "framed-panel";
+export type AureliaLocationLayout =
+  | "framed-map"
+  | "venue-card"
+  | "panorama-banner"
+  | "editorial-plaque";
 export type AureliaDressLayout =
   | "ringed-swatches"
   | "palette-legend"
@@ -68,6 +73,13 @@ export const AURELIA_COUNTDOWN_LAYOUTS: LayoutOption<AureliaCountdownLayout>[] =
   { id: "arched-pills", label: "Arched Pills" },
   { id: "linked-rings", label: "Linked Rings" },
   { id: "framed-panel", label: "Framed Panel" },
+];
+
+export const AURELIA_LOCATION_LAYOUTS: LayoutOption<AureliaLocationLayout>[] = [
+  { id: "framed-map", label: "Framed Map" },
+  { id: "venue-card", label: "Venue Card" },
+  { id: "panorama-banner", label: "Panorama Banner" },
+  { id: "editorial-plaque", label: "Editorial Plaque" },
 ];
 
 export const AURELIA_DRESS_LAYOUTS: LayoutOption<AureliaDressLayout>[] = [
