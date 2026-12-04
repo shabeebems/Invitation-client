@@ -12,7 +12,7 @@ export default function HouseFooter({
   onReplay: () => void;
 }) {
   return (
-    <footer className={`relative z-[2] border-t border-[var(--color-linen-border)] bg-[var(--color-linen-surface)] px-6 pt-[70px] text-center ${editable ? "pb-40" : "pb-[90px]"}`}>
+    <footer className={`relative z-[2] border-t border-[var(--color-linen-border)] bg-transparent px-6 pt-[70px] text-center ${editable ? "pb-40" : "pb-[90px]"}`}>
       <p className="hw-font-arabic mb-2 text-[1.9rem] text-[var(--color-terracotta)]">{field("hamdalah")}</p>
       <p className="hw-font-serif mx-auto mb-3.5 max-w-[620px] text-[1.3rem] leading-[1.6] text-[#221c18] italic">
         “{field("closingBlessing", "", true)}”

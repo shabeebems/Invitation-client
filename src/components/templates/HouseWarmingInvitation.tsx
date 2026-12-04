@@ -8,6 +8,7 @@ import HouseFooter from "@/components/templates/house/HouseFooter";
 import { HouseIcon } from "@/components/templates/house/HouseIcons";
 import HouseLocation from "@/components/templates/house/HouseLocation";
 import HouseSchedule from "@/components/templates/house/HouseSchedule";
+import HouseGallery from "@/components/templates/house/HouseGallery";
 import HouseAmbiance from "@/components/templates/house/HouseAmbiance";
 import { useInvitationEditor } from "@/components/templates/useInvitationEditor";
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
@@ -48,7 +49,12 @@ export default function HouseWarmingInvitation({
     changeImage,
     setCountdownLayout,
     setProgramLayout,
+    setGalleryLayout,
     setLocationLayout,
+    changeGalleryImage,
+    commitGalleryItem,
+    addGalleryItem,
+    removeGalleryItem,
   } = useInvitationEditor({
     template,
     editable,
@@ -192,6 +198,20 @@ export default function HouseWarmingInvitation({
               onCommitProgram={commitProgram}
               onRemoveProgram={removeProgram}
               onAddProgram={addProgram}
+            />
+          ) : null}
+
+          {isSectionEnabled(enabled, "gallery") ? (
+            <HouseGallery
+              field={field}
+              editing={editing}
+              layout={content.galleryLayout}
+              items={content.galleryItems || []}
+              onLayoutChange={setGalleryLayout}
+              onChangeImage={changeGalleryImage}
+              onCommitItem={commitGalleryItem}
+              onAddItem={addGalleryItem}
+              onRemoveItem={removeGalleryItem}
             />
           ) : null}
 

@@ -2,6 +2,7 @@ import type { LayoutOption } from "@/components/templates/shared/LayoutPicker";
 
 export type HouseCountdownLayout = "outline" | "capsule" | "tabs" | "dividers" | "flora";
 export type ProgramLayout = "zigzag" | "editorial" | "rail" | "botanical" | "modern";
+export type HouseGalleryLayout = "courtyard-bento" | "archway-alcoves" | "postcard-fan" | "veranda-strip";
 export type LocationLayout = "portrait" | "atlas" | "pane" | "pill";
 
 /** Maps legacy countdown layout ids saved before the concept-board redesign. */
@@ -52,4 +53,11 @@ export const LOCATION_LAYOUTS: LayoutOption<LocationLayout>[] = [
   { id: "atlas", label: "Atlas" },
   { id: "pane", label: "Pane" },
   { id: "pill", label: "Pill" },
+];
+
+export const HOUSE_GALLERY_LAYOUTS: LayoutOption<HouseGalleryLayout>[] = [
+  { id: "courtyard-bento", label: "Courtyard Bento" },
+  { id: "archway-alcoves", label: "Archway Alcoves" },
+  { id: "postcard-fan", label: "Postcard Fan" },
+  { id: "veranda-strip", label: "Veranda Strip" },
 ];
