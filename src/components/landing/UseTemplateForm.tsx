@@ -18,6 +18,7 @@ import {
   partsFromEventDate,
 } from "@/lib/event-date";
 import { markNavigationStart } from "@/lib/navigation-busy";
+import { maxForContentField } from "@/lib/content-limits";
 
 type DetailField = {
   key: keyof TemplateContent;
@@ -287,8 +288,9 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
           Invitation title<span className="text-[#8a2c33]"> *</span>
           <input
             required
+            maxLength={80}
             value={name}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => setName(event.target.value.slice(0, 80))}
             className={inputClass}
             placeholder="Give this invitation a name"
             disabled={submitting}
@@ -325,13 +327,14 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
                   type={field.type || "text"}
                   inputMode={field.type === "tel" ? "tel" : undefined}
                   autoComplete={field.type === "tel" ? "tel" : undefined}
-                  maxLength={field.type === "tel" ? 20 : undefined}
+                  maxLength={maxForContentField(field.key)}
                   placeholder={field.placeholder}
                   value={details[field.key] || ""}
                   onChange={(event) => {
+                    const max = maxForContentField(field.key);
                     setDetails((current) => ({
                       ...current,
-                      [field.key]: event.target.value,
+                      [field.key]: event.target.value.slice(0, max),
                     }));
                   }}
                   className={`${inputClass} ${

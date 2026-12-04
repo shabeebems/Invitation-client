@@ -778,8 +778,15 @@ body:has(.botanical-script.palette-twilight) {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 0.2rem;
   width: 76%;
+  max-width: 76%;
+  max-height: 76%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  text-align: center;
   padding: calc(var(--bs-box) * 0.075) 0.75rem calc(var(--bs-box) * 0.065);
   border: 1px solid #e3d0ae;
   border-radius: 0.85rem;
@@ -792,25 +799,37 @@ body:has(.botanical-script.palette-twilight) {
 }
 
 .bs-open-card-kicker {
+  max-width: 100%;
   font-family: var(--font-meta);
   font-size: calc(var(--bs-box) * 0.034);
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: #8c7a67;
+  overflow-wrap: anywhere;
 }
 
 .bs-open-card-names {
+  max-width: 100%;
   font-family: var(--font-script);
   font-size: calc(var(--bs-box) * 0.105);
   line-height: 1.15;
   color: #8b3835;
+  text-align: center;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .bs-open-card-date {
+  max-width: 100%;
   font-family: var(--font-title);
   font-size: calc(var(--bs-box) * 0.05);
   font-style: italic;
   color: #6c5e4f;
+  overflow-wrap: anywhere;
 }
 
 .bs-open-lid {
@@ -4421,6 +4440,8 @@ body:has(.botanical-script.palette-twilight) {
   font-size: clamp(1.75rem, 4vw, 2.25rem);
   color: var(--bs-card-border);
   margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .bs-footer-tags {
@@ -4429,6 +4450,8 @@ body:has(.botanical-script.palette-twilight) {
   letter-spacing: 0.12em;
   color: var(--bs-footer-muted);
   margin: 1rem 0 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 /* Ambient Pressed Botanical Leaves (viewport overlay) */
