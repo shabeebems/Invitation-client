@@ -144,10 +144,12 @@ export default function BotanicalItinerary({
 
       {activeLayout === "rail-three" ? (
         <div className="bs-itinerary-rail">
-          <div className="bs-itinerary-line" aria-hidden="true" />
           <div className="bs-itinerary-grid">
             {stops.map((item, index) => (
-              <Reveal key={`bs-itin-${index}`} className="bs-itin-stop">
+              <Reveal
+                key={`bs-itin-${index}`}
+                className={`bs-itin-stop${index === stops.length - 1 ? " is-last" : ""}`}
+              >
                 <div className="bs-itin-icon">
                   <ItineraryIcon index={index} />
                 </div>
@@ -212,20 +214,6 @@ export default function BotanicalItinerary({
                 </span>
               ) : null}
             </Fragment>
-          ))}
-        </div>
-      ) : null}
-
-      {activeLayout === "icon-line" ? (
-        <div className="bs-itin-line">
-          <div className="bs-itin-line-rule" aria-hidden="true" />
-          {stops.map((item, index) => (
-            <Reveal key={`bs-itin-line-${index}`} className="bs-itin-stop is-line">
-              <div className="bs-itin-icon">
-                <ItineraryIcon index={index} />
-              </div>
-              {renderFields(item, index, true)}
-            </Reveal>
           ))}
         </div>
       ) : null}

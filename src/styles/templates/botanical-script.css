@@ -2711,85 +2711,9 @@ body:has(.botanical-script.palette-twilight) {
   }
 }
 
-/* Odd leftover photo spans the full row instead of leaving a half-empty row. */
-.bs-gal-feature-grid > :last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-
-/* A single photo fills the whole feature board. */
-.bs-gal-feature.is-solo {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.bs-gal-feature.is-solo .bs-gal-feature-hero .bs-gal-shot {
-  flex: none;
-  height: auto;
-  aspect-ratio: 1 / 1.02;
-}
-
 /* Compact pebble layout (fewer than 7 photos): hero full width, the rest in pairs. */
 .bs-gal-pebbles.is-compact > :last-child:nth-child(even) {
   grid-column: 1 / -1;
-}
-
-/* Feature Board */
-.bs-gal-feature {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.15rem;
-  align-items: start;
-}
-
-.bs-gal-feature-hero .bs-gal-shot {
-  aspect-ratio: 1 / 1.02;
-  border-radius: 1.05rem;
-}
-
-.bs-gal-feature-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.95rem 0.75rem;
-}
-
-.bs-gal-feature-grid .bs-gal-shot {
-  aspect-ratio: 1 / 0.82;
-  border-radius: 0.85rem;
-}
-
-@media (min-width: 900px) {
-  .bs-gal-feature {
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
-    gap: 1.05rem 1.05rem;
-    align-items: stretch;
-  }
-
-  .bs-gal-feature-hero {
-    height: 100%;
-    min-height: 0;
-  }
-
-  .bs-gal-feature-hero .bs-gal-shot {
-    flex: 1;
-    height: auto;
-    min-height: 0;
-    aspect-ratio: auto;
-  }
-
-  .bs-gal-feature-grid {
-    height: auto;
-    grid-template-rows: repeat(3, auto);
-    gap: 0.85rem 0.8rem;
-  }
-
-  .bs-gal-feature-grid .bs-gal-tile {
-    height: auto;
-  }
-
-  .bs-gal-feature-grid .bs-gal-shot {
-    flex: none;
-    aspect-ratio: 1 / 0.78;
-    min-height: 0;
-  }
 }
 
 /* Film Strip */
@@ -3011,8 +2935,7 @@ body:has(.botanical-script.palette-twilight) {
     gap: 0.95rem 0.65rem;
   }
 
-  .bs-gal-even .bs-gal-shot,
-  .bs-gal-feature-grid .bs-gal-shot {
+  .bs-gal-even .bs-gal-shot {
     border-radius: 0.75rem;
   }
 
@@ -3031,7 +2954,6 @@ body:has(.botanical-script.palette-twilight) {
     top: calc(50% - 2.1rem);
   }
 
-  .bs-gal-feature-hero .bs-gal-overlay,
   .bs-gal-pebbles .is-hero .bs-gal-overlay {
     padding: 1.6rem 0.8rem 0.75rem;
   }
@@ -3054,48 +2976,46 @@ body:has(.botanical-script.palette-twilight) {
   position: relative;
   max-width: 48rem;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 1rem 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bs-gold) transparent;
+  -webkit-overflow-scrolling: touch;
 }
 
-.bs-itinerary-line {
-  display: none;
+/* Stops sit edge to edge; each stop's connector runs from its icon to the next icon, through the gap. */
+.bs-itinerary-grid {
+  display: flex;
+  width: max-content;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.bs-itin-stop {
+  position: relative;
+  flex: 0 0 min(15rem, 78vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 0.75rem;
+  scroll-snap-align: center;
+}
+
+.bs-itin-stop:not(.is-last)::before {
+  content: "";
   position: absolute;
   top: 1.75rem;
-  left: 4rem;
-  right: 4rem;
+  left: 50%;
+  width: 100%;
   height: 1.5px;
   background: var(--bs-rail);
   z-index: 0;
 }
-
-@media (min-width: 640px) {
-  .bs-itinerary-line {
-    display: block;
-  }
-}
-
-.bs-itinerary-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
+.bs-itin-icon {
   position: relative;
   z-index: 1;
-  text-align: center;
-}
-
-@media (min-width: 640px) {
-  .bs-itinerary-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.bs-itin-stop {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.bs-itin-icon {
   width: 3.5rem;
   height: 3.5rem;
   border-radius: 999px;
@@ -3237,95 +3157,6 @@ body:has(.botanical-script.palette-twilight) {
   font-size: 0.72rem;
   line-height: 1;
   z-index: 1;
-}
-
-/* Icon Line */
-.bs-itin-line {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1.5rem;
-  text-align: center;
-  max-width: 48rem;
-  margin: 0 auto;
-}
-
-.bs-itin-line .bs-itin-stop {
-  position: relative;
-}
-
-.bs-itin-line .bs-itin-icon {
-  width: 2.35rem;
-  height: 2.35rem;
-  margin-bottom: 0.7rem;
-  background: var(--bs-parchment);
-  border: 1px solid var(--bs-card-border);
-  box-shadow: none;
-  position: relative;
-  z-index: 1;
-}
-
-.bs-itin-line .bs-itin-icon svg {
-  width: 1.1rem;
-  height: 1.1rem;
-}
-
-.bs-itin-line-rule {
-  display: none;
-}
-
-@media (min-width: 768px) {
-  .bs-itin-line {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-
-  .bs-itin-line-rule {
-    display: block;
-    position: absolute;
-    top: 1.15rem;
-    left: 16%;
-    right: 16%;
-    height: 1px;
-    background: var(--bs-flourish);
-    pointer-events: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .bs-itin-line {
-    padding-left: 2.15rem;
-    text-align: left;
-  }
-
-  .bs-itin-line-rule {
-    display: block;
-    position: absolute;
-    top: 0.35rem;
-    bottom: 0.35rem;
-    left: 0.72rem;
-    width: 1px;
-    height: auto;
-    background: var(--bs-flourish);
-  }
-
-  .bs-itin-line .bs-itin-stop {
-    align-items: flex-start;
-  }
-
-  .bs-itin-line .bs-itin-icon {
-    position: absolute;
-    left: -1.78rem;
-    top: 0;
-    margin: 0;
-  }
-
-  .bs-itin-line .bs-itin-date,
-  .bs-itin-line .bs-itin-title,
-  .bs-itin-line .bs-itin-place {
-    justify-content: flex-start;
-    text-align: left;
-  }
 }
 
 /* Step Cards */

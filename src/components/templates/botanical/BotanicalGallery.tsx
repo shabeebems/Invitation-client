@@ -205,33 +205,6 @@ export default function BotanicalGallery({
         </div>
       ) : null}
 
-      {activeLayout === "feature-board" ? (
-        <div className={`bs-gal-feature${visible.length <= 1 ? " is-solo" : ""}`}>
-          {visible[0] ? (
-            <GalleryTile
-              item={visible[0]}
-              index={0}
-              caption="overlay"
-              className="bs-gal-feature-hero"
-              {...tileProps}
-            />
-          ) : null}
-          {visible.length > 1 ? (
-            <div className="bs-gal-feature-grid">
-              {visible.slice(1).map((item, offset) => (
-                <GalleryTile
-                  key={`feat-${offset + 1}`}
-                  item={item}
-                  index={offset + 1}
-                  caption="below"
-                  {...tileProps}
-                />
-              ))}
-            </div>
-          ) : null}
-        </div>
-      ) : null}
-
       {activeLayout === "film-strip" ? (
         <div className="bs-gal-strip-stage">
           <button

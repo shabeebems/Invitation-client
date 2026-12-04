@@ -24,13 +24,11 @@ export type BotanicalQuoteLayout = "burgundy-banner";
 export type BotanicalGalleryLayout =
   | "mosaic-five"
   | "even-grid"
-  | "feature-board"
   | "film-strip"
   | "pebble-mosaic";
 export type BotanicalItineraryLayout =
   | "rail-three"
   | "cap-cards"
-  | "icon-line"
   | "step-cards"
   | "chevron-flow";
 export type BotanicalFamilyLayout =
@@ -75,7 +73,6 @@ export const BOTANICAL_QUOTE_LAYOUTS: LayoutOption<BotanicalQuoteLayout>[] = [
 export const BOTANICAL_GALLERY_LAYOUTS: LayoutOption<BotanicalGalleryLayout>[] = [
   { id: "mosaic-five", label: "Mosaic Five" },
   { id: "even-grid", label: "Even Grid" },
-  { id: "feature-board", label: "Feature Board" },
   { id: "film-strip", label: "Film Strip" },
   { id: "pebble-mosaic", label: "Pebble Mosaic" },
 ];
@@ -83,7 +80,6 @@ export const BOTANICAL_GALLERY_LAYOUTS: LayoutOption<BotanicalGalleryLayout>[] =
 export const BOTANICAL_ITINERARY_LAYOUTS: LayoutOption<BotanicalItineraryLayout>[] = [
   { id: "rail-three", label: "Rail Three" },
   { id: "cap-cards", label: "Cap Cards" },
-  { id: "icon-line", label: "Icon Line" },
   { id: "step-cards", label: "Step Cards" },
   { id: "chevron-flow", label: "Chevron Flow" },
 ];
