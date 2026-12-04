@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
-import { Reveal, VelvetFloralSwag, VelvetFoliage, VelvetGoldOrnament } from "@/components/templates/velvet/VelvetDecor";
+import { Reveal, VelvetFoliage, VelvetGoldOrnament } from "@/components/templates/velvet/VelvetDecor";
 import {
   VELVET_HERO_LAYOUTS,
   type VelvetHeroLayout,
@@ -84,8 +84,6 @@ export default function VelvetHero({
                 <span className="vh-cap-title vh-photo-placeholder">Add photo</span>
               )}
             </div>
-            <VelvetFloralSwag className="vh-arch-swag-left" />
-            <VelvetFloralSwag className="vh-arch-swag-right" />
             {editing ? (
               <span className="vh-cap-title vh-photo-hint">Change photo</span>
             ) : null}

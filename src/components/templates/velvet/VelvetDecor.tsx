@@ -47,31 +47,6 @@ export function VelvetGoldOrnament() {
   );
 }
 
-/** Floral swag silhouette used around the arch / countdown (SVG, not Cloudinary). */
-export function VelvetFloralSwag({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      className={`vh-floral-swag ${className}`.trim()}
-      viewBox="0 0 180 120"
-      fill="none"
-      aria-hidden="true"
-    >
-      <ellipse cx="90" cy="70" rx="70" ry="28" fill="currentColor" opacity="0.18" />
-      <circle cx="48" cy="58" r="18" fill="currentColor" opacity="0.55" />
-      <circle cx="78" cy="48" r="22" fill="currentColor" opacity="0.65" />
-      <circle cx="112" cy="52" r="20" fill="currentColor" opacity="0.6" />
-      <circle cx="140" cy="64" r="16" fill="currentColor" opacity="0.5" />
-      <path
-        d="M30 78 C55 95 90 100 120 92 C145 86 160 78 168 70"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        opacity="0.45"
-      />
-    </svg>
-  );
-}
-
 export function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 

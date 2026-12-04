@@ -190,10 +190,10 @@ export function VenueIllustratedMap({ venueName }: { venueName: string }) {
 
       {/* Location Pin Halo & Teardrop Pin */}
       <circle cx="230" cy="116" r="16" fill="#C29653" opacity="0.25" />
-      <ellipse cx="230" cy="138" rx="12" ry="4" fill="#430B0B" opacity="0.2" />
+      <ellipse cx="230" cy="138" rx="12" ry="4" style={{ fill: "var(--vh-bur)" }} opacity="0.2" />
       <path
         d="M 230 84 C 217 84 206 95 206 108 C 206 124 230 140 230 140 C 230 140 254 124 254 108 C 254 95 243 84 230 84 Z"
-        fill="#8C1A22"
+        style={{ fill: "var(--maroon)" }}
         stroke="#C29653"
         strokeWidth="2"
       />
@@ -214,7 +214,7 @@ export function VenueIllustratedMap({ venueName }: { venueName: string }) {
         x="230"
         y="171"
         textAnchor="middle"
-        fill="#430B0B"
+        style={{ fill: "var(--vh-bur)" }}
         fontFamily="Cormorant Garamond, Georgia, serif"
         fontSize="12.5"
         fontWeight="700"

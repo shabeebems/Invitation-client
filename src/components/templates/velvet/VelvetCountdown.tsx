@@ -9,7 +9,6 @@ import {
   VelvetCdHeart,
   VelvetCdHexFrame,
   VelvetCdLantern,
-  VelvetCdLeafWreath,
 } from "@/components/templates/velvet/VelvetCountdownArt";
 import { Reveal } from "@/components/templates/velvet/VelvetDecor";
 import {
@@ -76,7 +75,6 @@ export default function VelvetCountdown({
   );
   const minDateTime = minDatetimeLocal();
   const pickerDark = DARK_LAYOUTS.includes(activeLayout);
-  const showWreath = activeLayout === "gilded-rings";
   const showHex = activeLayout === "lantern-hex";
   const showHeart = activeLayout === "lantern-hex";
 
@@ -156,7 +154,6 @@ export default function VelvetCountdown({
           units.map((unit) => (
             <div key={unit.label} className={`vh-cd-unit is-${activeLayout}`}>
               {showHex ? <VelvetCdHexFrame /> : null}
-              {showWreath ? <VelvetCdLeafWreath /> : null}
               <span className="vh-cd-num">{unit.value}</span>
               <span className="vh-cd-lbl">{unit.label}</span>
             </div>

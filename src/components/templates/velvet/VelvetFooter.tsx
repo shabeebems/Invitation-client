@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
-import { Reveal, VelvetFloralSwag, VelvetGoldOrnament } from "@/components/templates/velvet/VelvetDecor";
+import { Reveal, VelvetGoldOrnament } from "@/components/templates/velvet/VelvetDecor";
 import {
   VELVET_FOOTER_LAYOUTS,
   type VelvetFooterLayout,
@@ -23,8 +23,6 @@ export default function VelvetFooter({
 
   return (
     <footer className="vh-footer" id="footer" data-layout={activeLayout}>
-      <VelvetFloralSwag className="vh-footer-floral-bl" />
-      <VelvetFloralSwag className="vh-footer-floral-br" />
 
       {editing && onLayoutChange ? (
         <LayoutPicker

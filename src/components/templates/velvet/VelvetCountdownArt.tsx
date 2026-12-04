@@ -97,25 +97,6 @@ export function VelvetCdGoldVine({ className = "" }: { className?: string }) {
   );
 }
 
-export function VelvetCdLeafWreath({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      className={`vh-cd-leaf-wreath ${className}`.trim()}
-      viewBox="0 0 80 48"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path d="M8 28 C22 18 34 16 46 22" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" />
-      <path d="M18 32 C32 24 46 22 62 30" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" />
-      <path d="M16 22 C22 14 32 14 34 22 C28 24 20 24 16 22Z" fill="currentColor" opacity="0.75" />
-      <path d="M30 18 C36 10 48 12 48 20 C42 22 32 22 30 18Z" fill="currentColor" opacity="0.7" />
-      <path d="M44 22 C52 14 64 18 62 26 C54 28 46 26 44 22Z" fill="currentColor" opacity="0.65" />
-      <path d="M24 30 C30 24 40 24 42 32 C34 34 26 34 24 30Z" fill="currentColor" opacity="0.7" />
-      <path d="M42 32 C50 26 62 28 64 36 C54 38 44 36 42 32Z" fill="currentColor" opacity="0.65" />
-    </svg>
-  );
-}
-
 export function VelvetCdLantern({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -129,7 +110,7 @@ export function VelvetCdLantern({ className = "" }: { className?: string }) {
       <path d="M16 22 H32 L36 30 H12 Z" fill="currentColor" />
       <path d="M12 30 L8 44 L16 70 H32 L40 44 L36 30 Z" fill="#c9a05a" />
       <path d="M12 30 L8 44 L16 70 H32 L40 44 L36 30 Z" fill="#e8c888" opacity="0.55" />
-      <path d="M14 34 H34 M13 42 H35 M14.5 52 H33.5 M16 62 H32" stroke="#7a1c22" strokeWidth="0.7" opacity="0.45" />
+      <path d="M14 34 H34 M13 42 H35 M14.5 52 H33.5 M16 62 H32" style={{ stroke: "var(--maroon)" }} strokeWidth="0.7" opacity="0.45" />
       <path d="M16 70 H32 L28 78 H20 Z" fill="currentColor" />
       <ellipse cx="24" cy="46" rx="10" ry="14" fill="#f6e0a8" opacity="0.4" />
     </svg>
@@ -143,7 +124,7 @@ export function VelvetCdHexFrame({ className = "" }: { className?: string }) {
       viewBox="0 0 100 100"
       aria-hidden="true"
     >
-      <path d="M30 6 L70 6 L94 30 L94 70 L70 94 L30 94 L6 70 L6 30 Z" fill="#2c070a" />
+      <path d="M30 6 L70 6 L94 30 L94 70 L70 94 L30 94 L6 70 L6 30 Z" style={{ fill: "var(--vh-wine)" }} />
       <path
         d="M30 6 L70 6 L94 30 L94 70 L70 94 L30 94 L6 70 L6 30 Z"
         fill="none"

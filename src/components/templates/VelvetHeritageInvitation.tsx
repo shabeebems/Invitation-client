@@ -89,7 +89,7 @@ export default function VelvetHeritageInvitation({
     draft.selectedThemeTitle ||
     draft.themes?.find((theme) => theme.id === draft.selectedThemeId)?.title ||
     "";
-  const themeClass = /champagne/i.test(themeTitle) ? " palette-champagne" : " palette-burgundy";
+  const themeClass = /emerald/i.test(themeTitle) ? " palette-emerald" : " palette-burgundy";
 
   return (
     <main
