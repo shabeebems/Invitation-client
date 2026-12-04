@@ -80,7 +80,7 @@ export default function RubyBlessings({
     );
   }
 
-  function Names({ side }: { side: Side }) {
+  function renderNames(side: Side) {
     const keys = FIELDS[side];
     return (
       <div className="rb-bl-text">
@@ -158,7 +158,7 @@ export default function RubyBlessings({
                   side={side}
                   className={activeLayout === "photo-cards" ? "rb-bl-card-photo" : "rb-fc-photo rb-bl-round"}
                 />
-                <Names side={side} />
+                {renderNames(side)}
               </Reveal>
             ))}
             <span className="rb-bl-divider" aria-hidden="true" />
@@ -170,7 +170,7 @@ export default function RubyBlessings({
             {(["bride", "groom"] as const).map((side, index) => (
               <Reveal key={side} className="rb-bl-panel" delay={index ? "0.15s" : undefined}>
                 <Portrait side={side} className="rb-bl-arch-photo" />
-                <Names side={side} />
+                {renderNames(side)}
                 <PanelOrnament />
               </Reveal>
             ))}
@@ -185,13 +185,13 @@ export default function RubyBlessings({
             <span className="rb-bl-corner is-br" aria-hidden="true" />
             <p className="rb-lead rb-bl-frame-lead">{field("meetCoupleIntro", "rb-lead", true)}</p>
             <div className="rb-bl-duet">
-              <Names side="bride" />
+              {renderNames("bride")}
               <div className="rb-bl-pair">
                 <Portrait side="bride" className="rb-fc-photo rb-bl-round" />
                 <span className="rb-bl-arrow" aria-hidden="true" />
                 <Portrait side="groom" className="rb-fc-photo rb-bl-round" />
               </div>
-              <Names side="groom" />
+              {renderNames("groom")}
             </div>
           </Reveal>
         ) : null}

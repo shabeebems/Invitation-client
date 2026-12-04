@@ -140,7 +140,7 @@ export default function BotanicalLocation({
     );
   }
 
-  function LocCopy({
+  function renderLocCopy({
     mark,
     sprig = false,
     className = "",
@@ -254,11 +254,11 @@ export default function BotanicalLocation({
       {isCollage ? (
         <Reveal className={activeLayout === "framed-folio" ? "bs-loc-folio" : "bs-loc-pair"}>
           <MapScene variant={activeLayout === "circle-atlas" ? "circle" : "rect"} />
-          <LocCopy
-            mark={activeLayout === "circle-atlas" ? "pin" : "lotus"}
-            sprig={activeLayout === "circle-atlas"}
-            className={activeLayout === "open-lotus" ? "is-airy" : ""}
-          />
+          {renderLocCopy({
+            mark: activeLayout === "circle-atlas" ? "pin" : "lotus",
+            sprig: activeLayout === "circle-atlas",
+            className: activeLayout === "open-lotus" ? "is-airy" : "",
+          })}
         </Reveal>
       ) : null}
     </section>

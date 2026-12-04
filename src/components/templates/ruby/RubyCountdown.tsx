@@ -224,6 +224,124 @@ function Vine({ side }: { side: "left" | "right" }) {
   );
 }
 
+function RubyCountdownDigits({
+  layout,
+  eventDateIso,
+  live,
+}: {
+  layout: RubyCountdownLayout;
+  eventDateIso?: string;
+  live: ReactNode;
+}) {
+  const count = useCountdown(eventDateIso);
+
+  if (count.isLive) {
+    return <>{live}</>;
+  }
+
+  if (layout === "arch-laurel") {
+    return (
+      <div className="rb-cd-arches">
+        {RINGS.map((ring) => (
+          <div key={ring.key} className="rb-cd-arch">
+            <ArchCrown />
+            <b>{count[ring.key]}</b>
+            <span>{ring.label}</span>
+            <i className="rb-cd-diamond" aria-hidden="true" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (layout === "halo-rings") {
+    return (
+      <div className="rb-cd-halos">
+        {RINGS.map((ring, index) => (
+          <Fragment key={ring.key}>
+            {index > 0 ? <Sprig className="is-between" /> : null}
+            <div className="rb-cd-halo">
+              <b>{count[ring.key]}</b>
+              <span>{ring.label}</span>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+    );
+  }
+
+  if (layout === "ornate-plaque") {
+    return (
+      <div className="rb-cd-plaque">
+        <PlaqueCap side="left" />
+        <PlaqueCap side="right" />
+        <i className="rb-cd-diamond is-top" aria-hidden="true" />
+        <i className="rb-cd-diamond is-bottom" aria-hidden="true" />
+        {RINGS.map((ring, index) => (
+          <Fragment key={ring.key}>
+            {index > 0 ? <span className="rb-cd-divider" aria-hidden="true" /> : null}
+            <div className="rb-cd-cell">
+              <b>{count[ring.key]}</b>
+              <span>{ring.label}</span>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+    );
+  }
+
+  if (layout === "hanging-tags") {
+    return (
+      <div className="rb-cd-hang">
+        <span className="rb-cd-rod" aria-hidden="true" />
+        <Vine side="left" />
+        <Vine side="right" />
+        <div className="rb-cd-tags">
+          {RINGS.map((ring, index) => (
+            <div key={ring.key} className={`rb-cd-tag is-t${index}`}>
+              <span className="rb-cd-chain" aria-hidden="true" />
+              <div className="rb-cd-tag-body">
+                <TagShape />
+                <b>{count[ring.key]}</b>
+                <span>{ring.label}</span>
+                <TagOrnament />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rb-rings">
+      {RINGS.map((ring) => {
+        const value = count[ring.key];
+        const progress = Math.min(1, value / ring.max);
+        return (
+          <div key={ring.key} className="rb-rg">
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle className="rb-rg-t" cx="50" cy="50" r="46" />
+              <circle
+                className="rb-rg-p"
+                cx="50"
+                cy="50"
+                r="46"
+                pathLength={1}
+                style={{ strokeDashoffset: 1 - progress }}
+              />
+            </svg>
+            <div>
+              <b>{value}</b>
+              <span>{ring.label}</span>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function RubyCountdown({
   editing,
   layout,
@@ -240,7 +358,6 @@ export default function RubyCountdown({
   onEventDateChange?: (value: string) => void;
 }) {
   const activeLayout = normalizeLayoutId(layout, RUBY_COUNTDOWN_LAYOUTS, "gold-rings");
-  const count = useCountdown(eventDateIso);
   const dateText = formatEventDate(eventDateIso);
   const isCollage = activeLayout !== "gold-rings";
 
@@ -258,7 +375,7 @@ export default function RubyCountdown({
       </label>
     ) : null;
 
-  function Title({ script = false }: { script?: boolean }) {
+  function renderTitle(script = false) {
     return (
       <h2 className={`rb-cd-title ${script ? "rb-gv is-script" : "rb-mc"}`}>
         {field("countdownHeading", `rb-cd-title ${script ? "rb-gv is-script" : "rb-mc"}`)}
@@ -266,7 +383,7 @@ export default function RubyCountdown({
     );
   }
 
-  function Subtitle({ lined = false }: { lined?: boolean }) {
+  function renderSubtitle(lined = false) {
     return (
       <p className={`rb-mc rb-cd-sub${lined ? " is-lined" : ""}`}>
         {lined ? <span className="rb-cd-sub-line" aria-hidden="true" /> : null}
@@ -298,35 +415,7 @@ export default function RubyCountdown({
           <SectionTitle>{field("countdownHeading", "rb-h2 rb-mc")}</SectionTitle>
           {dateEditor}
           <Reveal>
-            {count.isLive ? (
-              live
-            ) : (
-              <div className="rb-rings">
-                {RINGS.map((ring) => {
-                  const value = count[ring.key];
-                  const progress = Math.min(1, value / ring.max);
-                  return (
-                    <div key={ring.key} className="rb-rg">
-                      <svg viewBox="0 0 100 100" aria-hidden="true">
-                        <circle className="rb-rg-t" cx="50" cy="50" r="46" />
-                        <circle
-                          className="rb-rg-p"
-                          cx="50"
-                          cy="50"
-                          r="46"
-                          pathLength={1}
-                          style={{ strokeDashoffset: 1 - progress }}
-                        />
-                      </svg>
-                      <div>
-                        <b>{value}</b>
-                        <span>{ring.label}</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            <RubyCountdownDigits layout="gold-rings" eventDateIso={eventDateIso} live={live} />
           </Reveal>
         </div>
       ) : null}
@@ -335,26 +424,13 @@ export default function RubyCountdown({
         <div className="rb-cd-wrap">
           <Reveal className="rb-cd-head">
             <HeartRule className="is-top" />
-            <Title />
-            <Subtitle lined />
+            {renderTitle()}
+            {renderSubtitle(true)}
           </Reveal>
           {dateEditor}
           <Reveal className="rb-cd-stage">
             <Laurel side="left" />
-            {count.isLive ? (
-              live
-            ) : (
-              <div className="rb-cd-arches">
-                {RINGS.map((ring) => (
-                  <div key={ring.key} className="rb-cd-arch">
-                    <ArchCrown />
-                    <b>{count[ring.key]}</b>
-                    <span>{ring.label}</span>
-                    <i className="rb-cd-diamond" aria-hidden="true" />
-                  </div>
-                ))}
-              </div>
-            )}
+            <RubyCountdownDigits layout="arch-laurel" eventDateIso={eventDateIso} live={live} />
             <Laurel side="right" />
           </Reveal>
           <Reveal className="rb-cd-foot">
@@ -367,28 +443,14 @@ export default function RubyCountdown({
       {activeLayout === "halo-rings" ? (
         <div className="rb-cd-wrap">
           <Reveal className="rb-cd-head">
-            <Title />
+            {renderTitle()}
             <HeartRule />
-            <Subtitle />
+            {renderSubtitle()}
           </Reveal>
           {dateEditor}
           <Reveal className="rb-cd-stage">
             <Sprig className="is-left" />
-            {count.isLive ? (
-              live
-            ) : (
-              <div className="rb-cd-halos">
-                {RINGS.map((ring, index) => (
-                  <Fragment key={ring.key}>
-                    {index > 0 ? <Sprig className="is-between" /> : null}
-                    <div className="rb-cd-halo">
-                      <b>{count[ring.key]}</b>
-                      <span>{ring.label}</span>
-                    </div>
-                  </Fragment>
-                ))}
-              </div>
-            )}
+            <RubyCountdownDigits layout="halo-rings" eventDateIso={eventDateIso} live={live} />
             <Sprig className="is-right" />
             <span className="rb-cd-sparkles" aria-hidden="true">
               {Array.from({ length: 8 }).map((_, index) => (
@@ -406,30 +468,12 @@ export default function RubyCountdown({
       {activeLayout === "ornate-plaque" ? (
         <div className="rb-cd-wrap">
           <Reveal className="rb-cd-head">
-            <Title />
+            {renderTitle()}
             <HeartRule />
           </Reveal>
           {dateEditor}
           <Reveal className="rb-cd-stage">
-            {count.isLive ? (
-              live
-            ) : (
-              <div className="rb-cd-plaque">
-                <PlaqueCap side="left" />
-                <PlaqueCap side="right" />
-                <i className="rb-cd-diamond is-top" aria-hidden="true" />
-                <i className="rb-cd-diamond is-bottom" aria-hidden="true" />
-                {RINGS.map((ring, index) => (
-                  <Fragment key={ring.key}>
-                    {index > 0 ? <span className="rb-cd-divider" aria-hidden="true" /> : null}
-                    <div className="rb-cd-cell">
-                      <b>{count[ring.key]}</b>
-                      <span>{ring.label}</span>
-                    </div>
-                  </Fragment>
-                ))}
-              </div>
-            )}
+            <RubyCountdownDigits layout="ornate-plaque" eventDateIso={eventDateIso} live={live} />
           </Reveal>
           <Reveal className="rb-cd-foot">
             <DateLine text={dateText} />
@@ -441,33 +485,12 @@ export default function RubyCountdown({
       {activeLayout === "hanging-tags" ? (
         <div className="rb-cd-wrap">
           <Reveal className="rb-cd-head">
-            <Title script />
+            {renderTitle(true)}
             <HeartRule />
           </Reveal>
           {dateEditor}
           <Reveal className="rb-cd-stage">
-            {count.isLive ? (
-              live
-            ) : (
-              <div className="rb-cd-hang">
-                <span className="rb-cd-rod" aria-hidden="true" />
-                <Vine side="left" />
-                <Vine side="right" />
-                <div className="rb-cd-tags">
-                  {RINGS.map((ring, index) => (
-                    <div key={ring.key} className={`rb-cd-tag is-t${index}`}>
-                      <span className="rb-cd-chain" aria-hidden="true" />
-                      <div className="rb-cd-tag-body">
-                        <TagShape />
-                        <b>{count[ring.key]}</b>
-                        <span>{ring.label}</span>
-                        <TagOrnament />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
+            <RubyCountdownDigits layout="hanging-tags" eventDateIso={eventDateIso} live={live} />
           </Reveal>
           <Reveal className="rb-cd-foot">
             <DateLine text={dateText} />

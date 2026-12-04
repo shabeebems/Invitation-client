@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 export function RubyOrnament() {
   return (
@@ -80,31 +80,34 @@ export function Reveal({
   delay?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node || shown) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      node.classList.add("in");
+      setShown(true);
       return;
     }
     const io = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in");
-            io.unobserve(entry.target);
-          }
-        });
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShown(true);
+          io.disconnect();
+        }
       },
       { threshold: 0.25 }
     );
     io.observe(node);
     return () => io.disconnect();
-  }, []);
+  }, [shown]);
 
   return (
-    <div ref={ref} className={`rb-fd ${className}`.trim()} style={delay ? { ["--d" as string]: delay } : undefined}>
+    <div
+      ref={ref}
+      className={`rb-fd${shown ? " in" : ""} ${className}`.trim()}
+      style={delay ? { ["--d" as string]: delay } : undefined}
+    >
       {children}
     </div>
   );
@@ -112,32 +115,31 @@ export function Reveal({
 
 export function SectionTitle({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
+  const [shown, setShown] = useState(false);
 
   useEffect(() => {
     const node = ref.current;
-    if (!node) return;
+    if (!node || shown) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      node.classList.add("in");
+      setShown(true);
       return;
     }
     const io = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("in");
-            io.unobserve(entry.target);
-          }
-        });
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setShown(true);
+          io.disconnect();
+        }
       },
       { threshold: 0.25 }
     );
     io.observe(node);
     return () => io.disconnect();
-  }, []);
+  }, [shown]);
 
   return (
     <>
-      <h2 ref={ref} className="rb-h2 rb-mc">
+      <h2 ref={ref} className={`rb-h2 rb-mc${shown ? " in" : ""}`}>
         {children}
       </h2>
       <RubyOrnament />

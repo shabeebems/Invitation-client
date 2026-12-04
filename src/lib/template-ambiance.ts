@@ -6,6 +6,7 @@ import {
 export type AmbianceEffect =
   | "starry-glow"
   | "butterflies"
+  | "rose-petals"
   | "floral-bloom"
   | "floating-lights"
   | "petals"
@@ -70,13 +71,24 @@ export const RUBY_AMBIANCE_EFFECTS: LayoutOption<AmbianceEffect>[] = [
   { id: "none", label: "None" },
 ];
 
-/** Aurelia Nocturne — subtle sparkles over cinematic grain. */
+/** Aurelia Nocturne — luminous butterflies and falling rose petals. */
 export const AURELIA_AMBIANCE_EFFECTS: LayoutOption<AmbianceEffect>[] = [
-  { id: "sparkles", label: "Sparkles" },
-  { id: "stars", label: "Stars" },
-  { id: "petals", label: "Petals" },
+  { id: "butterflies", label: "Butterflies" },
+  { id: "rose-petals", label: "Rose Petals" },
   { id: "none", label: "None" },
 ];
+
+const AURELIA_ALIASES: Record<string, AmbianceEffect> = {
+  sparkles: "butterflies",
+  stars: "butterflies",
+  petals: "butterflies",
+  hearts: "butterflies",
+  leaves: "butterflies",
+  dust: "butterflies",
+  "starry-glow": "butterflies",
+  "floral-bloom": "butterflies",
+  "floating-lights": "butterflies",
+};
 
 /** Cream Editorial — clean paper-garden effects (not royal particle CSS). */
 export const CREAM_AMBIANCE_EFFECTS: LayoutOption<AmbianceEffect>[] = [
@@ -141,7 +153,7 @@ export function normalizeAmbianceEffect(
       : family === "botanical"
         ? "leaves"
         : family === "aurelia"
-          ? "sparkles"
+          ? "butterflies"
           : family === "cream"
             ? "none"
             : "petals";
@@ -149,6 +161,12 @@ export function normalizeAmbianceEffect(
     value,
     options,
     fallback,
-    family === "house" ? HOUSE_ALIASES : family === "cream" ? CREAM_ALIASES : ROYAL_ALIASES
+    family === "house"
+      ? HOUSE_ALIASES
+      : family === "cream"
+        ? CREAM_ALIASES
+        : family === "aurelia"
+          ? AURELIA_ALIASES
+          : ROYAL_ALIASES
   );
 }

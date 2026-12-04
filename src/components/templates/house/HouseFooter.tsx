@@ -32,7 +32,7 @@ export default function HouseFooter({
         {field("replayLabel")}
       </button>
       <p className="mt-8 border-t border-[var(--color-terracotta-soft)] pt-[18px] text-[0.82rem] tracking-[0.06em] text-[#796e65]">
-        {field("craftedBy")}
+        With love from {field("hostNames")}
       </p>
     </footer>
   );

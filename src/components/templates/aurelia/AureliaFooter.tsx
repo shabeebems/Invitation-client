@@ -31,7 +31,11 @@ export default function AureliaFooter({
           className="au-layout-picker"
         />
       ) : null}
-      <p>{field("footer", "au-footer-text")}</p>
+      <p>
+        {field("brideName", "au-footer-text")} &amp; {field("groomName", "au-footer-text")}
+        {" · "}
+        {field("venueCity", "au-footer-text")}
+      </p>
       <p className="au-footer-tags">{field("craftedBy", "au-footer-tags")}</p>
     </footer>
   );

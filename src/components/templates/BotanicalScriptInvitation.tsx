@@ -90,7 +90,7 @@ export default function BotanicalScriptInvitation({
 
   const groomInitial = (content.groomName || "").trim().charAt(0) || "A";
   const brideInitial = (content.brideName || "").trim().charAt(0) || "D";
-  const monogram = content.hashtag || `${groomInitial}${brideInitial}`;
+  const monogram = `${groomInitial}${brideInitial}`;
   const coupleLine = [content.groomName, content.brideName].filter(Boolean).join(" & ") || "Aarav & Diya";
   const openingDate = [content.day, content.monthYear].filter(Boolean).join(" ");
 

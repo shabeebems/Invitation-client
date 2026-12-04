@@ -40,7 +40,9 @@ export default function RubyFooter({
         {field("groomName", "rb-gv")}
       </div>
       <p className="rb-mc rb-footer-tag">{field("closingPresence", "rb-mc rb-footer-tag")}</p>
-      <p className="rb-footer-legal">{field("footer", "rb-footer-legal")}</p>
+      <p className="rb-footer-legal">
+        &copy; {field("brideName", "rb-footer-legal")} &amp; {field("groomName", "rb-footer-legal")}
+      </p>
     </footer>
   );
 }

@@ -4028,7 +4028,181 @@ body:has(.aurelia-nocturne) {
   opacity: 0.7;
 }
 
+/* Ambient Butterflies (viewport overlay) */
+.aurelia-nocturne .au-ambiance {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.aurelia-nocturne .au-bf {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  offset-path: ellipse(var(--brx, 18vw) var(--bry, 14vh) at var(--bx, 50%) var(--by, 45%));
+  offset-rotate: auto 90deg;
+  offset-anchor: center;
+  animation: au-bf-orbit linear infinite;
+  filter: drop-shadow(0 3px 10px rgba(var(--au-champ-rgb), 0.48))
+    drop-shadow(0 0 18px rgba(var(--au-ivory-rgb), 0.22));
+  will-change: offset-distance, opacity;
+}
+
+.aurelia-nocturne .au-bf.is-reverse {
+  animation-direction: reverse;
+}
+
+.aurelia-nocturne .au-bf-mark {
+  display: block;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+}
+
+.aurelia-nocturne .au-bf-trail {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--au-champ);
+  transform: translate(-50%, 0);
+  box-shadow:
+    -6px 12px 0 -1px rgba(var(--au-champ-rgb), 0.65),
+    5px 22px 0 -1.2px rgba(var(--au-ivory-rgb), 0.55),
+    -3px 34px 0 -1.5px rgba(var(--au-champ-rgb), 0.35);
+  animation: au-bf-glint 1.8s ease-in-out infinite;
+}
+
+.aurelia-nocturne .au-bf-wing {
+  transform-box: fill-box;
+  transform-origin: center right;
+  animation: au-bf-wing-l var(--flap, 0.22s) ease-in-out infinite;
+}
+
+.aurelia-nocturne .au-bf-wing.is-r {
+  transform-origin: center left;
+  animation-name: au-bf-wing-r;
+}
+
+@keyframes au-bf-orbit {
+  0% {
+    offset-distance: 0%;
+    opacity: 0.25;
+  }
+  10%,
+  90% {
+    opacity: 0.94;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0.25;
+  }
+}
+
+@keyframes au-bf-wing-l {
+  0%,
+  100% {
+    transform: scaleX(1) rotate(-3deg);
+  }
+  50% {
+    transform: scaleX(0.3) rotate(7deg);
+  }
+}
+
+@keyframes au-bf-wing-r {
+  0%,
+  100% {
+    transform: scaleX(1) rotate(3deg);
+  }
+  50% {
+    transform: scaleX(0.3) rotate(-7deg);
+  }
+}
+
+@keyframes au-bf-glint {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* Rose petals — soft petals falling, swaying and turning */
+.aurelia-nocturne .au-pt {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform: translate3d(0, -12vh, 0);
+  animation-name: au-pt-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+.aurelia-nocturne .au-pt-sway {
+  display: block;
+  animation-name: au-pt-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.aurelia-nocturne .au-pt-petal {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+  transform-origin: 50% 0%;
+  animation: au-pt-flip var(--fl, 4s) ease-in-out infinite;
+}
+
+@keyframes au-pt-fall {
+  0% {
+    transform: translate3d(0, -12vh, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  90% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 112vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes au-pt-sway {
+  0%,
+  100% {
+    transform: translateX(calc(var(--sw, 3vw) * -1)) rotate(-10deg);
+  }
+  50% {
+    transform: translateX(var(--sw, 3vw)) rotate(10deg);
+  }
+}
+
+@keyframes au-pt-flip {
+  0%,
+  100% {
+    transform: rotateY(0deg) rotate(0deg);
+  }
+  50% {
+    transform: rotateY(165deg) rotate(14deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .aurelia-nocturne .au-ambiance {
+    display: none;
+  }
   .aurelia-nocturne *,
   .aurelia-nocturne *::before,
   .aurelia-nocturne *::after {

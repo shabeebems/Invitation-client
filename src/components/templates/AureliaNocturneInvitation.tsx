@@ -14,11 +14,8 @@ import AureliaLocation from "@/components/templates/aurelia/AureliaLocation";
 import AureliaDress from "@/components/templates/aurelia/AureliaDress";
 import AureliaFinal from "@/components/templates/aurelia/AureliaFinal";
 import AureliaFooter from "@/components/templates/aurelia/AureliaFooter";
+import AureliaAmbiance from "@/components/templates/aurelia/AureliaAmbiance";
 import { AureliaGrain } from "@/components/templates/aurelia/AureliaDecor";
-import {
-  SiteAmbiance,
-  normalizeAmbianceEffect as normalizeRoyalAmbiance,
-} from "@/components/templates/royal/AmbianceEffects";
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
@@ -70,9 +67,7 @@ export default function AureliaNocturneInvitation({
   const venueImageUrl = imageUrl(draft.images, "venue");
   const finalImageUrl = imageUrl(draft.images, "envelope");
 
-  const ambianceEffect = normalizeRoyalAmbiance(
-    normalizeAmbianceEffect(content.ambianceEffect, "aurelia")
-  );
+  const ambianceEffect = normalizeAmbianceEffect(content.ambianceEffect, "aurelia");
   const enabled = useMemo(
     () => resolveEnabledSections("aurelia", content.enabledSections),
     [content.enabledSections]
@@ -119,7 +114,7 @@ export default function AureliaNocturneInvitation({
       />
 
       <div className="au-site" aria-hidden={sealed || undefined} inert={sealed || undefined}>
-        <SiteAmbiance effect={ambianceEffect} />
+        <AureliaAmbiance effect={ambianceEffect} />
         <AureliaNav
           logo={
             <>

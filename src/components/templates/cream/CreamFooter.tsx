@@ -31,7 +31,11 @@ export default function CreamFooter({
           className="ce-layout-picker"
         />
       ) : null}
-      <p>{field("footer", "ce-footer-text")}</p>
+      <p>
+        {field("brideName", "ce-footer-text")} &amp; {field("groomName", "ce-footer-text")}
+        {" · "}
+        {field("venueCity", "ce-footer-text")}
+      </p>
     </footer>
   );
 }

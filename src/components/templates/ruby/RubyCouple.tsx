@@ -184,7 +184,7 @@ export default function RubyCouple({
     if (editing) fileRef.current?.click();
   }
 
-  function Photo({ className, placeholder = "Add couple photo" }: { className: string; placeholder?: string }) {
+  function renderPhoto(className: string, placeholder = "Add couple photo") {
     return (
       <div
         className={`${className}${editing ? " is-editable" : ""}`}
@@ -213,7 +213,7 @@ export default function RubyCouple({
     );
   }
 
-  function StoryCopy() {
+  function renderStoryCopy() {
     return (
       <div className="rb-st-copy">
         <Reveal>
@@ -226,7 +226,11 @@ export default function RubyCouple({
           <p className="rb-st-text">{field("storyText", "rb-st-text", true)}</p>
         </Reveal>
         <Reveal delay="0.2s">
-          <p className="rb-gv rb-st-sign">{field("presenceLine", "rb-gv rb-st-sign")}</p>
+          <p className="rb-gv rb-st-sign">
+            {field("brideName", "rb-gv")}
+            <span> &amp; </span>
+            {field("groomName", "rb-gv")}
+          </p>
         </Reveal>
       </div>
     );
@@ -247,7 +251,7 @@ export default function RubyCouple({
       {activeLayout === "arch-story" ? (
         <div className="rb-wrap rb-couple-wrap">
           <Reveal className="rb-couple-media">
-            <Photo className="rb-couple-frame" />
+            {renderPhoto("rb-couple-frame")}
             <span className="rb-couple-orbit" aria-hidden="true" />
             <span className="rb-couple-badge" aria-hidden="true">
               ♥
@@ -260,7 +264,11 @@ export default function RubyCouple({
               <p className="rb-couple-text">{field("storyText", "rb-couple-text", true)}</p>
             </Reveal>
             <Reveal delay="0.2s">
-              <p className="rb-gv rb-couple-sign">{field("presenceLine", "rb-gv rb-couple-sign")}</p>
+              <p className="rb-gv rb-couple-sign">
+                {field("brideName", "rb-gv")}
+                <span> &amp; </span>
+                {field("groomName", "rb-gv")}
+              </p>
             </Reveal>
           </div>
         </div>
@@ -270,12 +278,12 @@ export default function RubyCouple({
         <div className="rb-st rb-st--floral">
           <Reveal className="rb-st-media">
             <div className="rb-st-arch">
-              <Photo className="rb-st-photo" />
+              {renderPhoto("rb-st-photo")}
             </div>
             <Crown />
             <Bouquet />
           </Reveal>
-          <StoryCopy />
+          {renderStoryCopy()}
         </div>
       ) : null}
 
@@ -284,7 +292,7 @@ export default function RubyCouple({
           <Reveal className="rb-st-media">
             <span className="rb-st-print-back" aria-hidden="true" />
             <div className="rb-st-print">
-              <Photo className="rb-st-photo" />
+              {renderPhoto("rb-st-photo")}
             </div>
             <PrintSprig className="is-top" />
             <PrintSprig className="is-left" />
@@ -292,7 +300,7 @@ export default function RubyCouple({
               <SealSprig />
             </span>
           </Reveal>
-          <StoryCopy />
+          {renderStoryCopy()}
         </div>
       ) : null}
 
@@ -300,7 +308,7 @@ export default function RubyCouple({
         <Reveal className="rb-st rb-st--rail">
           <div className="rb-st-media">
             <div className="rb-st-ornate">
-              <Photo className="rb-st-photo" />
+              {renderPhoto("rb-st-photo")}
             </div>
           </div>
           <div className="rb-st-rail" aria-hidden="true">
@@ -310,7 +318,7 @@ export default function RubyCouple({
             <RailIcon kind="home" />
             <span className="rb-st-rail-end is-end" />
           </div>
-          <StoryCopy />
+          {renderStoryCopy()}
         </Reveal>
       ) : null}
 
@@ -326,10 +334,10 @@ export default function RubyCouple({
             <div className="rb-st-sheet-grid">
               <div className="rb-st-media">
                 <div className="rb-st-arch is-paper">
-                  <Photo className="rb-st-photo" />
+                  {renderPhoto("rb-st-photo")}
                 </div>
               </div>
-              <StoryCopy />
+              {renderStoryCopy()}
             </div>
           </div>
         </Reveal>
