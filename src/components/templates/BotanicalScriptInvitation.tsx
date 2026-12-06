@@ -60,6 +60,7 @@ export default function BotanicalScriptInvitation({
     commitProgramItem,
     themeTitle,
     chrome,
+    leaveModal,
   } = useInvitationEditor({
     template,
     editable,
@@ -126,6 +127,7 @@ export default function BotanicalScriptInvitation({
       }`}
     >
       {sealed ? null : chrome}
+      {leaveModal}
 
       <BotanicalOpening
         tagline={content.envelopeTagline || "Two hearts · One forever"}

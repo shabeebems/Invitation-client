@@ -55,6 +55,7 @@ export default function AureliaNocturneInvitation({
     setDressColors,
     themeTitle,
     chrome,
+    leaveModal,
   } = useInvitationEditor({
     template,
     editable,
@@ -94,6 +95,7 @@ export default function AureliaNocturneInvitation({
       }${!sealed ? " is-open" : ""}`}
     >
       {sealed ? null : chrome}
+      {leaveModal}
       <AureliaGrain />
 
       <AureliaOpening

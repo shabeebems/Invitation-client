@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import EditableField from "@/components/templates/EditableField";
 import InvitationEditChrome from "@/components/templates/InvitationEditChrome";
+import SavedChangesModal from "@/components/templates/shared/SavedChangesModal";
 import {
   canEditWork,
   invitationApiBase,
@@ -192,15 +193,34 @@ export function useInvitationEditor({
   const [publishing, setPublishing] = useState(false);
   const [previewing, setPreviewing] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
+  const [leaveModalOpen, setLeaveModalOpen] = useState(false);
   const [role, setRole] = useState<AdminUser["role"] | undefined>();
   const draftRef = useRef(draft);
   const savesInFlight = useRef<Promise<boolean>[]>([]);
   const lastSaveOk = useRef(true);
+  const leaveInFlight = useRef(false);
+  const allowBrowserLeave = useRef(false);
+  const previewingRef = useRef(previewing);
+  const payOpenRef = useRef(payOpen);
+  const leaveModalOpenRef = useRef(leaveModalOpen);
+  const requestLeaveRef = useRef<() => Promise<void>>(async () => {});
   const editing = editable && !previewing;
 
   useEffect(() => {
     draftRef.current = draft;
   }, [draft]);
+
+  useEffect(() => {
+    previewingRef.current = previewing;
+  }, [previewing]);
+
+  useEffect(() => {
+    payOpenRef.current = payOpen;
+  }, [payOpen]);
+
+  useEffect(() => {
+    leaveModalOpenRef.current = leaveModalOpen;
+  }, [leaveModalOpen]);
 
   // Free unused blob previews when leaving the editor.
   useEffect(() => {
@@ -210,6 +230,101 @@ export function useInvitationEditor({
       }
     };
   }, []);
+
+  // Intercept browser Back while editing so users get a clear "saved" confirmation.
+  // Use history guard + Navigation API together — Chrome alone was unreliable.
+  useEffect(() => {
+    if (!editable) {
+      return;
+    }
+
+    let armed = true;
+    const guard = { invitationEditGuard: true };
+
+    function rearm() {
+      if (!armed || allowBrowserLeave.current) {
+        return;
+      }
+      try {
+        window.history.pushState(guard, "", window.location.href);
+      } catch {
+        // ignore quota / security errors
+      }
+    }
+
+    function handleBackAttempt() {
+      if (allowBrowserLeave.current) {
+        return;
+      }
+      if (leaveModalOpenRef.current) {
+        return;
+      }
+      if (payOpenRef.current) {
+        setPayOpen(false);
+        return;
+      }
+      if (previewingRef.current) {
+        setPublishing(false);
+        setStatus("idle");
+        setPreviewing(false);
+        setPayOpen(false);
+        return;
+      }
+      void requestLeaveRef.current();
+    }
+
+    // Next.js may replaceState after mount — re-arm a few times so Back always hits our guard.
+    rearm();
+    const timers = [0, 50, 200, 600].map((ms) => window.setTimeout(rearm, ms));
+
+    function onPopState() {
+      if (allowBrowserLeave.current) {
+        return;
+      }
+      rearm();
+      handleBackAttempt();
+    }
+
+    window.addEventListener("popstate", onPopState);
+
+    type NavigationTraverseEvent = Event & {
+      navigationType?: string;
+      cancelable: boolean;
+      preventDefault: () => void;
+    };
+    type NavigationApi = {
+      addEventListener: (type: "navigate", listener: (event: NavigationTraverseEvent) => void) => void;
+      removeEventListener: (type: "navigate", listener: (event: NavigationTraverseEvent) => void) => void;
+    };
+    const navigation = (window as Window & { navigation?: NavigationApi }).navigation;
+
+    function onNavigate(event: NavigationTraverseEvent) {
+      if (allowBrowserLeave.current) {
+        return;
+      }
+      if (event.navigationType !== "traverse") {
+        return;
+      }
+      if (event.cancelable) {
+        event.preventDefault();
+      }
+      rearm();
+      handleBackAttempt();
+    }
+
+    if (navigation && typeof navigation.addEventListener === "function") {
+      navigation.addEventListener("navigate", onNavigate);
+    }
+
+    return () => {
+      armed = false;
+      timers.forEach((id) => window.clearTimeout(id));
+      window.removeEventListener("popstate", onPopState);
+      if (navigation && typeof navigation.removeEventListener === "function") {
+        navigation.removeEventListener("navigate", onNavigate);
+      }
+    };
+  }, [editable]);
 
   useEffect(() => {
     let cancelled = false;
@@ -473,10 +588,24 @@ export function useInvitationEditor({
     })();
   }
 
-  async function finishEditing() {
+  function leaveDestinationLabel() {
+    if (draftRef.current.source === "work") {
+      return role === "admin" ? "Works" : "My invitations";
+    }
+    return "Templates";
+  }
+
+  async function requestLeave() {
+    if (leaveInFlight.current || leaveModalOpenRef.current) {
+      return;
+    }
+    leaveInFlight.current = true;
+    // Open immediately so browser Back always shows feedback, then finish saving.
+    setLeaveModalOpen(true);
     setStatus("saving");
     setStatusMessage("Saving…");
     const ok = await flushSaves();
+    leaveInFlight.current = false;
     if (!ok) {
       setStatus("error");
       setStatusMessage("Photo not saved — try again");
@@ -484,9 +613,20 @@ export function useInvitationEditor({
     }
     setStatus("saved");
     setStatusMessage("");
+  }
+
+  requestLeaveRef.current = requestLeave;
+
+  function confirmLeave() {
+    allowBrowserLeave.current = true;
+    setLeaveModalOpen(false);
     markNavigationStart();
     router.push(invitationDoneHref(draftRef.current, role));
     router.refresh();
+  }
+
+  async function finishEditing() {
+    await requestLeave();
   }
 
   function persistGallery(items: GalleryItem[]) {
@@ -981,6 +1121,17 @@ export function useInvitationEditor({
     />
   );
 
+  // Portal modal — render outside sealed/opened gates so browser Back always can show it.
+  const leaveModal = leaveModalOpen ? (
+    <SavedChangesModal
+      destinationLabel={leaveDestinationLabel()}
+      saving={status === "saving"}
+      saveError={status === "error" ? statusMessage || "Photo not saved — try again" : ""}
+      onKeepEditing={() => setLeaveModalOpen(false)}
+      onConfirmLeave={confirmLeave}
+    />
+  ) : null;
+
   return {
     draft,
     setDraft,
@@ -1017,5 +1168,6 @@ export function useInvitationEditor({
     changeProgramImage,
     themeTitle,
     chrome,
+    leaveModal,
   };
 }

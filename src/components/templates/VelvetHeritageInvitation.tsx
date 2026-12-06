@@ -56,6 +56,7 @@ export default function VelvetHeritageInvitation({
     setLocationLayout,
     setFooterLayout,
     chrome,
+    leaveModal,
   } = useInvitationEditor({
     template,
     editable,
@@ -98,6 +99,7 @@ export default function VelvetHeritageInvitation({
       }`}
     >
       {sealed ? null : chrome}
+      {leaveModal}
 
       <VelvetOpening
         tagline={field("envelopeTagline", "vh-cap-title vh-intro-tagline")}

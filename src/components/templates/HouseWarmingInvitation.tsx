@@ -46,6 +46,7 @@ export default function HouseWarmingInvitation({
     commitEventDate,
     themeTitle,
     chrome,
+    leaveModal,
     changeImage,
     setCountdownLayout,
     setProgramLayout,
@@ -136,6 +137,7 @@ export default function HouseWarmingInvitation({
   return (
     <main className={`house-warming relative${themeClass}${opened ? "" : " is-sealed"}`}>
       {opened ? chrome : null}
+      {leaveModal}
       <div className={`hw-envelope ${opened ? "is-open" : ""}`}>
         <p className="hw-font-arabic mb-1 text-center text-[1.85rem] leading-[1.4] text-[#e4be57] [text-shadow:0_2px_14px_#e6c56859]">
           {field("bismillah")}

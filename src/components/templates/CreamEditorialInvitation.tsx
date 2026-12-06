@@ -66,6 +66,7 @@ export default function CreamEditorialInvitation({
     setDressColors,
     themeTitle,
     chrome,
+    leaveModal,
   } = useInvitationEditor({
     template,
     editable,
@@ -223,6 +224,7 @@ export default function CreamEditorialInvitation({
       }${!sealed ? " is-open" : ""}`}
     >
       {sealed ? null : chrome}
+      {leaveModal}
       <CreamGrain />
 
       <CreamOpening

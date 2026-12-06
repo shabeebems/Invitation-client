@@ -54,6 +54,7 @@ export default function RoyalReceptionInvitation({
     setLocationLayout,
     themeTitle,
     chrome,
+    leaveModal,
   } = useInvitationEditor({
     template,
     editable,
@@ -86,6 +87,7 @@ export default function RoyalReceptionInvitation({
       }`}
     >
       {sealed ? null : chrome}
+      {leaveModal}
 
       <RoyalReceptionOpening
         groomName={content.groomName || "Ibrahim"}

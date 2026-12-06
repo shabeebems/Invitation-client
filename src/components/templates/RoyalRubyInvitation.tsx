@@ -53,6 +53,7 @@ export default function RoyalRubyInvitation({
     setGalleryLayout,
     themeTitle,
     chrome,
+    leaveModal,
   } = useInvitationEditor({
     template,
     editable,
@@ -126,6 +127,7 @@ export default function RoyalRubyInvitation({
       }`}
     >
       {sealed ? null : chrome}
+      {leaveModal}
 
       <div className="rb-progress" id="rb-bar" aria-hidden="true" />
 
