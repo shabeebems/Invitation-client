@@ -3,6 +3,9 @@
 import { useCallback, useMemo, useState } from "react";
 import "@/styles/templates/botanical-script.css";
 import { useInvitationEditor } from "@/components/templates/useInvitationEditor";
+import InvitationMusicPlayer, {
+  startInvitationMusic,
+} from "@/components/templates/shared/invitationMusic";
 import BotanicalHero from "@/components/templates/botanical/BotanicalHero";
 import BotanicalStory from "@/components/templates/botanical/BotanicalStory";
 import BotanicalEvents from "@/components/templates/botanical/BotanicalEvents";
@@ -128,6 +131,10 @@ export default function BotanicalScriptInvitation({
     >
       {sealed ? null : chrome}
       {leaveModal}
+      <InvitationMusicPlayer
+        url={content.selectedSongUrl}
+        title={content.selectedSongTitle}
+      />
 
       <BotanicalOpening
         tagline={content.envelopeTagline || "Two hearts · One forever"}
@@ -135,6 +142,7 @@ export default function BotanicalScriptInvitation({
         dateLine={openingDate}
         skipLabel={content.skipLabel || undefined}
         onCoverChange={onCoverChange}
+        onOpenStart={startInvitationMusic}
       />
 
       <div className="bs-site" aria-hidden={sealed || undefined} inert={sealed || undefined}>

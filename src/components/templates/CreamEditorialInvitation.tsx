@@ -3,6 +3,9 @@
 import { useCallback, useMemo, useState } from "react";
 import "@/styles/templates/cream-editorial.css";
 import { useInvitationEditor } from "@/components/templates/useInvitationEditor";
+import InvitationMusicPlayer, {
+  startInvitationMusic,
+} from "@/components/templates/shared/invitationMusic";
 import CreamOpening from "@/components/templates/cream/CreamOpening";
 import CreamNav from "@/components/templates/cream/CreamNav";
 import CreamHero from "@/components/templates/cream/CreamHero";
@@ -225,6 +228,10 @@ export default function CreamEditorialInvitation({
     >
       {sealed ? null : chrome}
       {leaveModal}
+      <InvitationMusicPlayer
+        url={content.selectedSongUrl}
+        title={content.selectedSongTitle}
+      />
       <CreamGrain />
 
       <CreamOpening
@@ -247,6 +254,7 @@ export default function CreamEditorialInvitation({
         openLabel={content.skipLabel || "Open Invitation"}
         editable={editing}
         onCoverChange={onCoverChange}
+        onOpenStart={startInvitationMusic}
       />
 
       <div className="ce-site" aria-hidden={sealed || undefined} inert={sealed || undefined}>

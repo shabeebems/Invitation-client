@@ -94,6 +94,7 @@ export default function RubyOpening({
   placeLine,
   editable = false,
   onCoverChange,
+  onOpenStart,
 }: {
   tagline: ReactNode;
   title: ReactNode;
@@ -107,6 +108,7 @@ export default function RubyOpening({
   placeLine?: string;
   editable?: boolean;
   onCoverChange?: (covering: boolean) => void;
+  onOpenStart?: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [unboxed, setUnboxed] = useState(false);
@@ -145,6 +147,7 @@ export default function RubyOpening({
 
   function beginOpen() {
     if (phase !== "idle") return;
+    onOpenStart?.();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       finish();
       return;
@@ -156,6 +159,7 @@ export default function RubyOpening({
 
   function skip() {
     if (phase === "done" || phase === "revealing") return;
+    onOpenStart?.();
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
     reveal();

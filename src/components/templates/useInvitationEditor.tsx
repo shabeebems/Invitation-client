@@ -743,6 +743,19 @@ export function useInvitationEditor({
     });
   }
 
+  function setSelectedSong(song: { id: string; title: string; url: string } | null) {
+    setDraft((prev) => {
+      const nextContent = {
+        ...prev.content,
+        selectedSongId: song?.id || "none",
+        selectedSongTitle: song?.title || "",
+        selectedSongUrl: song?.url || "",
+      };
+      void persist(nextContent);
+      return { ...prev, content: nextContent };
+    });
+  }
+
   function setSectionEnabled(sectionId: string, on: boolean) {
     if (!sectionFamily) return;
     setDraft((prev) => {
@@ -1105,6 +1118,9 @@ export function useInvitationEditor({
       sectionCatalog={sectionCatalog}
       enabledSections={enabledSections}
       onSectionToggle={sectionFamily ? setSectionEnabled : undefined}
+      selectedSongId={draft.content.selectedSongId || ""}
+      onSongChange={setSelectedSong}
+      workId={draft.source === "work" ? draft.id : ""}
       onThemeChange={(selectedThemeId, themes) => {
         setDraft((prev) => {
           const next = {

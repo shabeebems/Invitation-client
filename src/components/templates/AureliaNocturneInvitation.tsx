@@ -3,6 +3,9 @@
 import { useCallback, useMemo, useState } from "react";
 import "@/styles/templates/aurelia-nocturne.css";
 import { useInvitationEditor } from "@/components/templates/useInvitationEditor";
+import InvitationMusicPlayer, {
+  startInvitationMusic,
+} from "@/components/templates/shared/invitationMusic";
 import AureliaOpening from "@/components/templates/aurelia/AureliaOpening";
 import AureliaNav from "@/components/templates/aurelia/AureliaNav";
 import AureliaHero from "@/components/templates/aurelia/AureliaHero";
@@ -96,6 +99,10 @@ export default function AureliaNocturneInvitation({
     >
       {sealed ? null : chrome}
       {leaveModal}
+      <InvitationMusicPlayer
+        url={content.selectedSongUrl}
+        title={content.selectedSongTitle}
+      />
       <AureliaGrain />
 
       <AureliaOpening
@@ -113,6 +120,7 @@ export default function AureliaNocturneInvitation({
         openLabel={content.skipLabel || "Open the invitation"}
         editable={editing}
         onCoverChange={onCoverChange}
+        onOpenStart={startInvitationMusic}
       />
 
       <div className="au-site" aria-hidden={sealed || undefined} inert={sealed || undefined}>

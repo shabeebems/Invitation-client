@@ -11,6 +11,7 @@ export default function AureliaOpening({
   openLabel,
   editable = false,
   onCoverChange,
+  onOpenStart,
 }: {
   sealLabel: string;
   eyebrow: ReactNode;
@@ -18,6 +19,7 @@ export default function AureliaOpening({
   openLabel?: string;
   editable?: boolean;
   onCoverChange?: (covering: boolean) => void;
+  onOpenStart?: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const covering = phase !== "done";
@@ -39,13 +41,17 @@ export default function AureliaOpening({
 
   function open() {
     if (phase !== "idle") return;
+    onOpenStart?.();
     setPhase("done");
   }
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (phase === "done") return;
-      if (event.key === "Escape") setPhase("done");
+      if (event.key === "Escape") {
+        onOpenStart?.();
+        setPhase("done");
+      }
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);

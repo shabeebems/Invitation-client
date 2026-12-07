@@ -191,6 +191,54 @@
   font-size: 12px;
 }
 
+.ed-panel-hint {
+  margin: 0 8px 8px;
+  color: var(--ed-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.ed-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ed-music-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 8px 10px;
+}
+
+.ed-music-action {
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid var(--ed-line);
+  border-radius: 999px;
+  background: var(--ed-hover);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ed-music-action:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.ed-music-action.is-danger {
+  color: #c45b63;
+}
+
 .ed-option {
   position: relative;
   display: flex;
@@ -405,6 +453,11 @@
 html.has-ed-dock,
 html.has-ed-preview {
   scroll-padding-bottom: 6.75rem;
+}
+
+html.has-ed-dock .inv-music-btn,
+html.has-ed-preview .inv-music-btn {
+  bottom: max(5.5rem, calc(env(safe-area-inset-bottom) + 4.75rem));
 }
 
 html.has-ed-dock .cream-editorial,

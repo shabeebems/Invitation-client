@@ -21,6 +21,31 @@ export type Category = {
   imageUrl: string;
 };
 
+export type InvitationSong = {
+  id: string;
+  title: string;
+  url: string;
+  publicId?: string;
+  durationMs: number;
+  isActive: boolean;
+};
+
+export type UserInvitationSong = {
+  id: string;
+  userId: string;
+  workId: string;
+  title: string;
+  url: string;
+  publicId?: string;
+  durationMs: number;
+};
+
+export const MAX_USER_SONG_BYTES = 15 * 1024 * 1024;
+
+export function toUserSongSelectionId(id: string) {
+  return `user:${id}`;
+}
+
 export type TemplateContent = {
   [key: string]: unknown;
   bismillah?: string;
@@ -68,6 +93,10 @@ export type TemplateContent = {
   heroLayout?: string;
   /** petals | stars | butterflies | sparkles | hearts | none */
   ambianceEffect?: string;
+  /** Library or user song id, or empty / "none" for silence. */
+  selectedSongId?: string;
+  selectedSongTitle?: string;
+  selectedSongUrl?: string;
   /** zigzag | editorial | rail | botanical | modern */
   programLayout?: string;
   programEyebrow?: string;
@@ -535,7 +564,7 @@ export function resolveTemplateSlug(slug: string) {
 
 async function readList<T>(
   url: string,
-  key: "templates" | "categories" | "works",
+  key: "templates" | "categories" | "works" | "songs",
   options: ListFetchOptions = {}
 ): Promise<T[]> {
   try {
@@ -554,6 +583,7 @@ async function readList<T>(
       templates?: T[];
       categories?: T[];
       works?: T[];
+      songs?: T[];
       message?: string;
     };
 
@@ -580,6 +610,63 @@ export function fetchTemplates(options: ListFetchOptions = {}) {
 
 export function fetchCategories(options: ListFetchOptions = {}) {
   return readList<Category>(`${API_URL}/api/categories`, "categories", options);
+}
+
+export function fetchSongs(options: ListFetchOptions = {}) {
+  return readList<InvitationSong>(`${API_URL}/api/admin-songs`, "songs", options);
+}
+
+export async function fetchMyWorkSong(workId: string): Promise<UserInvitationSong | null> {
+  const response = await authFetch(
+    `${API_URL}/api/user-songs/mine?workId=${encodeURIComponent(workId)}`,
+    { method: "GET" }
+  );
+  const data = (await response.json()) as {
+    success?: boolean;
+    song?: UserInvitationSong | null;
+    message?: string;
+  };
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || "Could not load your song");
+  }
+  return data.song || null;
+}
+
+export async function uploadMyWorkSong(input: {
+  workId: string;
+  file: File;
+  title?: string;
+}): Promise<UserInvitationSong> {
+  const formData = new FormData();
+  formData.append("workId", input.workId);
+  formData.append("audio", input.file);
+  if (input.title?.trim()) {
+    formData.append("title", input.title.trim());
+  }
+
+  const response = await authFetch(`${API_URL}/api/user-songs`, {
+    method: "POST",
+    body: formData,
+  });
+  const data = (await response.json()) as {
+    success?: boolean;
+    song?: UserInvitationSong;
+    message?: string;
+  };
+  if (!response.ok || !data.success || !data.song) {
+    throw new Error(data.message || "Could not upload song");
+  }
+  return data.song;
+}
+
+export async function deleteMyWorkSong(songId: string): Promise<void> {
+  const response = await authFetch(`${API_URL}/api/user-songs/${songId}`, {
+    method: "DELETE",
+  });
+  const data = (await response.json()) as { success?: boolean; message?: string };
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || "Could not delete song");
+  }
 }
 
 export function fetchWorks(options: ListFetchOptions = {}) {

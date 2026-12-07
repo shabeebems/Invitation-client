@@ -12,6 +12,7 @@ export default function CreamOpening({
   openLabel,
   editable = false,
   onCoverChange,
+  onOpenStart,
 }: {
   mono: ReactNode;
   eyebrow: ReactNode;
@@ -20,6 +21,7 @@ export default function CreamOpening({
   openLabel?: string;
   editable?: boolean;
   onCoverChange?: (covering: boolean) => void;
+  onOpenStart?: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const covering = phase !== "gone";
@@ -30,6 +32,7 @@ export default function CreamOpening({
 
   function open() {
     if (phase !== "idle") return;
+    onOpenStart?.();
     setPhase("opening");
     window.setTimeout(() => setPhase("gone"), 1300);
   }
@@ -38,6 +41,7 @@ export default function CreamOpening({
     function onKey(event: KeyboardEvent) {
       if (phase === "gone") return;
       if (event.key === "Escape") {
+        onOpenStart?.();
         setPhase("opening");
         window.setTimeout(() => setPhase("gone"), 1300);
       }

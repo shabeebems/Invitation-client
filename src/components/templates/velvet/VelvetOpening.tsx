@@ -64,6 +64,7 @@ export default function VelvetOpening({
   hint,
   skipLabel,
   onCoverChange,
+  onOpenStart,
 }: {
   tagline?: ReactNode;
   scriptLine?: ReactNode;
@@ -73,6 +74,7 @@ export default function VelvetOpening({
   hint?: string;
   skipLabel?: string;
   onCoverChange?: (covering: boolean) => void;
+  onOpenStart?: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [unrolled, setUnrolled] = useState(false);
@@ -114,6 +116,7 @@ export default function VelvetOpening({
 
   function beginOpen() {
     if (phase !== "idle") return;
+    onOpenStart?.();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       finish();
       return;
@@ -125,6 +128,7 @@ export default function VelvetOpening({
 
   function skip() {
     if (phase === "done" || phase === "revealing") return;
+    onOpenStart?.();
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
     reveal();

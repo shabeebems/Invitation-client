@@ -3,6 +3,9 @@
 import { useCallback, useMemo, useState } from "react";
 import "@/styles/templates/royal-reception.css";
 import { useInvitationEditor } from "@/components/templates/useInvitationEditor";
+import InvitationMusicPlayer, {
+  startInvitationMusic,
+} from "@/components/templates/shared/invitationMusic";
 import RoyalReceptionOpening from "@/components/templates/royal/RoyalReceptionOpening";
 import RoyalNav from "@/components/templates/royal/RoyalNav";
 import RoyalHero from "@/components/templates/royal/RoyalHero";
@@ -88,6 +91,10 @@ export default function RoyalReceptionInvitation({
     >
       {sealed ? null : chrome}
       {leaveModal}
+      <InvitationMusicPlayer
+        url={content.selectedSongUrl}
+        title={content.selectedSongTitle}
+      />
 
       <RoyalReceptionOpening
         groomName={content.groomName || "Ibrahim"}
@@ -106,6 +113,7 @@ export default function RoyalReceptionInvitation({
         openHint={content.openHint || "Tap the seal to open"}
         editable={editable}
         onCoverChange={onCoverChange}
+        onOpenStart={startInvitationMusic}
       />
 
       <div className="rr-site" aria-hidden={sealed || undefined} inert={sealed || undefined}>

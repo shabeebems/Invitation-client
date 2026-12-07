@@ -57,3 +57,13 @@ export function UsersIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function MusicIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" {...props}>
+      <path d="M9 18V6.4l10-2.2V16" />
+      <circle cx="7" cy="18" r="2.4" />
+      <circle cx="17" cy="16" r="2.4" />
+    </svg>
+  );
+}

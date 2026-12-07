@@ -65,6 +65,7 @@ export default function BotanicalOpening({
   hint,
   skipLabel,
   onCoverChange,
+  onOpenStart,
 }: {
   title?: string;
   tagline?: string;
@@ -73,6 +74,7 @@ export default function BotanicalOpening({
   hint?: string;
   skipLabel?: string;
   onCoverChange?: (covering: boolean) => void;
+  onOpenStart?: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [unboxed, setUnboxed] = useState(false);
@@ -113,6 +115,7 @@ export default function BotanicalOpening({
 
   function beginOpen() {
     if (phase !== "idle") return;
+    onOpenStart?.();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       finish();
       return;
@@ -124,6 +127,7 @@ export default function BotanicalOpening({
 
   function skip() {
     if (phase === "done") return;
+    onOpenStart?.();
     timers.current.forEach((id) => window.clearTimeout(id));
     timers.current = [];
     reveal();

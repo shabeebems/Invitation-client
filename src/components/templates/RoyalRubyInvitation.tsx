@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import "@/styles/templates/royal-ruby.css";
 import { useInvitationEditor } from "@/components/templates/useInvitationEditor";
+import InvitationMusicPlayer, {
+  startInvitationMusic,
+} from "@/components/templates/shared/invitationMusic";
 import RubyOpening from "@/components/templates/ruby/RubyOpening";
 import RubyHero from "@/components/templates/ruby/RubyHero";
 import RubyMarquee from "@/components/templates/ruby/RubyMarquee";
@@ -128,6 +131,10 @@ export default function RoyalRubyInvitation({
     >
       {sealed ? null : chrome}
       {leaveModal}
+      <InvitationMusicPlayer
+        url={content.selectedSongUrl}
+        title={content.selectedSongTitle}
+      />
 
       <div className="rb-progress" id="rb-bar" aria-hidden="true" />
 
@@ -144,6 +151,7 @@ export default function RoyalRubyInvitation({
         placeLine={content.venueCity || ""}
         editable={editing}
         onCoverChange={onCoverChange}
+        onOpenStart={startInvitationMusic}
       />
 
       <div className="rb-site" aria-hidden={sealed || undefined} inert={sealed || undefined}>

@@ -26,6 +26,7 @@ export default function RoyalReceptionOpening({
   openHint = "Tap the seal to open",
   editable = false,
   onCoverChange,
+  onOpenStart,
 }: {
   groomName: string;
   brideName: string;
@@ -39,6 +40,7 @@ export default function RoyalReceptionOpening({
   openHint?: string;
   editable?: boolean;
   onCoverChange?: (covering: boolean) => void;
+  onOpenStart?: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const timers = useRef<number[]>([]);
@@ -84,6 +86,7 @@ export default function RoyalReceptionOpening({
 
   function beginOpen() {
     if (phase !== "idle") return;
+    onOpenStart?.();
     clearTimers();
     setPhase("breaking");
 

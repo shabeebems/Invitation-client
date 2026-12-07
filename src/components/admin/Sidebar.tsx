@@ -13,6 +13,7 @@ import {
   CategoriesIcon,
   DashboardIcon,
   LogoutIcon,
+  MusicIcon,
   TemplatesIcon,
   UsersIcon,
   WorksIcon,
@@ -28,6 +29,7 @@ const groups = [
     items: [
       { href: "/admin/categories", label: "Categories", icon: CategoriesIcon },
       { href: "/admin/templates", label: "Templates", icon: TemplatesIcon },
+      { href: "/admin/admin-songs", label: "Music", icon: MusicIcon },
     ],
   },
   {

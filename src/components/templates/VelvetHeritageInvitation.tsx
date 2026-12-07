@@ -3,6 +3,9 @@
 import { useCallback, useMemo, useState } from "react";
 import "@/styles/templates/velvet-heritage.css";
 import { useInvitationEditor } from "@/components/templates/useInvitationEditor";
+import InvitationMusicPlayer, {
+  startInvitationMusic,
+} from "@/components/templates/shared/invitationMusic";
 import VelvetOpening from "@/components/templates/velvet/VelvetOpening";
 import VelvetHero from "@/components/templates/velvet/VelvetHero";
 import VelvetCountdown from "@/components/templates/velvet/VelvetCountdown";
@@ -100,6 +103,10 @@ export default function VelvetHeritageInvitation({
     >
       {sealed ? null : chrome}
       {leaveModal}
+      <InvitationMusicPlayer
+        url={content.selectedSongUrl}
+        title={content.selectedSongTitle}
+      />
 
       <VelvetOpening
         tagline={field("envelopeTagline", "vh-cap-title vh-intro-tagline")}
@@ -108,6 +115,7 @@ export default function VelvetHeritageInvitation({
         dateLine={openingDate}
         placeLine={[content.venueName, content.venueCity].filter(Boolean).join(" · ")}
         onCoverChange={onCoverChange}
+        onOpenStart={startInvitationMusic}
       />
 
       <div className="vh-site" aria-hidden={sealed || undefined} inert={sealed || undefined}>
