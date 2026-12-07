@@ -22,6 +22,7 @@ import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
+import { formatDateTimeLabel } from "@/components/templates/shared/addItemFormat";
 import {
   type InvitationTemplate,
   type ImageSlot,
@@ -46,11 +47,11 @@ export default function BotanicalScriptInvitation({
     persist,
     changeImage,
     commitLoveStoryItem,
-    addLoveStoryItem,
+    addLoveStoryItemFromForm,
     removeLoveStoryItem,
     changeGalleryImage,
     commitGalleryItem,
-    addGalleryItem,
+    addGalleryItemFromForm,
     removeGalleryItem,
     setGalleryLayout,
     setHeroLayout,
@@ -107,9 +108,10 @@ export default function BotanicalScriptInvitation({
         title: "Add Event",
         submitLabel: "Add Event",
         fields: [
-          { type: "text", key: "time", label: "Time", placeholder: "e.g. 7:00 PM", required: true },
+          { type: "date", key: "eventDate", label: "Date", required: true },
+          { type: "time", key: "clock", label: "Time", required: true },
           { type: "text", key: "title", label: "Title", placeholder: "e.g. Mehndi ceremony", required: true },
-          { type: "textarea", key: "description", label: "Description", placeholder: "Details…", required: false },
+          { type: "text", key: "description", label: "Location", placeholder: "e.g. The Royal Garden", required: false },
         ],
       },
       ({ values }) => {
@@ -118,7 +120,11 @@ export default function BotanicalScriptInvitation({
           if (current.length >= MAX_PROGRAM_ITEMS) return prev;
           const nextItems = [
             ...current,
-            { time: values.time || "", title: values.title || "", description: values.description || "" },
+            {
+              time: formatDateTimeLabel(values.eventDate || "", values.clock || ""),
+              title: values.title || "",
+              description: values.description || "",
+            },
           ];
           const nextContent = { ...prev.content, programItems: nextItems };
           void persist(nextContent);
@@ -241,20 +247,13 @@ export default function BotanicalScriptInvitation({
                   title: "Add Gallery Photo",
                   submitLabel: "Add Photo",
                   fields: [
-                    { type: "image", key: "image", label: "Photo", optional: true },
-                    { type: "text", key: "eyebrow", label: "Eyebrow / Tag", placeholder: "e.g. Reception", required: false },
-                    { type: "text", key: "title", label: "Title", placeholder: "e.g. Garden ceremony", required: false },
-                    { type: "text", key: "caption", label: "Caption", placeholder: "A short description…", required: false },
+                    { type: "image", key: "image", label: "Photo" },
+                    { type: "text", key: "title", label: "Title", placeholder: "e.g. Garden ceremony", required: true },
+                    { type: "text", key: "eyebrow", label: "Tag", placeholder: "e.g. Reception", required: false },
                   ],
                 },
-                ({ values, imageFile }) => {
-                  addGalleryItem();
-                  const newIndex = (content.galleryItems || []).length;
-                  if (values.eyebrow) commitGalleryItem(newIndex, "eyebrow", values.eyebrow);
-                  if (values.title) commitGalleryItem(newIndex, "title", values.title);
-                  if (values.caption) commitGalleryItem(newIndex, "caption", values.caption);
-                  if (imageFile) changeGalleryImage(newIndex, imageFile);
-                }
+                ({ values, imageFile }) =>
+                  addGalleryItemFromForm(values, imageFile)
               )}
               onRemoveItem={removeGalleryItem}
               onChangeImage={changeGalleryImage}
@@ -274,18 +273,18 @@ export default function BotanicalScriptInvitation({
                   title: "Add Itinerary Item",
                   submitLabel: "Add Item",
                   fields: [
-                    { type: "text", key: "title", label: "Title", placeholder: "e.g. Nikah ceremony", required: true },
-                    { type: "text", key: "date", label: "Time / Date", placeholder: "e.g. 11:00 AM", required: false },
-                    { type: "text", key: "place", label: "Venue / Note", placeholder: "e.g. Grand Hall", required: false },
+                    { type: "text", key: "title", label: "Title", placeholder: "e.g. Arrival", required: true },
+                    { type: "date", key: "eventDate", label: "Date", required: true },
+                    { type: "time", key: "clock", label: "Time", required: true },
+                    { type: "text", key: "place", label: "Note", placeholder: "e.g. Welcoming celebrations", required: false },
                   ],
                 },
-                ({ values }) => {
-                  addLoveStoryItem();
-                  const newIndex = (content.loveStoryItems || []).length;
-                  if (values.title) commitLoveStoryItem(newIndex, "title", values.title);
-                  if (values.date) commitLoveStoryItem(newIndex, "date", values.date);
-                  if (values.place) commitLoveStoryItem(newIndex, "place", values.place);
-                }
+                ({ values }) =>
+                  addLoveStoryItemFromForm({
+                    title: values.title,
+                    date: formatDateTimeLabel(values.eventDate || "", values.clock || ""),
+                    place: values.place,
+                  })
               )}
               onRemoveItem={removeLoveStoryItem}
             />

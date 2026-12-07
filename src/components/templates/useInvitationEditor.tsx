@@ -135,6 +135,16 @@ const emptyLoveStoryItem = (): LoveStoryItem => ({
   publicId: "",
 });
 
+/** Seed chapters used when loveStoryItems is empty on first add. */
+const LOVE_STORY_SEED: LoveStoryItem[] = [
+  { icon: "", date: "", place: "", title: "How we met", url: "", publicId: "" },
+  { icon: "", date: "", place: "", title: "First conversation", url: "", publicId: "" },
+  { icon: "", date: "", place: "", title: "First date", url: "", publicId: "" },
+  { icon: "", date: "", place: "", title: "The proposal", url: "", publicId: "" },
+  { icon: "", date: "", place: "", title: "Engagement day", url: "", publicId: "" },
+  { icon: "", date: "", place: "", title: "Wedding announcement", url: "", publicId: "" },
+];
+
 function draftUsesUrl(draft: InvitationTemplate, url: string): boolean {
   if (draft.images?.some((image) => image.url === url)) {
     return true;
@@ -691,12 +701,43 @@ export function useInvitationEditor({
     persistGallery(current);
   }
 
-  function addGalleryItem() {
-    const current = draft.content.galleryItems || [];
+  /** Add a gallery row from the add-item modal, await save, then upload photo. */
+  async function addGalleryItemFromForm(
+    values: { eyebrow?: string; title?: string; caption?: string },
+    imageFile?: File
+  ): Promise<void> {
+    const current = [...(draftRef.current.content.galleryItems || [])];
     if (current.length >= MAX_GALLERY_ITEMS) {
-      return;
+      throw new Error("Gallery is full");
     }
-    persistGallery([...current, emptyGalleryItem()]);
+    const newIndex = current.length;
+    const nextItems = [
+      ...current,
+      {
+        eyebrow: clampText(values.eyebrow || "", GALLERY_ITEM_MAX.eyebrow),
+        title: clampText(values.title || "", GALLERY_ITEM_MAX.title),
+        caption: clampText(values.caption || "", GALLERY_ITEM_MAX.caption),
+        url: "",
+        publicId: "",
+      },
+    ];
+    let nextContent: TemplateContent = {
+      ...draftRef.current.content,
+      galleryItems: nextItems,
+    };
+    setDraft((prev) => {
+      nextContent = { ...prev.content, galleryItems: nextItems };
+      const next = { ...prev, content: nextContent };
+      draftRef.current = next;
+      return next;
+    });
+    const ok = await persist(nextContent);
+    if (!ok) {
+      throw new Error("Could not save gallery item");
+    }
+    if (imageFile) {
+      changeGalleryImage(newIndex, imageFile);
+    }
   }
 
   function removeGalleryItem(index: number) {
@@ -924,21 +965,46 @@ export function useInvitationEditor({
     });
   }
 
-  function addLoveStoryItem() {
-    const current = draft.content.loveStoryItems?.length
-      ? [...draft.content.loveStoryItems]
-      : [
-          { icon: "", date: "", place: "", title: "How we met", url: "", publicId: "" },
-          { icon: "", date: "", place: "", title: "First conversation", url: "", publicId: "" },
-          { icon: "", date: "", place: "", title: "First date", url: "", publicId: "" },
-          { icon: "", date: "", place: "", title: "The proposal", url: "", publicId: "" },
-          { icon: "", date: "", place: "", title: "Engagement day", url: "", publicId: "" },
-          { icon: "", date: "", place: "", title: "Wedding announcement", url: "", publicId: "" },
-        ];
+  /** Add a love-story row from the add-item modal, await save, then upload photo. */
+  async function addLoveStoryItemFromForm(
+    values: { title?: string; date?: string; place?: string; icon?: string },
+    imageFile?: File
+  ): Promise<void> {
+    const current = draftRef.current.content.loveStoryItems?.length
+      ? [...draftRef.current.content.loveStoryItems]
+      : LOVE_STORY_SEED.map((item) => ({ ...item }));
     if (current.length >= MAX_LOVE_STORY_ITEMS) {
-      return;
+      throw new Error("Story list is full");
     }
-    persistLoveStory([...current, emptyLoveStoryItem()]);
+    const newIndex = current.length;
+    const nextItems = [
+      ...current,
+      {
+        icon: values.icon || "",
+        date: values.date || "",
+        place: values.place || "",
+        title: values.title || "New chapter",
+        url: "",
+        publicId: "",
+      },
+    ];
+    let nextContent: TemplateContent = {
+      ...draftRef.current.content,
+      loveStoryItems: nextItems,
+    };
+    setDraft((prev) => {
+      nextContent = { ...prev.content, loveStoryItems: nextItems };
+      const next = { ...prev, content: nextContent };
+      draftRef.current = next;
+      return next;
+    });
+    const ok = await persist(nextContent);
+    if (!ok) {
+      throw new Error("Could not save story item");
+    }
+    if (imageFile) {
+      changeLoveStoryImage(newIndex, imageFile);
+    }
   }
 
   function removeLoveStoryItem(index: number) {
@@ -1162,7 +1228,7 @@ export function useInvitationEditor({
     changeImage,
     changeGalleryImage,
     commitGalleryItem,
-    addGalleryItem,
+    addGalleryItemFromForm,
     removeGalleryItem,
     setGalleryLayout,
     setCountdownLayout,
@@ -1178,7 +1244,7 @@ export function useInvitationEditor({
     setDressColors,
     commitProgramItem,
     commitLoveStoryItem,
-    addLoveStoryItem,
+    addLoveStoryItemFromForm,
     removeLoveStoryItem,
     changeLoveStoryImage,
     changeProgramImage,

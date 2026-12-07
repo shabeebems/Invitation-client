@@ -41,18 +41,21 @@ export default function VelvetGallery({
   const [uploadIndex, setUploadIndex] = useState(0);
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const activeLayout = normalizeLayoutId(layout, VELVET_GALLERY_LAYOUTS, "mosaic");
-  const photos = items.slice(0, VELVET_GALLERY_MAX);
-  const mosaic: GalleryItem[] = Array.from({ length: VELVET_GALLERY_MAX }, (_, index) => {
-    return (
-      photos[index] || {
-        eyebrow: "",
-        title: "",
-        caption: "",
-        url: "",
-        publicId: "",
-      }
-    );
-  });
+  const slotItems = items.slice(0, VELVET_GALLERY_MAX);
+  const photos = slotItems.filter((item) => Boolean(item.url));
+  const emptyItem: GalleryItem = {
+    eyebrow: "",
+    title: "",
+    caption: "",
+    url: "",
+    publicId: "",
+  };
+  // Editing keeps the full slot grid; public view only shows filled photos.
+  const mosaic: GalleryItem[] = editing
+    ? Array.from({ length: VELVET_GALLERY_MAX }, (_, index) => slotItems[index] || emptyItem)
+    : photos.length > 0
+      ? photos
+      : [emptyItem];
   const showQuote = activeLayout === "arch-rail" || activeLayout === "mosaic";
   const showView = activeLayout !== "mosaic";
 

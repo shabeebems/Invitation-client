@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import AddItemModal, {
   type AddItemModalConfig,
   type AddItemResult,
@@ -11,34 +11,26 @@ type SubmitHandler = (result: AddItemResult) => void | Promise<void>;
 /** Returns [openModal(config, onSubmit), ModalNode] */
 export function useAddItemModal(): [
   (config: AddItemModalConfig, onSubmit: SubmitHandler) => void,
-  React.ReactNode,
+  ReactNode,
 ] {
   const [state, setState] = useState<{
-    open: boolean;
     config: AddItemModalConfig;
     handler: SubmitHandler;
   } | null>(null);
 
   function openModal(config: AddItemModalConfig, onSubmit: SubmitHandler) {
-    setState({ open: true, config, handler: onSubmit });
-  }
-
-  function handleCancel() {
-    setState(null);
-  }
-
-  async function handleSubmit(result: AddItemResult) {
-    if (!state) return;
-    await state.handler(result);
-    setState(null);
+    setState({ config, handler: onSubmit });
   }
 
   const node = state ? (
     <AddItemModal
-      open={state.open}
+      open
       config={state.config}
-      onCancel={handleCancel}
-      onSubmit={handleSubmit}
+      onCancel={() => setState(null)}
+      onSubmit={async (result) => {
+        await state.handler(result);
+        setState(null);
+      }}
     />
   ) : null;
 

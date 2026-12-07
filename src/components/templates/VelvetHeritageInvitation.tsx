@@ -23,6 +23,7 @@ import { type InvitationTemplate, imageUrl } from "@/lib/api";
 import { buildWeddingShareMessage } from "@/lib/share-message";
 import { useShareMessage } from "@/components/templates/shared/useShareMessage";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
+import { formatShortDate } from "@/components/templates/shared/addItemFormat";
 
 const SHARE_OPTIONS = { occasion: "wedding", closing: "We would be honored to have you with us." };
 
@@ -47,7 +48,7 @@ export default function VelvetHeritageInvitation({
     commitEventDate,
     changeImage,
     commitLoveStoryItem,
-    addLoveStoryItem,
+    addLoveStoryItemFromForm,
     removeLoveStoryItem,
     changeLoveStoryImage,
     changeGalleryImage,
@@ -174,19 +175,20 @@ export default function VelvetHeritageInvitation({
                 submitLabel: "Add Chapter",
                 fields: [
                   { type: "text", key: "title", label: "Title", placeholder: "e.g. How we met", required: true },
-                  { type: "text", key: "date", label: "Date / Year", placeholder: "e.g. 2023", required: false },
-                  { type: "text", key: "place", label: "Place / Note", placeholder: "e.g. Coffee shop", required: false },
+                  { type: "date", key: "eventDate", label: "Date", required: true },
+                  { type: "textarea", key: "place", label: "Note", placeholder: "A short story note…", required: false },
                   { type: "image", key: "image", label: "Photo", optional: true },
                 ],
               },
-              ({ values, imageFile }) => {
-                addLoveStoryItem();
-                const newIndex = (content.loveStoryItems || []).length;
-                if (values.title) commitLoveStoryItem(newIndex, "title", values.title);
-                if (values.date) commitLoveStoryItem(newIndex, "date", values.date);
-                if (values.place) commitLoveStoryItem(newIndex, "place", values.place);
-                if (imageFile) changeLoveStoryImage(newIndex, imageFile);
-              }
+              ({ values, imageFile }) =>
+                addLoveStoryItemFromForm(
+                  {
+                    title: values.title,
+                    date: formatShortDate(values.eventDate || ""),
+                    place: values.place,
+                  },
+                  imageFile
+                )
             )}
             onRemoveItem={removeLoveStoryItem}
             onChangeImage={changeLoveStoryImage}

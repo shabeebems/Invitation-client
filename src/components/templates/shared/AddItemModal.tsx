@@ -3,23 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import "./add-item-modal.css";
 
-// ─── Field config ────────────────────────────────────────────────────────────
-
 export type FieldDef =
   | { type: "text"; key: string; label: string; placeholder?: string; required?: boolean }
   | { type: "textarea"; key: string; label: string; placeholder?: string; required?: boolean }
+  | { type: "time"; key: string; label: string; required?: boolean }
+  | { type: "date"; key: string; label: string; required?: boolean }
+  | { type: "year"; key: string; label: string; required?: boolean }
   | { type: "image"; key: string; label: string; optional?: boolean };
 
 export type AddItemModalConfig = {
-  /** Title shown at the top of the modal */
   title: string;
-  /** Label on the submit button */
   submitLabel?: string;
-  /** Field definitions in display order */
   fields: FieldDef[];
 };
-
-// ─── Types ───────────────────────────────────────────────────────────────────
 
 type FormValues = Record<string, string>;
 
@@ -28,7 +24,69 @@ export type AddItemResult = {
   imageFile?: File;
 };
 
-// ─── Component ───────────────────────────────────────────────────────────────
+const YEAR_OPTIONS: string[] = (() => {
+  const current = new Date().getFullYear();
+  const years: string[] = [];
+  for (let y = current + 2; y >= current - 80; y--) years.push(String(y));
+  return years;
+})();
+
+const TIME_OPTIONS: string[] = (() => {
+  const options: string[] = [];
+  for (const period of ["AM", "PM"] as const) {
+    for (let h = 0; h < 12; h++) {
+      const hour = h === 0 ? 12 : h;
+      for (let m = 0; m < 60; m += 15) {
+        options.push(`${hour}:${String(m).padStart(2, "0")} ${period}`);
+      }
+    }
+  }
+  return options;
+})();
+
+function OptionsSelect({
+  id,
+  value,
+  ariaLabel,
+  placeholder,
+  options,
+  onChange,
+  inputRef,
+}: {
+  id: string;
+  value: string;
+  ariaLabel: string;
+  placeholder: string;
+  options: string[];
+  onChange: (next: string) => void;
+  inputRef?: (el: HTMLSelectElement | null) => void;
+}) {
+  return (
+    <select
+      id={id}
+      className="aim-input aim-select"
+      aria-label={ariaLabel}
+      value={value}
+      ref={inputRef}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      <option value="">{placeholder}</option>
+      {options.map((option) => (
+        <option key={option} value={option}>
+          {option}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+function RequiredMark() {
+  return (
+    <span className="aim-required" aria-hidden="true">
+      *
+    </span>
+  );
+}
 
 export default function AddItemModal({
   open,
@@ -43,34 +101,48 @@ export default function AddItemModal({
 }) {
   const [values, setValues] = useState<FormValues>({});
   const [imageFile, setImageFile] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string>("");
+  const [imagePreview, setImagePreview] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const firstInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const firstInputRef = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Reset form whenever modal opens
   useEffect(() => {
-    if (open) {
-      setValues({});
-      setImageFile(null);
-      setImagePreview("");
-      setSubmitting(false);
-      setError("");
-      setTimeout(() => {
-        if (firstInputRef.current) firstInputRef.current.focus();
-      }, 60);
-    }
+    if (!open) return;
+    setValues({});
+    setImageFile(null);
+    setImagePreview("");
+    setSubmitting(false);
+    setError("");
+    const timer = window.setTimeout(() => firstInputRef.current?.focus(), 60);
+    return () => window.clearTimeout(timer);
   }, [open]);
 
-  // Cleanup preview URL
   useEffect(() => {
     return () => {
       if (imagePreview) URL.revokeObjectURL(imagePreview);
     };
   }, [imagePreview]);
 
+  useEffect(() => {
+    if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [open]);
+
   if (!open) return null;
+
+  function blockOutside(e: React.SyntheticEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+
+  function stopBubble(e: React.SyntheticEvent) {
+    e.stopPropagation();
+  }
 
   function handleValue(key: string, value: string) {
     setValues((prev) => ({ ...prev, [key]: value }));
@@ -88,14 +160,17 @@ export default function AddItemModal({
     e.preventDefault();
     setError("");
 
-    // Validate required text fields
     for (const f of config.fields) {
-      if (f.type !== "image" && f.required !== false) {
-        const v = (values[f.key] || "").trim();
-        if (!v) {
-          setError(`Please fill in "${f.label}"`);
+      if (f.type === "image") {
+        if (!f.optional && !imageFile) {
+          setError(`Please add a "${f.label}"`);
           return;
         }
+        continue;
+      }
+      if (f.required !== false && !(values[f.key] || "").trim()) {
+        setError(`Please fill in "${f.label}"`);
+        return;
       }
     }
 
@@ -111,8 +186,20 @@ export default function AddItemModal({
   let firstInputAssigned = false;
 
   return (
-    <div className="aim-backdrop" onClick={(e) => e.target === e.currentTarget && onCancel()}>
-      <div className="aim-sheet" role="dialog" aria-modal="true" aria-label={config.title}>
+    <div
+      className="aim-backdrop"
+      role="presentation"
+      onClick={blockOutside}
+      onPointerDown={blockOutside}
+    >
+      <div
+        className="aim-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label={config.title}
+        onClick={stopBubble}
+        onPointerDown={stopBubble}
+      >
         <div className="aim-header">
           <h2 className="aim-title">{config.title}</h2>
           <button type="button" className="aim-close" onClick={onCancel} aria-label="Close">
@@ -123,11 +210,12 @@ export default function AddItemModal({
         <form className="aim-form" onSubmit={handleSubmit}>
           {config.fields.map((field) => {
             if (field.type === "image") {
+              const required = !field.optional;
               return (
                 <div key={field.key} className="aim-field">
                   <label className="aim-label">
                     {field.label}
-                    {field.optional && <span className="aim-optional"> (optional)</span>}
+                    {required ? <RequiredMark /> : null}
                   </label>
                   {imagePreview ? (
                     <div className="aim-img-preview">
@@ -155,7 +243,7 @@ export default function AddItemModal({
                         className="aim-file-input"
                         onChange={handleImageChange}
                       />
-                      <span className="aim-file-btn">📷 Choose Photo</span>
+                      <span className="aim-file-btn">Choose Photo</span>
                     </label>
                   )}
                 </div>
@@ -164,20 +252,80 @@ export default function AddItemModal({
 
             const isFirst = !firstInputAssigned;
             firstInputAssigned = true;
+            const required = field.required !== false;
+            const label = (
+              <label className="aim-label" htmlFor={`aim-${field.key}`}>
+                {field.label}
+                {required ? <RequiredMark /> : null}
+              </label>
+            );
+            const bindFirst = isFirst
+              ? (el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null) => {
+                  firstInputRef.current = el;
+                }
+              : undefined;
 
             if (field.type === "textarea") {
               return (
                 <div key={field.key} className="aim-field">
-                  <label className="aim-label" htmlFor={`aim-${field.key}`}>
-                    {field.label}
-                  </label>
+                  {label}
                   <textarea
                     id={`aim-${field.key}`}
                     className="aim-textarea"
                     placeholder={field.placeholder}
                     value={values[field.key] || ""}
                     rows={3}
-                    ref={isFirst ? (el) => { firstInputRef.current = el; } : undefined}
+                    ref={bindFirst}
+                    onChange={(e) => handleValue(field.key, e.target.value)}
+                  />
+                </div>
+              );
+            }
+
+            if (field.type === "time") {
+              return (
+                <div key={field.key} className="aim-field">
+                  {label}
+                  <OptionsSelect
+                    id={`aim-${field.key}`}
+                    value={values[field.key] || ""}
+                    ariaLabel={field.label}
+                    placeholder="Select time"
+                    options={TIME_OPTIONS}
+                    onChange={(next) => handleValue(field.key, next)}
+                    inputRef={bindFirst}
+                  />
+                </div>
+              );
+            }
+
+            if (field.type === "year") {
+              return (
+                <div key={field.key} className="aim-field">
+                  {label}
+                  <OptionsSelect
+                    id={`aim-${field.key}`}
+                    value={values[field.key] || ""}
+                    ariaLabel={field.label}
+                    placeholder="Select year"
+                    options={YEAR_OPTIONS}
+                    onChange={(next) => handleValue(field.key, next)}
+                    inputRef={bindFirst}
+                  />
+                </div>
+              );
+            }
+
+            if (field.type === "date") {
+              return (
+                <div key={field.key} className="aim-field">
+                  {label}
+                  <input
+                    id={`aim-${field.key}`}
+                    type="date"
+                    className="aim-input aim-date"
+                    value={values[field.key] || ""}
+                    ref={bindFirst}
                     onChange={(e) => handleValue(field.key, e.target.value)}
                   />
                 </div>
@@ -186,30 +334,28 @@ export default function AddItemModal({
 
             return (
               <div key={field.key} className="aim-field">
-                <label className="aim-label" htmlFor={`aim-${field.key}`}>
-                  {field.label}
-                </label>
+                {label}
                 <input
                   id={`aim-${field.key}`}
                   type="text"
                   className="aim-input"
                   placeholder={field.placeholder}
                   value={values[field.key] || ""}
-                  ref={isFirst ? (el) => { firstInputRef.current = el; } : undefined}
+                  ref={bindFirst}
                   onChange={(e) => handleValue(field.key, e.target.value)}
                 />
               </div>
             );
           })}
 
-          {error && <p className="aim-error">{error}</p>}
+          {error ? <p className="aim-error">{error}</p> : null}
 
           <div className="aim-actions">
             <button type="button" className="aim-btn-cancel" onClick={onCancel} disabled={submitting}>
               Cancel
             </button>
             <button type="submit" className="aim-btn-submit" disabled={submitting}>
-              {submitting ? "Adding…" : (config.submitLabel || "Add")}
+              {submitting ? "Adding…" : config.submitLabel || "Add"}
             </button>
           </div>
         </form>

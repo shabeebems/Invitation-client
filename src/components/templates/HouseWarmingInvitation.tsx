@@ -58,7 +58,7 @@ export default function HouseWarmingInvitation({
     setLocationLayout,
     changeGalleryImage,
     commitGalleryItem,
-    addGalleryItem,
+    addGalleryItemFromForm,
     removeGalleryItem,
   } = useInvitationEditor({
     template,
@@ -117,7 +117,7 @@ export default function HouseWarmingInvitation({
         title: "Add Schedule Item",
         submitLabel: "Add Item",
         fields: [
-          { type: "text", key: "time", label: "Time", placeholder: "e.g. 7:00 PM", required: true },
+          { type: "time", key: "time", label: "Time", required: true },
           { type: "text", key: "title", label: "Title", placeholder: "e.g. Welcome ceremony", required: true },
           { type: "textarea", key: "description", label: "Description", placeholder: "Add details here…", required: false },
         ],
@@ -258,20 +258,13 @@ export default function HouseWarmingInvitation({
                   title: "Add Photo",
                   submitLabel: "Add Photo",
                   fields: [
-                    { type: "image", key: "image", label: "Photo", optional: true },
-                    { type: "text", key: "eyebrow", label: "Eyebrow / Tag", placeholder: "e.g. Reception", required: false },
-                    { type: "text", key: "title", label: "Title", placeholder: "e.g. Garden Party", required: false },
+                    { type: "image", key: "image", label: "Photo" },
+                    { type: "text", key: "title", label: "Title", placeholder: "e.g. Garden Party", required: true },
                     { type: "text", key: "caption", label: "Caption", placeholder: "A short description…", required: false },
                   ],
                 },
-                ({ values, imageFile }) => {
-                  addGalleryItem();
-                  const newIndex = (content.galleryItems || []).length;
-                  if (values.eyebrow) commitGalleryItem(newIndex, "eyebrow", values.eyebrow);
-                  if (values.title) commitGalleryItem(newIndex, "title", values.title);
-                  if (values.caption) commitGalleryItem(newIndex, "caption", values.caption);
-                  if (imageFile) changeGalleryImage(newIndex, imageFile);
-                }
+                ({ values, imageFile }) =>
+                  addGalleryItemFromForm(values, imageFile)
               )}
               onRemoveItem={removeGalleryItem}
             />

@@ -42,11 +42,11 @@ export default function AureliaNocturneInvitation({
     changeImage,
     commitEventDate,
     commitLoveStoryItem,
-    addLoveStoryItem,
+    addLoveStoryItemFromForm,
     removeLoveStoryItem,
     changeGalleryImage,
     commitGalleryItem,
-    addGalleryItem,
+    addGalleryItemFromForm,
     removeGalleryItem,
     setGalleryLayout,
     setCountdownLayout,
@@ -175,20 +175,12 @@ export default function AureliaNocturneInvitation({
                 title: "Add Gallery Photo",
                 submitLabel: "Add Photo",
                 fields: [
-                  { type: "image", key: "image", label: "Photo", optional: true },
-                  { type: "text", key: "eyebrow", label: "Eyebrow / Tag", placeholder: "e.g. Reception", required: false },
-                  { type: "text", key: "title", label: "Title", placeholder: "e.g. Garden ceremony", required: false },
-                  { type: "text", key: "caption", label: "Caption", placeholder: "A short description…", required: false },
+                  { type: "image", key: "image", label: "Photo" },
+                  { type: "text", key: "title", label: "Title", placeholder: "e.g. Milan, 2019", required: true },
                 ],
               },
-              ({ values, imageFile }) => {
-                addGalleryItem();
-                const newIndex = (content.galleryItems || []).length;
-                if (values.eyebrow) commitGalleryItem(newIndex, "eyebrow", values.eyebrow);
-                if (values.title) commitGalleryItem(newIndex, "title", values.title);
-                if (values.caption) commitGalleryItem(newIndex, "caption", values.caption);
-                if (imageFile) changeGalleryImage(newIndex, imageFile);
-              }
+              ({ values, imageFile }) =>
+                addGalleryItemFromForm(values, imageFile)
             )}
             onRemoveItem={removeGalleryItem}
             onChangeImage={changeGalleryImage}
@@ -209,17 +201,11 @@ export default function AureliaNocturneInvitation({
                 submitLabel: "Add Chapter",
                 fields: [
                   { type: "text", key: "title", label: "Title", placeholder: "e.g. How we met", required: true },
-                  { type: "text", key: "date", label: "Date / Year", placeholder: "e.g. 2023", required: false },
-                  { type: "text", key: "place", label: "Place / Note", placeholder: "e.g. Coffee shop", required: false },
+                  { type: "year", key: "date", label: "Year", required: true },
+                  { type: "textarea", key: "place", label: "Note", placeholder: "A short story note…", required: false },
                 ],
               },
-              ({ values }) => {
-                addLoveStoryItem();
-                const newIndex = (content.loveStoryItems || []).length;
-                if (values.title) commitLoveStoryItem(newIndex, "title", values.title);
-                if (values.date) commitLoveStoryItem(newIndex, "date", values.date);
-                if (values.place) commitLoveStoryItem(newIndex, "place", values.place);
-              }
+              ({ values }) => addLoveStoryItemFromForm(values)
             )}
             onRemoveItem={removeLoveStoryItem}
           />
