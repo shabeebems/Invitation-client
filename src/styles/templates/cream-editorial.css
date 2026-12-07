@@ -2947,7 +2947,7 @@ body:has(.cream-editorial) {
   color: var(--ce-gold);
 }
 
-.ce-gx-add:hover {
+.ce-gx-add:hover:not(:disabled) {
   border-color: var(--ce-brown);
   background: var(--ce-brown);
   color: var(--ce-ivory);

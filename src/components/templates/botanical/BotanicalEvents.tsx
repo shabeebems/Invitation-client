@@ -8,6 +8,7 @@ import {
   BOTANICAL_EVENTS_LAYOUTS,
   type BotanicalEventsLayout,
 } from "@/components/templates/botanical/botanical-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { MAX_PROGRAM_ITEMS, PROGRAM_ITEM_MAX } from "@/lib/content-limits";
 import type { ProgramItem } from "@/lib/api";
 
@@ -164,10 +165,14 @@ export default function BotanicalEvents({
         ))}
       </div>
 
-      {editing && cards.length < MAX_PROGRAM_ITEMS ? (
-        <button type="button" className="bs-add-btn" onClick={onAddItem}>
-          Add event
-        </button>
+      {editing ? (
+        <AddListButton
+          className="bs-add-btn"
+          label="+ Add event"
+          count={cards.length}
+          max={MAX_PROGRAM_ITEMS}
+          onClick={onAddItem}
+        />
       ) : null}
     </section>
   );

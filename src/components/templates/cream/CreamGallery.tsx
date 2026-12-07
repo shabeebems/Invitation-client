@@ -13,6 +13,7 @@ import {
   CREAM_GALLERY_LAYOUTS,
   type CreamGalleryLayout,
 } from "@/components/templates/cream/cream-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { GALLERY_ITEM_MAX, MAX_GALLERY_ITEMS } from "@/lib/content-limits";
 import type { GalleryItem } from "@/lib/api";
 
@@ -238,11 +239,15 @@ export default function CreamGallery({
   }
 
   function renderAdd(variant: "pill" | "solid" = "pill") {
-    if (!editing || frames.length >= MAX_GALLERY_ITEMS) return null;
+    if (!editing) return null;
     return (
-      <button type="button" className={`ce-gx-add is-${variant}`} onClick={onAddItem}>
-        <span aria-hidden="true">+</span> Add photo
-      </button>
+      <AddListButton
+        className={`ce-gx-add is-${variant}`}
+        label="+ Add photo"
+        count={frames.length}
+        max={MAX_GALLERY_ITEMS}
+        onClick={onAddItem}
+      />
     );
   }
 
@@ -291,10 +296,14 @@ export default function CreamGallery({
           })}
         </div>
 
-        {editing && frames.length < MAX_GALLERY_ITEMS ? (
-          <button type="button" className="ce-add" onClick={onAddItem}>
-            Add photo
-          </button>
+        {editing ? (
+          <AddListButton
+            className="ce-add"
+            label="+ Add photo"
+            count={frames.length}
+            max={MAX_GALLERY_ITEMS}
+            onClick={onAddItem}
+          />
         ) : null}
       </div>
     );

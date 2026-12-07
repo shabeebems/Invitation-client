@@ -7,6 +7,7 @@ import LayoutPicker, {
   normalizeLayoutId,
   type GalleryLayout,
 } from "@/components/templates/royal/LayoutPicker";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { GALLERY_ITEM_MAX, MAX_GALLERY_ITEMS } from "@/lib/content-limits";
 import type { GalleryItem } from "@/lib/api";
 
@@ -212,16 +213,14 @@ export default function RoyalGallery({
           </div>
         ) : null}
 
-        {editing && items.length < MAX_GALLERY_ITEMS ? (
-          <div className="rr-timeline-add-wrap">
-            <button type="button" className="rr-timeline-add" onClick={onAddItem} aria-label="Add gallery photo">
-              +
-            </button>
-            <p className="rr-timeline-add-label font-caps">Add photo</p>
-          </div>
-        ) : null}
-        {editing && items.length >= MAX_GALLERY_ITEMS ? (
-          <p className="rr-timeline-add-limit font-caps">Maximum {MAX_GALLERY_ITEMS} photos</p>
+        {editing ? (
+          <AddListButton
+            className="rr-timeline-add-list font-caps"
+            label="+ Add photo"
+            count={items.length}
+            max={MAX_GALLERY_ITEMS}
+            onClick={onAddItem}
+          />
         ) : null}
 
         {editing ? (

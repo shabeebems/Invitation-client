@@ -16,6 +16,7 @@ import {
   VelvetStoryMilestoneIcon,
   VelvetVerticalFlowPin,
 } from "@/components/templates/velvet/VelvetStoryArt";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { LOVE_STORY_ITEM_MAX, MAX_LOVE_STORY_ITEMS } from "@/lib/content-limits";
 import type { LoveStoryItem } from "@/lib/api";
 
@@ -539,10 +540,14 @@ export default function VelvetStory({
       )}
 
       {/* Editor Controls */}
-      {editing && nodes.length < MAX_LOVE_STORY_ITEMS ? (
-        <button type="button" className="vh-cap-title vh-t-add" onClick={onAddItem}>
-          Add timeline moment
-        </button>
+      {editing ? (
+        <AddListButton
+          className="vh-cap-title vh-t-add"
+          label="+ Add timeline moment"
+          count={nodes.length}
+          max={MAX_LOVE_STORY_ITEMS}
+          onClick={onAddItem}
+        />
       ) : null}
 
       <input

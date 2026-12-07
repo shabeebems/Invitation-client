@@ -1,0 +1,7 @@
+/* Shared disabled look for list-add buttons (templates keep their own base styles). */
+button.invite-add-list:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+  transform: none;
+}

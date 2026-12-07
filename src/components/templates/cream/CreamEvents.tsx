@@ -9,6 +9,7 @@ import {
   CREAM_EVENTS_LAYOUTS,
   type CreamEventsLayout,
 } from "@/components/templates/cream/cream-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { MAX_PROGRAM_ITEMS, PROGRAM_ITEM_MAX } from "@/lib/content-limits";
 import type { ProgramItem } from "@/lib/api";
 
@@ -208,11 +209,16 @@ export default function CreamEvents({
   }
 
   function renderAdd(className = "") {
-    return editing && cards.length < MAX_PROGRAM_ITEMS ? (
-      <button type="button" className={`ce-ex-add ${className}`.trim()} onClick={onAddItem}>
-        <span aria-hidden="true">+</span> Add event
-      </button>
-    ) : null;
+    if (!editing) return null;
+    return (
+      <AddListButton
+        className={`ce-ex-add ${className}`.trim()}
+        label="+ Add event"
+        count={cards.length}
+        max={MAX_PROGRAM_ITEMS}
+        onClick={onAddItem}
+      />
+    );
   }
 
   function renderBody() {
@@ -315,9 +321,7 @@ export default function CreamEvents({
                 </li>
               ))}
             </ol>
-            {editing && cards.length < MAX_PROGRAM_ITEMS ? (
-              <div className="ce-ex-aw-foot">{renderAdd()}</div>
-            ) : null}
+            {editing ? <div className="ce-ex-aw-foot">{renderAdd()}</div> : null}
           </div>
         );
       default:
@@ -371,10 +375,14 @@ export default function CreamEvents({
               ))}
             </div>
 
-            {editing && cards.length < MAX_PROGRAM_ITEMS ? (
-              <button type="button" className="ce-add" onClick={onAddItem}>
-                Add event
-              </button>
+            {editing ? (
+              <AddListButton
+                className="ce-add"
+                label="+ Add event"
+                count={cards.length}
+                max={MAX_PROGRAM_ITEMS}
+                onClick={onAddItem}
+              />
             ) : null}
           </div>
         );

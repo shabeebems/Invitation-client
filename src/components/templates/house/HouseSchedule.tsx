@@ -15,6 +15,7 @@ import {
   SCHEDULE_LAYOUTS,
   type ProgramLayout,
 } from "@/components/templates/house/house-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
 import { MAX_PROGRAM_ITEMS, PROGRAM_ITEM_MAX } from "@/lib/content-limits";
 import type { ProgramItem } from "@/lib/api";
@@ -122,29 +123,6 @@ function EditableDescription({
       onCommit={(value) => onCommit(index, "description", value)}
       className={className}
     />
-  );
-}
-
-function AddProgramButton({ onClick }: { onClick: () => void }) {
-  return (
-    <div className="flex justify-center pt-6">
-      <button
-        type="button"
-        className="relative z-[5] flex h-14 w-14 items-center justify-center rounded-full border-2 border-dashed border-[#e4be57] bg-[var(--color-linen-card)] text-[1.5rem] leading-none text-[var(--color-terracotta)] shadow-[0_6px_18px_#c59b2738]"
-        onClick={onClick}
-        aria-label="Add program item"
-      >
-        +
-      </button>
-    </div>
-  );
-}
-
-function ProgramLimitNote() {
-  return (
-    <p className="relative z-[5] pt-6 text-center text-[0.82rem] font-medium tracking-[0.04em] text-[#796e65]">
-      Maximum {MAX_PROGRAM_ITEMS} schedule items reached
-    </p>
   );
 }
 
@@ -594,11 +572,15 @@ export default function HouseSchedule({
       {header}
       {body}
       {editing ? (
-        program.length >= MAX_PROGRAM_ITEMS ? (
-          <ProgramLimitNote />
-        ) : (
-          <AddProgramButton onClick={onAddProgram} />
-        )
+        <div className="relative z-[5] flex justify-center pt-6">
+          <AddListButton
+            className="hw-gal-add-btn"
+            label="+ Add Item"
+            count={program.length}
+            max={MAX_PROGRAM_ITEMS}
+            onClick={onAddProgram}
+          />
+        </div>
       ) : null}
     </section>
   );

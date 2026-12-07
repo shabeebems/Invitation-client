@@ -8,6 +8,7 @@ import {
   AURELIA_STORY_LAYOUTS,
   type AureliaStoryLayout,
 } from "@/components/templates/aurelia/aurelia-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { LOVE_STORY_ITEM_MAX, MAX_LOVE_STORY_ITEMS } from "@/lib/content-limits";
 import type { LoveStoryItem } from "@/lib/api";
 
@@ -208,10 +209,14 @@ export default function AureliaStory({
         </div>
       )}
 
-      {editing && milestones.length < MAX_LOVE_STORY_ITEMS ? (
-        <button type="button" className="au-add" onClick={onAddItem}>
-          Add milestone
-        </button>
+      {editing ? (
+        <AddListButton
+          className="au-add"
+          label="+ Add milestone"
+          count={milestones.length}
+          max={MAX_LOVE_STORY_ITEMS}
+          onClick={onAddItem}
+        />
       ) : null}
     </section>
   );

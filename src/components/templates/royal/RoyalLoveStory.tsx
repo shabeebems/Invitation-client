@@ -7,6 +7,7 @@ import LayoutPicker, {
   normalizeLayoutId,
   type LoveStoryLayout,
 } from "@/components/templates/royal/LayoutPicker";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { LOVE_STORY_ITEM_MAX, MAX_LOVE_STORY_ITEMS } from "@/lib/content-limits";
 import type { LoveStoryItem } from "@/lib/api";
 
@@ -285,16 +286,14 @@ export default function RoyalLoveStory({
           </div>
         ) : null}
 
-        {editing && story.length < MAX_LOVE_STORY_ITEMS ? (
-          <div className="rr-timeline-add-wrap">
-            <button type="button" className="rr-timeline-add" onClick={onAddItem} aria-label="Add love story chapter">
-              +
-            </button>
-            <p className="rr-timeline-add-label font-caps">Add chapter</p>
-          </div>
-        ) : null}
-        {editing && story.length >= MAX_LOVE_STORY_ITEMS ? (
-          <p className="rr-timeline-add-limit font-caps">Maximum {MAX_LOVE_STORY_ITEMS} chapters</p>
+        {editing ? (
+          <AddListButton
+            className="rr-timeline-add-list font-caps"
+            label="+ Add chapter"
+            count={story.length}
+            max={MAX_LOVE_STORY_ITEMS}
+            onClick={onAddItem}
+          />
         ) : null}
 
         {editing ? (

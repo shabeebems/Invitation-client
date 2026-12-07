@@ -9,6 +9,7 @@ import {
   CREAM_FAQ_LAYOUTS,
   type CreamFaqLayout,
 } from "@/components/templates/cream/cream-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { LOVE_STORY_ITEM_MAX, MAX_LOVE_STORY_ITEMS } from "@/lib/content-limits";
 import type { LoveStoryItem } from "@/lib/api";
 
@@ -98,11 +99,16 @@ export default function CreamFaq({
   }
 
   function renderAdd(className = "") {
-    return editing && rows.length < MAX_LOVE_STORY_ITEMS ? (
-      <button type="button" className={`ce-add ${className}`.trim()} onClick={onAddItem}>
-        Add question
-      </button>
-    ) : null;
+    if (!editing) return null;
+    return (
+      <AddListButton
+        className={`ce-add ${className}`.trim()}
+        label="+ Add question"
+        count={rows.length}
+        max={MAX_LOVE_STORY_ITEMS}
+        onClick={onAddItem}
+      />
+    );
   }
 
   function renderBody() {

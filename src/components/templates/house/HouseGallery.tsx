@@ -7,6 +7,7 @@ import {
   HOUSE_GALLERY_LAYOUTS,
   type HouseGalleryLayout,
 } from "@/components/templates/house/house-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import type { GalleryItem } from "@/lib/api";
 import { GALLERY_ITEM_MAX, MAX_GALLERY_ITEMS } from "@/lib/content-limits";
 
@@ -81,7 +82,7 @@ export default function HouseGallery({
     }
   }
 
-  const canAddMore = editing && Boolean(onAddItem) && items.length < MAX_GALLERY_ITEMS;
+  const showAdd = editing && Boolean(onAddItem);
   const activeLightbox =
     lightboxIndex !== null && visibleItems[lightboxIndex] ? visibleItems[lightboxIndex] : null;
 
@@ -136,14 +137,14 @@ export default function HouseGallery({
           <p className="mt-1 text-[0.86rem] text-[#796e65]">
             Add glimpses of your home, veranda, courtyard, or family moments.
           </p>
-          {canAddMore ? (
-            <button
-              type="button"
+          {showAdd && onAddItem ? (
+            <AddListButton
               className="hw-gal-add-btn mt-4"
+              label="+ Add Photo"
+              count={items.length}
+              max={MAX_GALLERY_ITEMS}
               onClick={onAddItem}
-            >
-              + Add Photo
-            </button>
+            />
           ) : null}
         </div>
       ) : (
@@ -259,11 +260,15 @@ export default function HouseGallery({
         </div>
       )}
 
-      {canAddMore && visibleItems.length > 0 ? (
+      {showAdd && onAddItem && visibleItems.length > 0 ? (
         <div className="mt-7 flex justify-center">
-          <button type="button" className="hw-gal-add-btn" onClick={onAddItem}>
-            + Add Photo ({items.length}/{MAX_GALLERY_ITEMS})
-          </button>
+          <AddListButton
+            className="hw-gal-add-btn"
+            label="+ Add Photo"
+            count={items.length}
+            max={MAX_GALLERY_ITEMS}
+            onClick={onAddItem}
+          />
         </div>
       ) : null}
 

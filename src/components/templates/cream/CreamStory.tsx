@@ -13,6 +13,7 @@ import {
   CREAM_STORY_LAYOUTS,
   type CreamStoryLayout,
 } from "@/components/templates/cream/cream-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { LOVE_STORY_ITEM_MAX, MAX_LOVE_STORY_ITEMS } from "@/lib/content-limits";
 import type { LoveStoryItem } from "@/lib/api";
 
@@ -167,11 +168,16 @@ export default function CreamStory({
   }
 
   function renderAdd() {
-    return editing && milestones.length < MAX_LOVE_STORY_ITEMS ? (
-      <button type="button" className="ce-sx-add" onClick={onAddItem}>
-        Add milestone
-      </button>
-    ) : null;
+    if (!editing) return null;
+    return (
+      <AddListButton
+        className="ce-sx-add"
+        label="+ Add milestone"
+        count={milestones.length}
+        max={MAX_LOVE_STORY_ITEMS}
+        onClick={onAddItem}
+      />
+    );
   }
 
   function renderBody() {
@@ -365,11 +371,7 @@ export default function CreamStory({
               ))}
             </div>
 
-            {editing && milestones.length < MAX_LOVE_STORY_ITEMS ? (
-              <button type="button" className="ce-add" onClick={onAddItem}>
-                Add milestone
-              </button>
-            ) : null}
+            {renderAdd()}
           </div>
         );
     }

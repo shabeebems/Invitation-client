@@ -8,6 +8,7 @@ import {
   RUBY_EVENTS_LAYOUTS,
   type RubyEventsLayout,
 } from "@/components/templates/ruby/ruby-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { MAX_PROGRAM_ITEMS, PROGRAM_ITEM_MAX } from "@/lib/content-limits";
 import type { ProgramItem } from "@/lib/api";
 
@@ -342,10 +343,14 @@ export default function RubyEvents({
           </Reveal>
         ) : null}
 
-        {editing && cards.length < MAX_PROGRAM_ITEMS ? (
-          <button type="button" className="rb-add" onClick={onAddItem}>
-            Add celebration
-          </button>
+        {editing ? (
+          <AddListButton
+            className="rb-add"
+            label="+ Add celebration"
+            count={cards.length}
+            max={MAX_PROGRAM_ITEMS}
+            onClick={onAddItem}
+          />
         ) : null}
       </div>
     </section>

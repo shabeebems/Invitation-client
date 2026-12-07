@@ -694,7 +694,7 @@ body:has(.house-warming.palette-sage.is-sealed) {
   transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
 
-.house-warming .hw-gal-add-btn:hover {
+.house-warming .hw-gal-add-btn:hover:not(:disabled) {
   background: var(--color-terracotta);
   color: #fff8f0;
   transform: translateY(-1px);

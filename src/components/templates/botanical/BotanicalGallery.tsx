@@ -8,6 +8,7 @@ import {
   BOTANICAL_GALLERY_LAYOUTS,
   type BotanicalGalleryLayout,
 } from "@/components/templates/botanical/botanical-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { GALLERY_ITEM_MAX, MAX_GALLERY_ITEMS } from "@/lib/content-limits";
 import type { GalleryItem } from "@/lib/api";
 
@@ -274,10 +275,14 @@ export default function BotanicalGallery({
         </div>
       ) : null}
 
-      {editing && photos.length < MAX_GALLERY_ITEMS ? (
-        <button type="button" className="bs-add-btn" onClick={onAddItem}>
-          Add gallery photo →
-        </button>
+      {editing ? (
+        <AddListButton
+          className="bs-add-btn"
+          label="+ Add gallery photo"
+          count={photos.length}
+          max={MAX_GALLERY_ITEMS}
+          onClick={onAddItem}
+        />
       ) : null}
 
       {editing ? (

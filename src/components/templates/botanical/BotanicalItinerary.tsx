@@ -8,6 +8,7 @@ import {
   BOTANICAL_ITINERARY_LAYOUTS,
   type BotanicalItineraryLayout,
 } from "@/components/templates/botanical/botanical-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { LOVE_STORY_ITEM_MAX, MAX_LOVE_STORY_ITEMS } from "@/lib/content-limits";
 import type { LoveStoryItem } from "@/lib/api";
 
@@ -248,10 +249,14 @@ export default function BotanicalItinerary({
         </div>
       ) : null}
 
-      {editing && stops.length < MAX_LOVE_STORY_ITEMS ? (
-        <button type="button" className="bs-add-btn" onClick={onAddItem}>
-          Add itinerary stop
-        </button>
+      {editing ? (
+        <AddListButton
+          className="bs-add-btn"
+          label="+ Add itinerary stop"
+          count={stops.length}
+          max={MAX_LOVE_STORY_ITEMS}
+          onClick={onAddItem}
+        />
       ) : null}
     </section>
   );

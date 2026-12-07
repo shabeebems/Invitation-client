@@ -8,6 +8,7 @@ import {
   RUBY_GALLERY_LAYOUTS,
   type RubyGalleryLayout,
 } from "@/components/templates/ruby/ruby-layouts";
+import AddListButton from "@/components/templates/shared/AddListButton";
 import { GALLERY_ITEM_MAX, MAX_GALLERY_ITEMS } from "@/lib/content-limits";
 import type { GalleryItem } from "@/lib/api";
 
@@ -463,10 +464,14 @@ export default function RubyGallery({
           </>
         ) : null}
 
-        {editing && items.length < MAX_GALLERY_ITEMS ? (
-          <button type="button" className="rb-add" onClick={onAddItem}>
-            + Add photo
-          </button>
+        {editing ? (
+          <AddListButton
+            className="rb-add"
+            label="+ Add photo"
+            count={items.length}
+            max={MAX_GALLERY_ITEMS}
+            onClick={onAddItem}
+          />
         ) : null}
       </div>
 
