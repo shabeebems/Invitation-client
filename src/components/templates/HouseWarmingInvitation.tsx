@@ -27,6 +27,7 @@ import {
 } from "@/lib/content-limits";
 import { buildHouseShareMessage } from "@/lib/share-message";
 import { useShareMessage } from "@/components/templates/shared/useShareMessage";
+import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 
 export default function HouseWarmingInvitation({
@@ -77,6 +78,8 @@ export default function HouseWarmingInvitation({
 
   const program = content.programItems || [];
 
+  const [openAddModal, addItemModal] = useAddItemModal();
+
   useEffect(() => {
     if (opened) return;
     const prevHtml = document.documentElement.style.overflow;
@@ -109,19 +112,34 @@ export default function HouseWarmingInvitation({
   }
 
   function addProgram() {
-    setDraft((prev) => {
-      const current = prev.content.programItems || [];
-      if (current.length >= MAX_PROGRAM_ITEMS) {
-        return prev;
+    openAddModal(
+      {
+        title: "Add Schedule Item",
+        submitLabel: "Add Item",
+        fields: [
+          { type: "text", key: "time", label: "Time", placeholder: "e.g. 7:00 PM", required: true },
+          { type: "text", key: "title", label: "Title", placeholder: "e.g. Welcome ceremony", required: true },
+          { type: "textarea", key: "description", label: "Description", placeholder: "Add details here…", required: false },
+        ],
+      },
+      ({ values }) => {
+        setDraft((prev) => {
+          const current = prev.content.programItems || [];
+          if (current.length >= MAX_PROGRAM_ITEMS) return prev;
+          const nextItems = [
+            ...current,
+            {
+              time: values.time || "Time",
+              title: values.title || "New program",
+              description: values.description || "",
+            },
+          ];
+          const nextContent = { ...prev.content, programItems: nextItems };
+          void persist(nextContent);
+          return { ...prev, content: nextContent };
+        });
       }
-      const nextItems = [
-        ...current,
-        { time: "Time", title: "New program", description: "Tap to add details" },
-      ];
-      const nextContent = { ...prev.content, programItems: nextItems };
-      void persist(nextContent);
-      return { ...prev, content: nextContent };
-    });
+    );
   }
 
   function removeProgram(index: number) {
@@ -141,6 +159,7 @@ export default function HouseWarmingInvitation({
     <main className={`house-warming relative${themeClass}${opened ? "" : " is-sealed"}`}>
       {opened ? chrome : null}
       {leaveModal}
+      {addItemModal}
       <InvitationMusicPlayer
         url={content.selectedSongUrl}
         title={content.selectedSongTitle}
@@ -234,7 +253,26 @@ export default function HouseWarmingInvitation({
               onLayoutChange={setGalleryLayout}
               onChangeImage={changeGalleryImage}
               onCommitItem={commitGalleryItem}
-              onAddItem={addGalleryItem}
+              onAddItem={() => openAddModal(
+                {
+                  title: "Add Photo",
+                  submitLabel: "Add Photo",
+                  fields: [
+                    { type: "image", key: "image", label: "Photo", optional: true },
+                    { type: "text", key: "eyebrow", label: "Eyebrow / Tag", placeholder: "e.g. Reception", required: false },
+                    { type: "text", key: "title", label: "Title", placeholder: "e.g. Garden Party", required: false },
+                    { type: "text", key: "caption", label: "Caption", placeholder: "A short description…", required: false },
+                  ],
+                },
+                ({ values, imageFile }) => {
+                  addGalleryItem();
+                  const newIndex = (content.galleryItems || []).length;
+                  if (values.eyebrow) commitGalleryItem(newIndex, "eyebrow", values.eyebrow);
+                  if (values.title) commitGalleryItem(newIndex, "title", values.title);
+                  if (values.caption) commitGalleryItem(newIndex, "caption", values.caption);
+                  if (imageFile) changeGalleryImage(newIndex, imageFile);
+                }
+              )}
               onRemoveItem={removeGalleryItem}
             />
           ) : null}

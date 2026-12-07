@@ -22,6 +22,7 @@ import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-section
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
 import { buildWeddingShareMessage } from "@/lib/share-message";
 import { useShareMessage } from "@/components/templates/shared/useShareMessage";
+import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 
 const SHARE_OPTIONS = { occasion: "wedding", closing: "We would be honored to have you with us." };
 
@@ -95,6 +96,8 @@ export default function VelvetHeritageInvitation({
     "";
   const themeClass = /emerald/i.test(themeTitle) ? " palette-emerald" : " palette-burgundy";
 
+  const [openAddModal, addItemModal] = useAddItemModal();
+
   return (
     <main
       className={`velvet-heritage relative${themeClass}${editable ? " is-editing" : ""}${
@@ -103,6 +106,7 @@ export default function VelvetHeritageInvitation({
     >
       {sealed ? null : chrome}
       {leaveModal}
+      {addItemModal}
       <InvitationMusicPlayer
         url={content.selectedSongUrl}
         title={content.selectedSongTitle}
@@ -164,7 +168,26 @@ export default function VelvetHeritageInvitation({
             field={field}
             onLayoutChange={setLoveStoryLayout}
             onCommitItem={commitLoveStoryItem}
-            onAddItem={addLoveStoryItem}
+            onAddItem={() => openAddModal(
+              {
+                title: "Add Story Chapter",
+                submitLabel: "Add Chapter",
+                fields: [
+                  { type: "text", key: "title", label: "Title", placeholder: "e.g. How we met", required: true },
+                  { type: "text", key: "date", label: "Date / Year", placeholder: "e.g. 2023", required: false },
+                  { type: "text", key: "place", label: "Place / Note", placeholder: "e.g. Coffee shop", required: false },
+                  { type: "image", key: "image", label: "Photo", optional: true },
+                ],
+              },
+              ({ values, imageFile }) => {
+                addLoveStoryItem();
+                const newIndex = (content.loveStoryItems || []).length;
+                if (values.title) commitLoveStoryItem(newIndex, "title", values.title);
+                if (values.date) commitLoveStoryItem(newIndex, "date", values.date);
+                if (values.place) commitLoveStoryItem(newIndex, "place", values.place);
+                if (imageFile) changeLoveStoryImage(newIndex, imageFile);
+              }
+            )}
             onRemoveItem={removeLoveStoryItem}
             onChangeImage={changeLoveStoryImage}
           />

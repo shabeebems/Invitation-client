@@ -25,6 +25,7 @@ import CreamAmbiance from "@/components/templates/cream/CreamAmbiance";
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { MAX_LOVE_STORY_ITEMS, MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
+import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
 
 const FAQ_ICON = "faq";
@@ -162,18 +163,33 @@ export default function CreamEditorialInvitation({
     });
   }
 
+  const [openAddModal, addItemModal] = useAddItemModal();
+
   function addProgram() {
-    setDraft((prev) => {
-      const current = prev.content.programItems || [];
-      if (current.length >= MAX_PROGRAM_ITEMS) return prev;
-      const nextItems = [
-        ...current,
-        { time: "6:00 PM", title: "New Event", description: "Add details here" },
-      ];
-      const nextContent = { ...prev.content, programItems: nextItems };
-      void persist(nextContent);
-      return { ...prev, content: nextContent };
-    });
+    openAddModal(
+      {
+        title: "Add Event",
+        submitLabel: "Add Event",
+        fields: [
+          { type: "text", key: "time", label: "Time", placeholder: "e.g. 7:00 PM", required: true },
+          { type: "text", key: "title", label: "Title", placeholder: "e.g. Mehndi Ceremony", required: true },
+          { type: "textarea", key: "description", label: "Description", placeholder: "Details…", required: false },
+        ],
+      },
+      ({ values }) => {
+        setDraft((prev) => {
+          const current = prev.content.programItems || [];
+          if (current.length >= MAX_PROGRAM_ITEMS) return prev;
+          const nextItems = [
+            ...current,
+            { time: values.time || "Time", title: values.title || "New Event", description: values.description || "" },
+          ];
+          const nextContent = { ...prev.content, programItems: nextItems };
+          void persist(nextContent);
+          return { ...prev, content: nextContent };
+        });
+      }
+    );
   }
 
   function removeProgram(index: number) {
@@ -186,38 +202,61 @@ export default function CreamEditorialInvitation({
   }
 
   function addStoryMilestone() {
-    setDraft((prev) => {
-      const current = prev.content.loveStoryItems || [];
-      if (current.length >= MAX_LOVE_STORY_ITEMS) return prev;
-      const nextItems = [
-        ...current,
-        { icon: "", date: "2027", title: "New chapter", place: "Add your story", url: "", publicId: "" },
-      ];
-      const nextContent = { ...prev.content, loveStoryItems: nextItems };
-      void persist(nextContent);
-      return { ...prev, content: nextContent };
-    });
+    openAddModal(
+      {
+        title: "Add Story Chapter",
+        submitLabel: "Add Chapter",
+        fields: [
+          { type: "text", key: "title", label: "Title", placeholder: "e.g. How we met", required: true },
+          { type: "text", key: "date", label: "Date / Year", placeholder: "e.g. 2023", required: false },
+          { type: "text", key: "place", label: "Place / Note", placeholder: "e.g. Coffee shop", required: false },
+          { type: "image", key: "image", label: "Photo", optional: true },
+        ],
+      },
+      ({ values, imageFile }) => {
+        setDraft((prev) => {
+          const current = prev.content.loveStoryItems || [];
+          if (current.length >= MAX_LOVE_STORY_ITEMS) return prev;
+          const nextItems = [
+            ...current,
+            { icon: "", date: values.date || "", title: values.title || "New chapter", place: values.place || "", url: "", publicId: "" },
+          ];
+          const nextContent = { ...prev.content, loveStoryItems: nextItems };
+          void persist(nextContent);
+          return { ...prev, content: nextContent };
+        });
+        if (imageFile) {
+          const newIndex = (content.loveStoryItems || []).length;
+          changeLoveStoryImage(newIndex, imageFile);
+        }
+      }
+    );
   }
 
   function addFaqItem() {
-    setDraft((prev) => {
-      const current = prev.content.loveStoryItems || [];
-      if (current.length >= MAX_LOVE_STORY_ITEMS) return prev;
-      const nextItems = [
-        ...current,
-        {
-          icon: FAQ_ICON,
-          date: "",
-          title: "New question?",
-          place: "Add the answer here.",
-          url: "",
-          publicId: "",
-        },
-      ];
-      const nextContent = { ...prev.content, loveStoryItems: nextItems };
-      void persist(nextContent);
-      return { ...prev, content: nextContent };
-    });
+    openAddModal(
+      {
+        title: "Add FAQ",
+        submitLabel: "Add FAQ",
+        fields: [
+          { type: "text", key: "title", label: "Question", placeholder: "e.g. Is parking available?", required: true },
+          { type: "textarea", key: "place", label: "Answer", placeholder: "Yes, there is…", required: true },
+        ],
+      },
+      ({ values }) => {
+        setDraft((prev) => {
+          const current = prev.content.loveStoryItems || [];
+          if (current.length >= MAX_LOVE_STORY_ITEMS) return prev;
+          const nextItems = [
+            ...current,
+            { icon: FAQ_ICON, date: "", title: values.title || "New question?", place: values.place || "", url: "", publicId: "" },
+          ];
+          const nextContent = { ...prev.content, loveStoryItems: nextItems };
+          void persist(nextContent);
+          return { ...prev, content: nextContent };
+        });
+      }
+    );
   }
 
   return (
@@ -228,6 +267,7 @@ export default function CreamEditorialInvitation({
     >
       {sealed ? null : chrome}
       {leaveModal}
+      {addItemModal}
       <InvitationMusicPlayer
         url={content.selectedSongUrl}
         title={content.selectedSongTitle}
@@ -334,7 +374,26 @@ export default function CreamEditorialInvitation({
             field={field}
             onLayoutChange={setGalleryLayout}
             onCommitItem={commitGalleryItem}
-            onAddItem={addGalleryItem}
+            onAddItem={() => openAddModal(
+              {
+                title: "Add Gallery Photo",
+                submitLabel: "Add Photo",
+                fields: [
+                  { type: "image", key: "image", label: "Photo", optional: true },
+                  { type: "text", key: "eyebrow", label: "Eyebrow / Tag", placeholder: "e.g. Reception", required: false },
+                  { type: "text", key: "title", label: "Title", placeholder: "e.g. Garden ceremony", required: false },
+                  { type: "text", key: "caption", label: "Caption", placeholder: "A short description…", required: false },
+                ],
+              },
+              ({ values, imageFile }) => {
+                addGalleryItem();
+                const newIndex = (content.galleryItems || []).length;
+                if (values.eyebrow) commitGalleryItem(newIndex, "eyebrow", values.eyebrow);
+                if (values.title) commitGalleryItem(newIndex, "title", values.title);
+                if (values.caption) commitGalleryItem(newIndex, "caption", values.caption);
+                if (imageFile) changeGalleryImage(newIndex, imageFile);
+              }
+            )}
             onRemoveItem={removeGalleryItem}
             onChangeImage={changeGalleryImage}
           />

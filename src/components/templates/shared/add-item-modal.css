@@ -1,0 +1,217 @@
+/* ─── Add Item Modal ─────────────────────────────────────────────────────── */
+
+.aim-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  animation: aim-fade-in 0.15s ease;
+}
+
+@keyframes aim-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.aim-sheet {
+  background: #fff;
+  border-radius: 1rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  animation: aim-slide-up 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes aim-slide-up {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.aim-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.25rem 0.85rem;
+  border-bottom: 1px solid #f0eee9;
+}
+
+.aim-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1a1715;
+  margin: 0;
+  letter-spacing: 0.01em;
+}
+
+.aim-close {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  border: none;
+  background: #f5f3ef;
+  color: #666;
+  cursor: pointer;
+  font-size: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+.aim-close:hover { background: #ece9e3; }
+
+/* ─── Form ─── */
+
+.aim-form {
+  padding: 1.1rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.aim-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.aim-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.aim-optional {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.aim-input,
+.aim-textarea {
+  width: 100%;
+  border: 1.5px solid #e0ddd7;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.9rem;
+  color: #1a1715;
+  background: #faf9f7;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  resize: vertical;
+  font-family: inherit;
+}
+.aim-input:focus,
+.aim-textarea:focus {
+  border-color: #c4a96e;
+  box-shadow: 0 0 0 3px rgba(196, 169, 110, 0.15);
+  background: #fff;
+}
+
+/* ─── Image field ─── */
+
+.aim-file-label {
+  cursor: pointer;
+}
+
+.aim-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.aim-file-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border: 1.5px dashed #c4a96e;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  color: #8a6b30;
+  background: #fdf8ef;
+  transition: background 0.15s;
+}
+.aim-file-label:hover .aim-file-btn {
+  background: #faf2df;
+}
+
+.aim-img-preview {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+}
+.aim-img-preview img {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 0.4rem;
+  border: 1px solid #e0ddd7;
+}
+.aim-img-remove {
+  font-size: 0.75rem;
+  color: #c0392b;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ─── Error ─── */
+
+.aim-error {
+  font-size: 0.82rem;
+  color: #c0392b;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  background: #fff5f5;
+  border-radius: 0.4rem;
+  border: 1px solid #fcc;
+}
+
+/* ─── Actions ─── */
+
+.aim-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding-top: 0.25rem;
+}
+
+.aim-btn-cancel,
+.aim-btn-submit {
+  padding: 0.55rem 1.2rem;
+  border-radius: 0.5rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.15s, background 0.15s;
+}
+.aim-btn-cancel:disabled,
+.aim-btn-submit:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.aim-btn-cancel {
+  background: #f0ede8;
+  color: #555;
+}
+.aim-btn-cancel:hover:not(:disabled) { background: #e6e2db; }
+
+.aim-btn-submit {
+  background: #1a1715;
+  color: #fff;
+}
+.aim-btn-submit:hover:not(:disabled) { background: #2e2a26; }
