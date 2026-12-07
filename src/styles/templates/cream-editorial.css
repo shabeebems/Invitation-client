@@ -2941,12 +2941,6 @@ body:has(.cream-editorial) {
     border-color 0.25s var(--ce-ease);
 }
 
-.ce-gx-add span {
-  font-size: 0.95rem;
-  letter-spacing: 0;
-  color: var(--ce-gold);
-}
-
 .ce-gx-add:hover:not(:disabled) {
   border-color: var(--ce-brown);
   background: var(--ce-brown);
@@ -2959,11 +2953,7 @@ body:has(.cream-editorial) {
   color: #fbf7f0;
 }
 
-.ce-gx-add.is-solid span {
-  color: inherit;
-}
-
-.ce-gx-add.is-solid:hover {
+.ce-gx-add.is-solid:hover:not(:disabled) {
   background: var(--ce-brown);
 }
 
@@ -3820,13 +3810,7 @@ body:has(.cream-editorial) {
   color: var(--ce-brown);
 }
 
-.ce-ex-add span {
-  font-size: 0.9rem;
-  letter-spacing: 0;
-  color: var(--ce-gold);
-}
-
-.ce-ex-add:hover {
+.ce-ex-add:hover:not(:disabled) {
   border-color: var(--ce-brown);
   background: var(--ce-brown);
   color: var(--ce-ivory);
