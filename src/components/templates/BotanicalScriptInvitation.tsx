@@ -21,6 +21,7 @@ import { BotanicalSprigs } from "@/components/templates/botanical/BotanicalDecor
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
+import { resolveMapsUrl } from "@/lib/maps-href";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 import { formatDateTimeLabel } from "@/components/templates/shared/addItemFormat";
 import {
@@ -84,7 +85,7 @@ export default function BotanicalScriptInvitation({
     () => resolveEnabledSections("botanical", content.enabledSections),
     [content.enabledSections]
   );
-  const mapsUrl = content.mapsUrl || content.googleMapsUrl || "";
+  const mapsUrl = resolveMapsUrl(content);
   const themeClass = /twilight|fern|dusk|midnight/i.test(themeTitle)
     ? " palette-twilight"
     : " palette-parchment";

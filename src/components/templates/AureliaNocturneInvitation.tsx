@@ -22,6 +22,7 @@ import { AureliaGrain } from "@/components/templates/aurelia/AureliaDecor";
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
+import { resolveMapsUrl } from "@/lib/maps-href";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 
 export default function AureliaNocturneInvitation({
@@ -227,7 +228,7 @@ export default function AureliaNocturneInvitation({
             editing={editing}
             layout={content.locationLayout}
             venueImageUrl={venueImageUrl}
-            mapsUrl={content.mapsUrl || ""}
+            mapsUrl={resolveMapsUrl(content)}
             mapQuery={[content.venueName, content.addressFull, content.venueCity]
               .filter(Boolean)
               .join(", ")}

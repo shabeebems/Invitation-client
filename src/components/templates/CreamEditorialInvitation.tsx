@@ -27,6 +27,7 @@ import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-section
 import { MAX_LOVE_STORY_ITEMS, MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
+import { resolveMapsUrl } from "@/lib/maps-href";
 
 const FAQ_ICON = "faq";
 
@@ -92,7 +93,7 @@ export default function CreamEditorialInvitation({
     () => resolveEnabledSections("cream", content.enabledSections),
     [content.enabledSections]
   );
-  const mapsUrl = typeof content.mapsUrl === "string" ? content.mapsUrl : content.googleMapsUrl || "";
+  const mapsUrl = resolveMapsUrl(content);
   const themeClass = /sage|garden/i.test(themeTitle) ? " palette-sage" : " palette-ivory";
 
   const brideInitial = (content.brideName || "").trim().charAt(0) || "I";

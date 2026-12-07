@@ -17,27 +17,32 @@ import {
   type LocationLayout,
 } from "@/components/templates/house/house-layouts";
 import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
+import { openMapsHref, toMapsHref } from "@/lib/maps-href";
 
 function mapsEmbed(url: string) {
-  const pair = url.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  const href = toMapsHref(url) || url;
+  const pair = href.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
   if (pair) {
     return `https://maps.google.com/maps?q=${pair[1]},${pair[2]}&z=16&output=embed`;
   }
-  return `https://maps.google.com/maps?q=${encodeURIComponent(url)}&output=embed`;
+  return href
+    ? `https://maps.google.com/maps?q=${encodeURIComponent(href)}&output=embed`
+    : "";
 }
 
 function directionsUrl(googleMapsUrl?: string, addressFull?: string) {
-  if (googleMapsUrl) {
-    const pair = googleMapsUrl.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  const mapsHref = toMapsHref(googleMapsUrl);
+  if (mapsHref) {
+    const pair = mapsHref.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
     if (pair) {
       return `https://www.google.com/maps/dir/?api=1&destination=${pair[1]},${pair[2]}`;
     }
-    return googleMapsUrl;
+    return mapsHref;
   }
   if (addressFull) {
     return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addressFull)}`;
   }
-  return "#";
+  return "";
 }
 
 function ChevronRight({ className = "h-3.5 w-3.5" }: { className?: string }) {
@@ -122,6 +127,7 @@ function MapFrame({
           href={expandHref}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={(e) => openMapsHref(expandHref, e)}
           className="absolute right-2.5 bottom-2.5 z-[2] flex h-8 w-8 items-center justify-center rounded-full border border-[var(--loc-border)] bg-[var(--color-linen-bg)] text-[var(--loc-accent-deep)] shadow-sm"
           aria-label="Open map fullscreen"
         >
@@ -172,19 +178,12 @@ function PortraitLocation({
       </h3>
       <AddressLine field={field} className="mb-5 justify-center text-center [&>span]:text-left" />
 
-      {editing ? (
-        <span className="hw-loc-btn-line mb-5 flex w-full items-center justify-between gap-2 rounded-full px-4 py-3 text-[0.84rem] font-semibold">
-          <span className="inline-flex items-center gap-2">
-            <MapFoldIcon className="h-4 w-4" />
-            <span>Open in Google Maps</span>
-          </span>
-          <ChevronRight />
-        </span>
-      ) : (
+      {googleHref ? (
         <a
           href={googleHref}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={(e) => openMapsHref(googleHref, e)}
           className="hw-loc-btn-line mb-5 flex w-full items-center justify-between gap-2 rounded-full px-4 py-3 text-[0.84rem] font-semibold no-underline transition"
         >
           <span className="inline-flex items-center gap-2">
@@ -193,6 +192,14 @@ function PortraitLocation({
           </span>
           <ChevronRight />
         </a>
+      ) : (
+        <span className="hw-loc-btn-line mb-5 flex w-full items-center justify-between gap-2 rounded-full px-4 py-3 text-[0.84rem] font-semibold">
+          <span className="inline-flex items-center gap-2">
+            <MapFoldIcon className="h-4 w-4" />
+            <span>Open in Google Maps</span>
+          </span>
+          <ChevronRight />
+        </span>
       )}
 
       <div className="mb-5 flex items-start justify-center gap-5 sm:gap-6">
@@ -229,14 +236,22 @@ function PortraitLocation({
               </button>
             );
           }
+          if (!action.href) {
+            return (
+              <span key={action.key} className={className}>
+                <span className="hw-loc-circle flex h-11 w-11 items-center justify-center rounded-full shadow-sm">{action.icon}</span>
+                {action.label}
+              </span>
+            );
+          }
           return (
             <a
               key={action.key}
-              href={editing ? undefined : action.href}
+              href={action.href}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(e) => openMapsHref(action.href, e)}
               className={className}
-              onClick={editing ? (e) => e.preventDefault() : undefined}
             >
               <span className="hw-loc-circle flex h-11 w-11 items-center justify-center rounded-full shadow-sm">{action.icon}</span>
               {action.label}
@@ -279,36 +294,37 @@ function AtlasLocation({
           <AddressLine field={field} className="mb-6 max-w-[340px]" />
 
           <div className="mb-7 flex flex-wrap items-center gap-3">
-            {editing ? (
-              <>
-                <span className="hw-loc-btn-fill inline-flex h-14 w-14 items-center justify-center rounded-full">
-                  <NavArrowIcon className="h-5 w-5" />
-                </span>
-                <span className="hw-loc-circle inline-flex h-14 w-14 items-center justify-center rounded-full">
-                  <MapFoldIcon className="h-5 w-5" />
-                </span>
-              </>
+            {directionsHref ? (
+              <a
+                href={directionsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Get directions"
+                onClick={(e) => openMapsHref(directionsHref, e)}
+                className="hw-loc-btn-fill inline-flex h-14 w-14 items-center justify-center rounded-full transition"
+              >
+                <NavArrowIcon className="h-5 w-5" />
+              </a>
             ) : (
-              <>
-                <a
-                  href={directionsHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Get directions"
-                  className="hw-loc-btn-fill inline-flex h-14 w-14 items-center justify-center rounded-full transition"
-                >
-                  <NavArrowIcon className="h-5 w-5" />
-                </a>
-                <a
-                  href={googleHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Open in maps"
-                  className="hw-loc-circle inline-flex h-14 w-14 items-center justify-center rounded-full transition hover:bg-[var(--loc-accent-soft)]"
-                >
-                  <MapFoldIcon className="h-5 w-5" />
-                </a>
-              </>
+              <span className="hw-loc-btn-fill inline-flex h-14 w-14 items-center justify-center rounded-full">
+                <NavArrowIcon className="h-5 w-5" />
+              </span>
+            )}
+            {googleHref ? (
+              <a
+                href={googleHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open in maps"
+                onClick={(e) => openMapsHref(googleHref, e)}
+                className="hw-loc-circle inline-flex h-14 w-14 items-center justify-center rounded-full transition hover:bg-[var(--loc-accent-soft)]"
+              >
+                <MapFoldIcon className="h-5 w-5" />
+              </a>
+            ) : (
+              <span className="hw-loc-circle inline-flex h-14 w-14 items-center justify-center rounded-full">
+                <MapFoldIcon className="h-5 w-5" />
+              </span>
             )}
             <div className="hw-loc-muted ml-1 text-[0.72rem] leading-snug">
               <p className="hw-loc-accent font-semibold">Get Directions</p>
@@ -359,23 +375,24 @@ function PaneLocation({
             {field("houseName")}
           </h3>
           <AddressLine field={field} className="mb-5" />
-          {editing ? (
-            <span className="hw-loc-btn-fill inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-[0.84rem] font-semibold">
-              <NavArrowIcon className="h-4 w-4" />
-              <span>Open in Google Maps</span>
-              <ChevronRight className="h-3.5 w-3.5 opacity-90" />
-            </span>
-          ) : (
+          {googleHref ? (
             <a
               href={googleHref}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(e) => openMapsHref(googleHref, e)}
               className="hw-loc-btn-fill inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-[0.84rem] font-semibold no-underline transition"
             >
               <NavArrowIcon className="h-4 w-4" />
               <span>Open in Google Maps</span>
               <ChevronRight className="h-3.5 w-3.5 opacity-90" />
             </a>
+          ) : (
+            <span className="hw-loc-btn-fill inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-[0.84rem] font-semibold">
+              <NavArrowIcon className="h-4 w-4" />
+              <span>Open in Google Maps</span>
+              <ChevronRight className="h-3.5 w-3.5 opacity-90" />
+            </span>
           )}
           <LeafFlourish className="hw-loc-leaf pointer-events-none absolute bottom-0 left-1/2 hidden h-4 w-10 -translate-x-1/2 opacity-80 md:block" />
           {editing ? <EditUrls field={field} /> : null}
@@ -421,23 +438,24 @@ function PillLocation({
 
         <span className="mx-auto hidden h-10 w-px shrink-0 bg-[color-mix(in_srgb,var(--loc-accent)_22%,transparent)] sm:mx-0 sm:block" />
 
-        {editing ? (
-          <span className="hw-loc-btn-line mx-auto inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-[0.82rem] font-semibold sm:mx-0">
-            <MapFoldIcon className="h-4 w-4" />
-            <span>Open in Google Maps</span>
-            <ChevronRight />
-          </span>
-        ) : (
+        {googleHref ? (
           <a
             href={googleHref}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => openMapsHref(googleHref, e)}
             className="hw-loc-btn-line mx-auto inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-[0.82rem] font-semibold no-underline transition sm:mx-0"
           >
             <MapFoldIcon className="h-4 w-4" />
             <span>Open in Google Maps</span>
             <ChevronRight />
           </a>
+        ) : (
+          <span className="hw-loc-btn-line mx-auto inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-[0.82rem] font-semibold sm:mx-0">
+            <MapFoldIcon className="h-4 w-4" />
+            <span>Open in Google Maps</span>
+            <ChevronRight />
+          </span>
         )}
 
         <LeafFlourish className="hw-loc-leaf pointer-events-none absolute top-1/2 right-3 hidden h-5 w-12 -translate-y-1/2 opacity-80 md:block" />
@@ -474,15 +492,16 @@ export default function HouseLocation({
     LOCATION_LAYOUT_ALIASES
   );
 
+  const mapsLink = toMapsHref(googleMapsUrl);
   const embedSrc = useMemo(
-    () => mapsEmbed(googleMapsUrl || addressFull || ""),
-    [googleMapsUrl, addressFull]
+    () => mapsEmbed(mapsLink || addressFull || ""),
+    [mapsLink, addressFull]
   );
-  const googleHref = googleMapsUrl || directionsUrl(undefined, addressFull);
-  const directionsHref = directionsUrl(googleMapsUrl, addressFull);
+  const googleHref = mapsLink || directionsUrl(undefined, addressFull);
+  const directionsHref = directionsUrl(mapsLink, addressFull);
 
   async function shareLocation() {
-    const url = googleMapsUrl || addressFull || "";
+    const url = mapsLink || addressFull || "";
     try {
       if (navigator.share) {
         await navigator.share({ title: "Venue location", text: addressFull || "", url });

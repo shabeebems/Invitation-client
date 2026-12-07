@@ -7,19 +7,21 @@ import {
   BOTANICAL_LOCATION_LAYOUTS,
   type BotanicalLocationLayout,
 } from "@/components/templates/botanical/botanical-layouts";
+import { openMapsHref, toMapsHref } from "@/lib/maps-href";
 
 function mapsEmbed(url: string) {
-  if (!url) return "";
-  const pair = url.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+  const href = toMapsHref(url);
+  if (!href) return "";
+  const pair = href.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
   if (pair) {
     return `https://maps.google.com/maps?q=${pair[1]},${pair[2]}&z=14&output=embed`;
   }
   try {
-    const parsed = new URL(url);
-    const query = parsed.searchParams.get("q") || parsed.searchParams.get("query") || url;
+    const parsed = new URL(href);
+    const query = parsed.searchParams.get("q") || parsed.searchParams.get("query") || href;
     return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=14&output=embed`;
   } catch {
-    return `https://maps.google.com/maps?q=${encodeURIComponent(url)}&z=14&output=embed`;
+    return `https://maps.google.com/maps?q=${encodeURIComponent(href)}&z=14&output=embed`;
   }
 }
 
@@ -103,7 +105,7 @@ export default function BotanicalLocation({
     map: "map-only",
   });
 
-  const href = mapsUrl || undefined;
+  const href = toMapsHref(mapsUrl) || undefined;
   const embed = mapsEmbed(mapsUrl);
   const isCollage = activeLayout !== "map-only";
 
@@ -124,18 +126,30 @@ export default function BotanicalLocation({
         <div className="bs-map-compass" aria-hidden="true">
           <span>N</span>
         </div>
-        <a
-          className="bs-loc-scene-link"
-          href={href || "#"}
-          target={href ? "_blank" : undefined}
-          rel={href ? "noopener noreferrer" : undefined}
-          aria-label="Open venue directions"
-        >
-          <span className="bs-map-pin">
-            <PinGlyph className="bs-map-pin-icon" />
-            <span className="bs-map-label">{field("venueName", "bs-map-label")}</span>
+        {href ? (
+          <a
+            className="bs-loc-scene-link"
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open venue directions"
+            onClick={(e) => openMapsHref(href, e)}
+          >
+            <span className="bs-map-pin">
+              <PinGlyph className="bs-map-pin-icon" />
+              <span className="bs-map-label" style={{ pointerEvents: "none" }}>
+                {field("venueName", "bs-map-label")}
+              </span>
+            </span>
+          </a>
+        ) : (
+          <span className="bs-loc-scene-link">
+            <span className="bs-map-pin">
+              <PinGlyph className="bs-map-pin-icon" />
+              <span className="bs-map-label">{field("venueName", "bs-map-label")}</span>
+            </span>
           </span>
-        </a>
+        )}
       </div>
     );
   }
@@ -158,19 +172,34 @@ export default function BotanicalLocation({
           <PinGlyph />
           <span>{field("venueCity", "bs-loc-city-text")}</span>
         </p>
-        <a
-          className="bs-btn-outline bs-loc-dir"
-          href={href || "#"}
-          target={href ? "_blank" : undefined}
-          rel={href ? "noopener noreferrer" : undefined}
-        >
-          {field("getDirectionsLabel", "bs-loc-dir-label")}
-        </a>
+        {href ? (
+          <a
+            className="bs-btn-outline bs-loc-dir"
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(e) => openMapsHref(href, e)}
+          >
+            <span style={{ pointerEvents: "none" }}>
+              {field("getDirectionsLabel", "bs-loc-dir-label")}
+            </span>
+          </a>
+        ) : (
+          <span className="bs-btn-outline bs-loc-dir">
+            {field("getDirectionsLabel", "bs-loc-dir-label")}
+          </span>
+        )}
         {editing ? (
           <p className="bs-loc-url">
             <DocGlyph />
             <span className="bs-loc-url-label">Maps URL:</span>
             <span className="bs-loc-url-value">{field("mapsUrl", "bs-loc-maps-field")}</span>
+            {href ? (
+              <>
+                <span className="bs-loc-url-label">Button label:</span>
+                <span className="bs-loc-url-value">{field("getDirectionsLabel", "bs-loc-maps-field")}</span>
+              </>
+            ) : null}
           </p>
         ) : null}
       </div>
@@ -201,32 +230,58 @@ export default function BotanicalLocation({
       {activeLayout === "map-only" ? (
         <div className="bs-loc-board">
           <Reveal className="bs-loc-map-col">
-            <a
-              className="bs-map-card"
-              href={href || "#"}
-              target={href ? "_blank" : undefined}
-              rel={href ? "noopener noreferrer" : undefined}
-              aria-label="Open venue directions"
-            >
-              <MapArt />
-              {embed ? (
-                <iframe
-                  className="bs-loc-embed"
-                  src={embed}
-                  title="Venue map"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                  tabIndex={-1}
-                />
-              ) : null}
-              <div className="bs-map-compass" aria-hidden="true">
-                <span>N</span>
+            {href ? (
+              <a
+                className="bs-map-card"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open venue directions"
+                onClick={(e) => openMapsHref(href, e)}
+              >
+                <MapArt />
+                {embed ? (
+                  <iframe
+                    className="bs-loc-embed"
+                    src={embed}
+                    title="Venue map"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    tabIndex={-1}
+                  />
+                ) : null}
+                <div className="bs-map-compass" aria-hidden="true">
+                  <span>N</span>
+                </div>
+                <div className="bs-map-pin">
+                  <span className="bs-map-dot" />
+                  <span className="bs-map-label" style={{ pointerEvents: "none" }}>
+                    {field("venueName", "bs-map-label")}
+                  </span>
+                </div>
+              </a>
+            ) : (
+              <div className="bs-map-card">
+                <MapArt />
+                {embed ? (
+                  <iframe
+                    className="bs-loc-embed"
+                    src={embed}
+                    title="Venue map"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    tabIndex={-1}
+                  />
+                ) : null}
+                <div className="bs-map-compass" aria-hidden="true">
+                  <span>N</span>
+                </div>
+                <div className="bs-map-pin">
+                  <span className="bs-map-dot" />
+                  <span className="bs-map-label">{field("venueName", "bs-map-label")}</span>
+                </div>
               </div>
-              <div className="bs-map-pin">
-                <span className="bs-map-dot" />
-                <span className="bs-map-label">{field("venueName", "bs-map-label")}</span>
-              </div>
-            </a>
+            )}
           </Reveal>
 
           <Reveal className="bs-loc-panel">
@@ -244,17 +299,32 @@ export default function BotanicalLocation({
                 <p className="bs-loc-fact-text">{field("venueHall", "bs-loc-fact-text")}</p>
               </div>
             </div>
-            <a
-              className="bs-btn-outline bs-loc-dir"
-              href={href || "#"}
-              target={href ? "_blank" : undefined}
-              rel={href ? "noopener noreferrer" : undefined}
-            >
-              {field("getDirectionsLabel", "bs-loc-dir-label")}
-            </a>
+            {href ? (
+              <a
+                className="bs-btn-outline bs-loc-dir"
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => openMapsHref(href, e)}
+              >
+                <span style={{ pointerEvents: "none" }}>
+                  {field("getDirectionsLabel", "bs-loc-dir-label")}
+                </span>
+              </a>
+            ) : (
+              <span className="bs-btn-outline bs-loc-dir">
+                {field("getDirectionsLabel", "bs-loc-dir-label")}
+              </span>
+            )}
             {editing ? (
               <p className="bs-loc-maps-edit">
                 Maps URL: {field("mapsUrl", "bs-loc-maps-field")}
+                {href ? (
+                  <>
+                    <br />
+                    Button label: {field("getDirectionsLabel", "bs-loc-maps-field")}
+                  </>
+                ) : null}
               </p>
             ) : null}
           </Reveal>

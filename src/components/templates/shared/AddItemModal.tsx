@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./add-item-modal.css";
 
-export type FieldDef =
+type FieldDef =
   | { type: "text"; key: string; label: string; placeholder?: string; required?: boolean }
   | { type: "textarea"; key: string; label: string; placeholder?: string; required?: boolean }
   | { type: "time"; key: string; label: string; required?: boolean }

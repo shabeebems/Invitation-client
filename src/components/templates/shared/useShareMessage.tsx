@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
-import type { InvitationTemplate } from "@/lib/api";
+import { useEffect, useState, type MouseEvent } from "react";
+import { isInvitationLive, type InvitationTemplate } from "@/lib/api";
 import {
   invitationShareUrl,
   openWhatsAppShare,
@@ -29,8 +29,14 @@ export function useShareMessage({
 }) {
   const [open, setOpen] = useState(false);
   const [blockedNote, setBlockedNote] = useState(false);
+  // Defer origin-based URL until after mount so SSR HTML matches the first client paint.
+  const [shareUrl, setShareUrl] = useState("");
   const message = resolveShareMessage(draft.content, builtMessage);
-  const shareUrl = invitationShareUrl(draft);
+  const live = isInvitationLive(draft);
+
+  useEffect(() => {
+    setShareUrl(invitationShareUrl(draft));
+  }, [draft.slug, draft.source, draft.paymentStatus, draft.isPublished]);
 
   function onClick(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
@@ -40,13 +46,14 @@ export function useShareMessage({
       return;
     }
 
-    if (!shareUrl) {
+    const url = shareUrl || invitationShareUrl(draft);
+    if (!url) {
       setBlockedNote(true);
       window.setTimeout(() => setBlockedNote(false), 2800);
       return;
     }
 
-    openWhatsAppShare(withInvitationLink(message, shareUrl));
+    openWhatsAppShare(withInvitationLink(message, url));
   }
 
   const modal = open ? (
@@ -63,7 +70,7 @@ export function useShareMessage({
     onClick,
     label: editing
       ? "Edit WhatsApp message"
-      : shareUrl
+      : live
         ? "Share invitation on WhatsApp"
         : "Publish to share on WhatsApp",
     modal,

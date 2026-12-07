@@ -18,6 +18,7 @@ import RoyalFooter from "@/components/templates/royal/RoyalFooter";
 import { normalizeAmbianceEffect, SiteAmbiance } from "@/components/templates/royal/AmbianceEffects";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
+import { resolveMapsUrl } from "@/lib/maps-href";
 import { buildWeddingShareMessage } from "@/lib/share-message";
 import { useShareMessage } from "@/components/templates/shared/useShareMessage";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
@@ -236,7 +237,7 @@ export default function RoyalReceptionInvitation({
               label: content.venueLabel || "Venue",
               title: [content.venueName, content.venueHall].filter(Boolean).join(" — ") || "Grand Palace",
               address: [content.venueHall, content.venueCity].filter(Boolean).join(", ") || "Kozhikode",
-              mapsUrl: content.mapsUrl || content.googleMapsUrl || "",
+              mapsUrl: resolveMapsUrl(content),
             }}
             editing={editing}
             layout={content.locationLayout}

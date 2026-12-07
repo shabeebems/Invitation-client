@@ -20,6 +20,7 @@ import {
 import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
+import { resolveMapsUrl } from "@/lib/maps-href";
 import { buildWeddingShareMessage } from "@/lib/share-message";
 import { useShareMessage } from "@/components/templates/shared/useShareMessage";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
@@ -89,7 +90,7 @@ export default function VelvetHeritageInvitation({
     () => resolveEnabledSections("velvet", content.enabledSections),
     [content.enabledSections]
   );
-  const mapsUrl = content.mapsUrl || content.googleMapsUrl || "";
+  const mapsUrl = resolveMapsUrl(content);
   const venueName = content.venueName || "Venue";
   const themeTitle =
     draft.selectedThemeTitle ||
@@ -202,7 +203,6 @@ export default function VelvetHeritageInvitation({
             venueName={venueName}
             mapsUrl={mapsUrl}
             venueImageUrl={venueImageUrl}
-            directionsLabel={content.getDirectionsLabel || "Get Directions →"}
             field={field}
             onLayoutChange={setLocationLayout}
             onChangeVenueImage={(file) => changeImage(file, "venue")}

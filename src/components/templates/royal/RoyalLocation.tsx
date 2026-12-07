@@ -6,10 +6,10 @@ import LayoutPicker, {
   normalizeLayoutId,
   type LocationLayout,
 } from "@/components/templates/royal/LayoutPicker";
-export type { LocationLayout };
+import { openMapsHref, toMapsHref } from "@/lib/maps-href";
 
 /** The single venue of the Royal Reception location section, with its one map link. */
-export type Venue = {
+type Venue = {
   label: string;
   title: string;
   address: string;
@@ -44,13 +44,14 @@ function mapsEmbed(url: string, fallbackQuery: string) {
 }
 
 function googleDirectionsUrl(venue: Venue) {
-  if (venue.mapsUrl) return venue.mapsUrl;
+  const mapsHref = toMapsHref(venue.mapsUrl);
+  if (mapsHref) return mapsHref;
   const query = encodeURIComponent([venue.title, venue.address].filter(Boolean).join(", "));
   return `https://www.google.com/maps/dir/?api=1&destination=${query}`;
 }
 
 function shareTextFor(venue: Venue) {
-  const link = venue.mapsUrl || googleDirectionsUrl(venue);
+  const link = googleDirectionsUrl(venue);
   return [`📍 ${venue.label || "Venue"}`, venue.title, venue.address, link].filter(Boolean).join("\n");
 }
 
@@ -65,31 +66,28 @@ function MapFrame({ title, src }: { title: string; src: string }) {
 
 function ActionButtons({
   venue,
-  editing,
   copied,
   onCopy,
 }: {
   venue: Venue;
-  editing: boolean;
   copied: "link" | "address" | null;
   onCopy: (kind: "link" | "address", value: string) => void;
 }) {
   const waShare = `https://wa.me/?text=${encodeURIComponent(shareTextFor(venue))}`;
 
+  const directionsHref = googleDirectionsUrl(venue);
+
   return (
     <div className="rr-location-actions">
-      {editing ? (
-        <span className="rr-location-btn is-primary font-caps">Get directions</span>
-      ) : (
-        <a
-          className="rr-location-btn is-primary font-caps"
-          href={googleDirectionsUrl(venue)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Get directions
-        </a>
-      )}
+      <a
+        className="rr-location-btn is-primary font-caps"
+        href={directionsHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => openMapsHref(directionsHref, e)}
+      >
+        Get directions
+      </a>
 
       <button
         type="button"
@@ -102,18 +100,14 @@ function ActionButtons({
       <button
         type="button"
         className="rr-location-btn font-caps"
-        onClick={() => onCopy("link", venue.mapsUrl || googleDirectionsUrl(venue))}
+        onClick={() => onCopy("link", directionsHref)}
       >
         {copied === "link" ? "Link copied" : "Copy map link"}
       </button>
 
-      {editing ? (
-        <span className="rr-location-btn font-caps">Share location</span>
-      ) : (
-        <a className="rr-location-btn font-caps" href={waShare} target="_blank" rel="noopener noreferrer">
-          Share location
-        </a>
-      )}
+      <a className="rr-location-btn font-caps" href={waShare} target="_blank" rel="noopener noreferrer">
+        Share location
+      </a>
     </div>
   );
 }
@@ -186,7 +180,7 @@ export default function RoyalLocation({
         )}
 
         {renderEditFields()}
-        <ActionButtons venue={venue} editing={editing} copied={copied} onCopy={copyValue} />
+        <ActionButtons venue={venue} copied={copied} onCopy={copyValue} />
       </div>
     );
   }

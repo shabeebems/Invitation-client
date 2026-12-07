@@ -7,37 +7,9 @@ import {
   AURELIA_LOCATION_LAYOUTS,
   type AureliaLocationLayout,
 } from "@/components/templates/aurelia/aurelia-layouts";
+import { mapsEmbedSrc, openMapsHref, toMapsHref } from "@/lib/maps-href";
 
 const CORNERS = ["tl", "tr", "bl", "br"] as const;
-
-function toHref(url: string) {
-  const trimmed = url.trim();
-  if (!trimmed) return "";
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-}
-
-/** Builds an embeddable map from a Maps link; short share links fall back to the venue text. */
-function mapsEmbed(url: string, fallbackQuery: string) {
-  const pair = url.match(/(-?\d{1,3}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/);
-  if (pair) {
-    return `https://maps.google.com/maps?q=${pair[1]},${pair[2]}&z=14&output=embed`;
-  }
-  let query = "";
-  if (url) {
-    try {
-      const parsed = new URL(toHref(url));
-      query = parsed.searchParams.get("q") || parsed.searchParams.get("query") || "";
-      if (!query) {
-        const place = parsed.pathname.match(/\/place\/([^/]+)/);
-        if (place) query = decodeURIComponent(place[1].replace(/\+/g, " "));
-      }
-    } catch {
-      query = "";
-    }
-  }
-  query = query || fallbackQuery;
-  return query ? `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=14&output=embed` : "";
-}
 
 function PinGlyph() {
   return (
@@ -94,8 +66,8 @@ export default function AureliaLocation({
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const activeLayout = normalizeLayoutId(layout, AURELIA_LOCATION_LAYOUTS, "framed-map");
-  const href = toHref(mapsUrl);
-  const embed = activeLayout === "framed-map" ? mapsEmbed(mapsUrl, mapQuery) : "";
+  const href = toMapsHref(mapsUrl);
+  const embed = activeLayout === "framed-map" ? mapsEmbedSrc(mapsUrl, mapQuery) : "";
 
   function pickImage() {
     if (editing) fileRef.current?.click();
@@ -103,23 +75,26 @@ export default function AureliaLocation({
 
   function renderButton(className = "") {
     const classes = `au-lc-btn ${className}`.trim();
-    if (editing) {
-      return (
-        <span className={classes}>
+    const label = (
+      <>
+        <span style={{ pointerEvents: href ? "none" : undefined }}>
           {field("getDirectionsLabel", "au-lc-btn-label")}
-          <ArrowGlyph />
         </span>
-      );
+        <ArrowGlyph />
+      </>
+    );
+    if (!href) {
+      return <span className={classes}>{label}</span>;
     }
     return (
       <a
         className={classes}
-        href={href || "#"}
-        target={href ? "_blank" : undefined}
-        rel={href ? "noopener noreferrer" : undefined}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => openMapsHref(href, e)}
       >
-        {field("getDirectionsLabel", "au-lc-btn-label")}
-        <ArrowGlyph />
+        {label}
       </a>
     );
   }
@@ -136,6 +111,11 @@ export default function AureliaLocation({
         <span className="au-lc-url-hint">
           Paste the share link from Google Maps. The directions button and map use this link.
         </span>
+        {href ? (
+          <span className="au-lc-url-value" style={{ marginTop: "0.5rem" }}>
+            Button label: {field("getDirectionsLabel", "au-lc-url-field")}
+          </span>
+        ) : null}
       </div>
     );
   }

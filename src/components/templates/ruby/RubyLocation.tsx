@@ -7,35 +7,7 @@ import {
   RUBY_LOCATION_LAYOUTS,
   type RubyLocationLayout,
 } from "@/components/templates/ruby/ruby-layouts";
-
-function toHref(url: string) {
-  const trimmed = url.trim();
-  if (!trimmed) return "";
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-}
-
-/** Builds an embeddable map from a Maps link; short share links fall back to the venue text. */
-function mapsEmbed(url: string, fallbackQuery: string) {
-  const pair = url.match(/(-?\d{1,3}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/);
-  if (pair) {
-    return `https://maps.google.com/maps?q=${pair[1]},${pair[2]}&z=15&output=embed`;
-  }
-  let query = "";
-  if (url) {
-    try {
-      const parsed = new URL(toHref(url));
-      query = parsed.searchParams.get("q") || parsed.searchParams.get("query") || "";
-      if (!query) {
-        const place = parsed.pathname.match(/\/place\/([^/]+)/);
-        if (place) query = decodeURIComponent(place[1].replace(/\+/g, " "));
-      }
-    } catch {
-      query = "";
-    }
-  }
-  query = query || fallbackQuery;
-  return query ? `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&output=embed` : "";
-}
+import { mapsEmbedSrc, openMapsHref, toMapsHref } from "@/lib/maps-href";
 
 function PinIcon() {
   return (
@@ -108,25 +80,28 @@ export default function RubyLocation({
   onLayoutChange?: (layout: RubyLocationLayout) => void;
 }) {
   const activeLayout = normalizeLayoutId(layout, RUBY_LOCATION_LAYOUTS, "centered-venue");
-  const href = toHref(mapsUrl);
+  const href = toMapsHref(mapsUrl);
   const showCity = editing || Boolean(venueCity.trim());
   const embed = activeLayout === "map-frame"
-    ? mapsEmbed(mapsUrl, [venueName, addressFull].filter(Boolean).join(", "))
+    ? mapsEmbedSrc(mapsUrl, [venueName, addressFull].filter(Boolean).join(", "), 15)
     : "";
 
   function renderButton(className = "") {
     const classes = `rb-btn ${className}`.trim();
-    if (editing) {
+    if (!href) {
       return <span className={classes}>{field("getDirectionsLabel", "rb-btn-label")}</span>;
     }
     return (
       <a
         className={classes}
-        href={href || "#"}
-        target={href ? "_blank" : undefined}
-        rel={href ? "noopener noreferrer" : undefined}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => openMapsHref(href, e)}
       >
-        {field("getDirectionsLabel", "rb-btn-label")}
+        <span className="rb-btn-label" style={{ pointerEvents: "none" }}>
+          {field("getDirectionsLabel", "rb-btn-label")}
+        </span>
       </a>
     );
   }
@@ -143,6 +118,11 @@ export default function RubyLocation({
         <span className="rb-lc-url-hint">
           Paste the share link from Google Maps. The directions button opens this link.
         </span>
+        {href ? (
+          <span className="rb-lc-url-value" style={{ marginTop: "0.5rem" }}>
+            Button label: {field("getDirectionsLabel", "rb-lc-url-field")}
+          </span>
+        ) : null}
       </div>
     );
   }

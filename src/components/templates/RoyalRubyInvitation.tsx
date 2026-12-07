@@ -21,6 +21,7 @@ import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
 import { imageUrl, type InvitationTemplate } from "@/lib/api";
+import { resolveMapsUrl } from "@/lib/maps-href";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 import { formatDayMonthPipe } from "@/components/templates/shared/addItemFormat";
 
@@ -70,8 +71,7 @@ export default function RoyalRubyInvitation({
     () => resolveEnabledSections("ruby", content.enabledSections),
     [content.enabledSections]
   );
-  const mapsUrl =
-    typeof content.mapsUrl === "string" ? content.mapsUrl : content.googleMapsUrl || "";
+  const mapsUrl = resolveMapsUrl(content);
   const themeClass = /ros[eé]|ivory|blush/i.test(themeTitle)
     ? " palette-rose"
     : /sapphire|midnight|navy/i.test(themeTitle)

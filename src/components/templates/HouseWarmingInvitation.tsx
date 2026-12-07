@@ -26,6 +26,7 @@ import {
   clampText,
 } from "@/lib/content-limits";
 import { buildHouseShareMessage } from "@/lib/share-message";
+import { resolveMapsUrl } from "@/lib/maps-href";
 import { useShareMessage } from "@/components/templates/shared/useShareMessage";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
@@ -276,7 +277,7 @@ export default function HouseWarmingInvitation({
               editing={editing}
               layout={content.locationLayout}
               onLayoutChange={setLocationLayout}
-              googleMapsUrl={content.googleMapsUrl}
+              googleMapsUrl={resolveMapsUrl(content)}
               addressFull={content.addressFull}
             />
           ) : null}

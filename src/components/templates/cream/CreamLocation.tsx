@@ -12,35 +12,7 @@ import {
   CREAM_LOCATION_LAYOUTS,
   type CreamLocationLayout,
 } from "@/components/templates/cream/cream-layouts";
-
-function toHref(url: string) {
-  const trimmed = url.trim();
-  if (!trimmed) return "";
-  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
-}
-
-/** Builds an embeddable map from a Maps link; short share links fall back to the venue text. */
-function mapsEmbed(url: string, fallbackQuery: string) {
-  const pair = url.match(/(-?\d{1,3}\.\d{3,}),\s*(-?\d{1,3}\.\d{3,})/);
-  if (pair) {
-    return `https://maps.google.com/maps?q=${pair[1]},${pair[2]}&z=14&output=embed`;
-  }
-  let query = "";
-  if (url) {
-    try {
-      const parsed = new URL(toHref(url));
-      query = parsed.searchParams.get("q") || parsed.searchParams.get("query") || "";
-      if (!query) {
-        const place = parsed.pathname.match(/\/place\/([^/]+)/);
-        if (place) query = decodeURIComponent(place[1].replace(/\+/g, " "));
-      }
-    } catch {
-      query = "";
-    }
-  }
-  query = query || fallbackQuery;
-  return query ? `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=14&output=embed` : "";
-}
+import { mapsEmbedSrc, openMapsHref, toMapsHref } from "@/lib/maps-href";
 
 function PinGlyph() {
   return (
@@ -90,7 +62,7 @@ export default function CreamLocation({
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const activeLayout = normalizeLayoutId(layout, CREAM_LOCATION_LAYOUTS, "split-venue");
-  const href = toHref(mapsUrl);
+  const href = toMapsHref(mapsUrl);
 
   function pickImage() {
     if (editing) fileRef.current?.click();
@@ -134,17 +106,20 @@ export default function CreamLocation({
 
   function renderButton(className = "ce-vx-btn") {
     const classes = `ce-btn ${className}`.trim();
-    if (editing) {
+    if (!href) {
       return <span className={classes}>{field("getDirectionsLabel", "ce-btn-label")}</span>;
     }
     return (
       <a
         className={classes}
-        href={href || "#"}
-        target={href ? "_blank" : undefined}
-        rel={href ? "noopener noreferrer" : undefined}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => openMapsHref(href, e)}
       >
-        {field("getDirectionsLabel", "ce-btn-label")}
+        <span className="ce-btn-label" style={{ pointerEvents: "none" }}>
+          {field("getDirectionsLabel", "ce-btn-label")}
+        </span>
       </a>
     );
   }
@@ -161,6 +136,11 @@ export default function CreamLocation({
         <span className="ce-vx-url-hint">
           Paste the share link from Google Maps. The directions button and map use this link.
         </span>
+        {href ? (
+          <span className="ce-vx-url-value" style={{ marginTop: "0.5rem" }}>
+            Button label: {field("getDirectionsLabel", "ce-vx-url-field")}
+          </span>
+        ) : null}
       </div>
     );
   }
@@ -207,7 +187,7 @@ export default function CreamLocation({
           </div>
         );
       case "map-details": {
-        const embed = mapsEmbed(mapsUrl, mapQuery);
+        const embed = mapsEmbedSrc(mapsUrl, mapQuery);
         return (
           <div className="ce-w ce-vx ce-vx-md">
             <div className="ce-vx-md-info">

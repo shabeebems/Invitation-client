@@ -9,22 +9,31 @@ function clean(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function siteOrigin() {
+  if (typeof window !== "undefined") {
+    return window.location.origin;
+  }
+  return (process.env.NEXT_PUBLIC_SITE_URL || "").replace(/\/$/, "");
+}
+
 /**
  * Guest-facing share URL — only for paid/live works.
  * Never returns a template preview URL (that looked like a guest link before publish).
+ * Origin comes from the browser when available, otherwise NEXT_PUBLIC_SITE_URL (SSR-safe).
  */
 export function invitationShareUrl(
   invitation: Pick<InvitationTemplate, "slug" | "source" | "paymentStatus" | "isPublished">
 ) {
-  if (typeof window === "undefined" || !invitation.slug) {
+  if (!invitation.slug || !isInvitationLive(invitation)) {
     return "";
   }
 
-  if (!isInvitationLive(invitation)) {
+  const origin = siteOrigin();
+  if (!origin) {
     return "";
   }
 
-  return `${window.location.origin}${invitationLiveHref(invitation)}`;
+  return `${origin}${invitationLiveHref(invitation)}`;
 }
 
 function dateLine(content: TemplateContent) {

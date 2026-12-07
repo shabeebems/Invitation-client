@@ -15,6 +15,7 @@ import {
   VelvetVenueDivider,
   VenueIllustratedMap,
 } from "@/components/templates/velvet/VelvetLocationArt";
+import { openMapsHref, toMapsHref } from "@/lib/maps-href";
 
 const DEFAULT_ARCH_PHOTO =
   "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80";
@@ -28,7 +29,6 @@ export default function VelvetLocation({
   venueName,
   mapsUrl,
   venueImageUrl,
-  directionsLabel = "Get Directions →",
   field,
   onLayoutChange,
   onChangeVenueImage,
@@ -38,7 +38,6 @@ export default function VelvetLocation({
   venueName: string;
   mapsUrl: string;
   venueImageUrl?: string;
-  directionsLabel?: string;
   field: (key: string, className?: string, multiline?: boolean) => ReactNode;
   onLayoutChange: (layout: VelvetLocationLayout) => void;
   onChangeVenueImage?: (file: File) => void;
@@ -50,7 +49,7 @@ export default function VelvetLocation({
     "atlas",
     VELVET_LOCATION_LAYOUT_ALIASES
   );
-  const href = mapsUrl || "#";
+  const href = toMapsHref(mapsUrl);
 
   function handlePhotoClick() {
     if (!editing) return;
@@ -127,19 +126,35 @@ export default function VelvetLocation({
 
               <VelvetVenueDivider />
 
-              <a
-                className="vh-loc-btn is-solid-gold vh-cap-title"
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <VelvetLocationPinIcon className="vh-btn-pin-icon" />
-                {field("getDirectionsLabel", "vh-cap-title vh-dir-label")}
-              </a>
+              {href ? (
+                <a
+                  className="vh-loc-btn is-solid-gold vh-cap-title"
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => openMapsHref(href, e)}
+                >
+                  <VelvetLocationPinIcon className="vh-btn-pin-icon" />
+                  <span style={{ pointerEvents: "none" }}>
+                    {field("getDirectionsLabel", "vh-cap-title vh-dir-label")}
+                  </span>
+                </a>
+              ) : (
+                <span className="vh-loc-btn is-solid-gold vh-cap-title">
+                  <VelvetLocationPinIcon className="vh-btn-pin-icon" />
+                  {field("getDirectionsLabel", "vh-cap-title vh-dir-label")}
+                </span>
+              )}
 
               {editing ? (
                 <p className="vh-venue-maps-edit">
                   Maps URL: {field("mapsUrl", "vh-venue-maps-field")}
+                  {href ? (
+                    <>
+                      <br />
+                      Button label: {field("getDirectionsLabel", "vh-venue-maps-field")}
+                    </>
+                  ) : null}
                 </p>
               ) : null}
             </Reveal>
@@ -169,19 +184,35 @@ export default function VelvetLocation({
                 <span>{field("addressFull", "vh-loc-addr-text", true)}</span>
               </div>
 
-              <a
-                className="vh-loc-btn is-outline-gold vh-cap-title"
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <VelvetNavArrowIcon className="vh-btn-nav-icon" />
-                {field("getDirectionsLabel", "vh-cap-title vh-dir-label")}
-              </a>
+              {href ? (
+                <a
+                  className="vh-loc-btn is-outline-gold vh-cap-title"
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => openMapsHref(href, e)}
+                >
+                  <VelvetNavArrowIcon className="vh-btn-nav-icon" />
+                  <span style={{ pointerEvents: "none" }}>
+                    {field("getDirectionsLabel", "vh-cap-title vh-dir-label")}
+                  </span>
+                </a>
+              ) : (
+                <span className="vh-loc-btn is-outline-gold vh-cap-title">
+                  <VelvetNavArrowIcon className="vh-btn-nav-icon" />
+                  {field("getDirectionsLabel", "vh-cap-title vh-dir-label")}
+                </span>
+              )}
 
               {editing ? (
                 <p className="vh-venue-maps-edit">
                   Maps URL: {field("mapsUrl", "vh-venue-maps-field")}
+                  {href ? (
+                    <>
+                      <br />
+                      Button label: {field("getDirectionsLabel", "vh-venue-maps-field")}
+                    </>
+                  ) : null}
                 </p>
               ) : null}
             </Reveal>
@@ -237,15 +268,25 @@ export default function VelvetLocation({
 
               <VelvetVenueDivider />
 
-              <a
-                className="vh-loc-btn is-outline-gold vh-cap-title"
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <VelvetNavArrowIcon className="vh-btn-nav-icon" />
-                {field("getDirectionsLabel", "vh-cap-title vh-dir-label")}
-              </a>
+              {href ? (
+                <a
+                  className="vh-loc-btn is-outline-gold vh-cap-title"
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => openMapsHref(href, e)}
+                >
+                  <VelvetNavArrowIcon className="vh-btn-nav-icon" />
+                  <span style={{ pointerEvents: "none" }}>
+                    {field("getDirectionsLabel", "vh-cap-title vh-dir-label")}
+                  </span>
+                </a>
+              ) : (
+                <span className="vh-loc-btn is-outline-gold vh-cap-title">
+                  <VelvetNavArrowIcon className="vh-btn-nav-icon" />
+                  {field("getDirectionsLabel", "vh-cap-title vh-dir-label")}
+                </span>
+              )}
 
               {/* Cultural Architectural Emblem Sub-block */}
               <div className="vh-heritage-emblem-block" aria-hidden="true">
@@ -259,6 +300,12 @@ export default function VelvetLocation({
               {editing ? (
                 <p className="vh-venue-maps-edit">
                   Maps URL: {field("mapsUrl", "vh-venue-maps-field")}
+                  {href ? (
+                    <>
+                      <br />
+                      Button label: {field("getDirectionsLabel", "vh-venue-maps-field")}
+                    </>
+                  ) : null}
                 </p>
               ) : null}
             </Reveal>
