@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import PublishPaymentModal from "@/components/landing/PublishPaymentModal";
+import EditIntroModal from "@/components/templates/shared/EditIntroModal";
 import type { LayoutOption } from "@/components/templates/shared/LayoutPicker";
 import { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
 import { ROYAL_AMBIANCE_EFFECTS, type AmbianceEffect } from "@/lib/template-ambiance";
@@ -217,6 +218,7 @@ export default function InvitationEditChrome({
   const [userSongBusy, setUserSongBusy] = useState(false);
   const [userSongError, setUserSongError] = useState("");
   const [userSongLoaded, setUserSongLoaded] = useState(false);
+  const [editReady, setEditReady] = useState(false);
   const userSongInputRef = useRef<HTMLInputElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
 
@@ -234,12 +236,22 @@ export default function InvitationEditChrome({
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle("has-ed-dock", editing);
+    root.classList.toggle("has-ed-dock", editing && editReady);
     root.classList.toggle("has-ed-preview", previewing);
     return () => {
       root.classList.remove("has-ed-dock", "has-ed-preview");
     };
-  }, [editing, previewing]);
+  }, [editing, editReady, previewing]);
+
+  useEffect(() => {
+    if (editing) {
+      setEditReady(false);
+    }
+  }, [editing]);
+
+  const startEditing = useCallback(() => {
+    setEditReady(true);
+  }, []);
 
   useEffect(() => {
     if (panel !== "music" || !showMusic || songsLoaded) {
@@ -394,7 +406,9 @@ export default function InvitationEditChrome({
 
   return (
     <>
-      {editing ? (
+      {editing && !editReady ? <EditIntroModal onContinue={startEditing} /> : null}
+
+      {editing && editReady ? (
         <div ref={dockRef} className="ed-root ed-dock" role="toolbar" aria-label="Edit invitation">
           {panel === "theme" ? (
             <div className="ed-panel" role="dialog" aria-label="Theme">
