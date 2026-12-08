@@ -117,6 +117,9 @@ export default function RoyalReceptionInvitation({
             : "An invitation awaits"
         }
         openHint={content.openHint || "Tap the seal to open"}
+        heroImageUrl={heroImageUrl || undefined}
+        groomImageUrl={groomImageUrl || undefined}
+        brideImageUrl={brideImageUrl || undefined}
         editable={editable}
         onCoverChange={onCoverChange}
         onOpenStart={startInvitationMusic}

@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import "@/styles/templates/house-warming.css";
 import HouseHero from "@/components/templates/house/HouseHero";
 import HouseCountdown from "@/components/templates/house/HouseCountdown";
 import HouseFooter from "@/components/templates/house/HouseFooter";
-import { HouseIcon } from "@/components/templates/house/HouseIcons";
 import HouseLocation from "@/components/templates/house/HouseLocation";
+import HouseOpening from "@/components/templates/house/HouseOpening";
 import HouseSchedule from "@/components/templates/house/HouseSchedule";
 import HouseGallery from "@/components/templates/house/HouseGallery";
 import HouseAmbiance from "@/components/templates/house/HouseAmbiance";
@@ -68,6 +68,8 @@ export default function HouseWarmingInvitation({
   });
   const ambianceEffect = normalizeAmbianceEffect(content.ambianceEffect, "house");
   const [opened, setOpened] = useState(false);
+  const [openingKey, setOpeningKey] = useState(0);
+  const onCoverChange = useCallback((covering: boolean) => setOpened(!covering), []);
   const heroSrc = imageUrl(draft.images, "hero");
 
   const share = useShareMessage({
@@ -155,6 +157,9 @@ export default function HouseWarmingInvitation({
 
   const themeClass = /sage/i.test(themeTitle) ? " palette-sage" : "";
   const enabled = resolveEnabledSections("house", content.enabledSections);
+  const openingDate = [content.weekday, [content.day, content.monthYear].filter(Boolean).join(" ")]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <main className={`house-warming relative${themeClass}${opened ? "" : " is-sealed"}`}>
@@ -165,41 +170,16 @@ export default function HouseWarmingInvitation({
         url={content.selectedSongUrl}
         title={content.selectedSongTitle}
       />
-      <div className={`hw-envelope ${opened ? "is-open" : ""}`}>
-        <p className="hw-font-arabic mb-1 text-center text-[1.85rem] leading-[1.4] text-[#e4be57] [text-shadow:0_2px_14px_#e6c56859]">
-          {field("bismillah")}
-        </p>
-        <p className="mb-7 text-center text-[0.88rem] font-medium tracking-[0.12em] text-[#f7f1e7cc] uppercase">
-          {field("envelopeTagline", "uppercase")}
-        </p>
-        <button
-          type="button"
-          className="hw-envelope-card"
-          onClick={() => {
-            startInvitationMusic();
-            setOpened(true);
-          }}
-          aria-label="Break wax seal and open invitation"
-        >
-          <span className="hw-wax">
-            <HouseIcon className="h-8 w-8 text-[#fff2e0]" />
-            <span className="mt-0.5 text-[0.62rem] font-bold tracking-[0.14em] text-[#ffe6cf] uppercase">Open</span>
-          </span>
-        </button>
-        <p className="mt-8 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-[0.95rem] text-[#f7f1e7]">
-          → Tap the wax seal to unveil your invitation
-        </p>
-        <button
-          type="button"
-          className="mt-3.5 text-[0.82rem] text-white/55 underline"
-          onClick={() => {
-            startInvitationMusic();
-            setOpened(true);
-          }}
-        >
-          {field("skipLabel")}
-        </button>
-      </div>
+      <HouseOpening
+        key={openingKey}
+        bismillah={field("bismillah")}
+        tagline={field("envelopeTagline", "uppercase")}
+        houseName={draft.name || content.houseName || ""}
+        dateLine={openingDate || undefined}
+        skipLabel={field("skipLabel")}
+        onCoverChange={onCoverChange}
+        onOpenStart={startInvitationMusic}
+      />
 
       {opened ? (
         <>
@@ -283,7 +263,14 @@ export default function HouseWarmingInvitation({
           ) : null}
 
           {isSectionEnabled(enabled, "footer") ? (
-            <HouseFooter editable={editable} field={field} onReplay={() => setOpened(false)} />
+            <HouseFooter
+              editable={editable}
+              field={field}
+              onReplay={() => {
+                setOpened(false);
+                setOpeningKey((key) => key + 1);
+              }}
+            />
           ) : null}
 
           <a

@@ -428,8 +428,11 @@ body:has(.royal-invitation.palette-emerald) {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  padding: 1.25rem;
+  gap: 0.85rem;
+  padding:
+    max(1.25rem, env(safe-area-inset-top))
+    1.25rem
+    max(1.25rem, env(safe-area-inset-bottom));
   isolation: isolate;
   perspective: 1600px;
   overflow: hidden;
@@ -439,10 +442,11 @@ body:has(.royal-invitation.palette-emerald) {
   -webkit-text-fill-color: #e7d3a4;
   background-color: var(--night);
   background-image:
-    radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--maroon) 45%, transparent), var(--night) 58%),
-    radial-gradient(ellipse at 70% 80%, rgba(185, 137, 62, 0.14), var(--night) 50%),
-    linear-gradient(195deg, var(--night-deep) 0%, var(--night) 55%, var(--night) 100%);
-  transition: opacity 0.7s ease, visibility 0.7s ease;
+    radial-gradient(ellipse at 50% 32%, color-mix(in srgb, var(--maroon) 48%, transparent), transparent 55%),
+    radial-gradient(ellipse at 18% 78%, rgba(185, 137, 62, 0.1), transparent 42%),
+    radial-gradient(ellipse at 86% 18%, rgba(185, 137, 62, 0.08), transparent 38%),
+    linear-gradient(195deg, var(--night-deep) 0%, var(--night) 55%, var(--night-deep) 100%);
+  transition: opacity 0.75s ease, visibility 0.75s ease;
 }
 
 .royal-invitation .rr-opening,
@@ -464,8 +468,79 @@ body:has(.royal-invitation.palette-emerald) {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 45%, rgba(185, 137, 62, 0.16), transparent 42%);
+  background: radial-gradient(circle at 50% 44%, rgba(185, 137, 62, 0.18), transparent 44%);
   animation: rr-glow-breathe 5s ease-in-out infinite;
+}
+
+.royal-invitation .rr-opening-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 42%, rgba(0, 0, 0, 0.42) 100%);
+  opacity: 0.85;
+}
+
+.royal-invitation .rr-opening-motes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.royal-invitation .rr-opening-mote {
+  position: absolute;
+  top: -6%;
+  width: 3px;
+  height: 3px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #f3e8cdcc 0%, #b9893e66 55%, transparent 75%);
+  opacity: 0.35;
+  animation: rr-open-mote linear infinite;
+}
+
+.royal-invitation .rr-opening-mote:nth-child(3n) {
+  width: 2px;
+  height: 2px;
+}
+
+.royal-invitation .rr-opening-mote:nth-child(4n) {
+  width: 4px;
+  height: 4px;
+  opacity: 0.22;
+}
+
+.royal-invitation .rr-open-filigree {
+  position: absolute;
+  z-index: 1;
+  width: clamp(64px, 14vw, 96px);
+  height: clamp(64px, 14vw, 96px);
+  color: #e7d3a4;
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.royal-invitation .rr-open-filigree.is-tl {
+  top: max(10px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+}
+
+.royal-invitation .rr-open-filigree.is-tr {
+  top: max(10px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  transform: scaleX(-1);
+}
+
+.royal-invitation .rr-open-filigree.is-bl {
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: max(8px, env(safe-area-inset-left));
+  transform: scaleY(-1);
+}
+
+.royal-invitation .rr-open-filigree.is-br {
+  bottom: max(10px, env(safe-area-inset-bottom));
+  right: max(8px, env(safe-area-inset-right));
+  transform: scale(-1);
 }
 
 .royal-invitation .rr-opening-copy {
@@ -477,6 +552,7 @@ body:has(.royal-invitation.palette-emerald) {
   flex-direction: column;
   align-items: center;
   text-align: center;
+  animation: rr-open-rise 0.95s cubic-bezier(0.22, 0.7, 0.2, 1) backwards;
 }
 
 .royal-invitation .rr-opening-bismillah {
@@ -487,9 +563,18 @@ body:has(.royal-invitation.palette-emerald) {
   line-height: 1.45;
   color: #e7d3a4;
   text-align: center;
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45);
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.45), 0 0 28px rgba(185, 137, 62, 0.18);
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+.royal-invitation .rr-open-ornament {
+  display: block;
+  width: min(12rem, 58vw);
+  height: auto;
+  margin: 0.55rem auto 0.5rem;
+  color: #e7d3a4;
+  opacity: 0.85;
 }
 
 .royal-invitation.is-editing .rr-opening-bismillah .editable-field,
@@ -502,7 +587,7 @@ body:has(.royal-invitation.palette-emerald) {
 }
 
 .royal-invitation .rr-opening-tagline {
-  margin: 0.55rem auto 0;
+  margin: 0 auto;
   width: 100%;
   max-width: 100%;
   font-size: clamp(0.62rem, 1.2vw, 0.72rem);
@@ -517,16 +602,26 @@ body:has(.royal-invitation.palette-emerald) {
 .royal-invitation .rr-stage {
   position: relative;
   z-index: 3;
-  width: min(92vw, 420px);
-  height: min(58vw, 280px);
-  margin-top: 0.35rem;
+  width: min(92vw, 430px);
+  height: min(58vw, 290px);
+  margin-top: 0.45rem;
+  animation: rr-open-rise 1.05s 0.12s cubic-bezier(0.22, 0.7, 0.2, 1) backwards;
+}
+
+.royal-invitation .rr-stage-glow {
+  position: absolute;
+  inset: 8% 4%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(185, 137, 62, 0.22) 0%, transparent 70%);
+  pointer-events: none;
+  animation: rr-glow-breathe 4.2s ease-in-out infinite;
 }
 
 .royal-invitation .rr-envelope {
   position: absolute;
   inset: 0;
   transform-style: preserve-3d;
-  filter: drop-shadow(0 22px 40px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 24px 44px rgba(0, 0, 0, 0.58));
 }
 
 .royal-invitation .rr-envelope-pocket {
@@ -536,23 +631,132 @@ body:has(.royal-invitation.palette-emerald) {
   background:
     linear-gradient(
       165deg,
-      color-mix(in srgb, var(--maroon-deep) 55%, var(--night)) 0%,
+      color-mix(in srgb, var(--maroon-deep) 58%, var(--night)) 0%,
       var(--night-deep) 100%
     ) !important;
   border: 1px solid var(--gold) !important;
   box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--gold-pale) 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--gold-pale) 16%, transparent),
+    inset 0 0 40px rgba(0, 0, 0, 0.25),
     0 18px 40px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }
 
-.royal-invitation .rr-envelope-pocket::after {
-  content: "";
+.royal-invitation .rr-envelope-photo,
+.royal-invitation .rr-envelope-flap-photo,
+.royal-invitation .rr-card-photo,
+.royal-invitation .rr-photo-medal,
+.royal-invitation .rr-card-portrait {
   position: absolute;
-  inset: 14px;
-  border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
-  border-radius: 6px;
+  display: block;
+  overflow: hidden;
   pointer-events: none;
+}
+
+.royal-invitation .rr-envelope-photo img,
+.royal-invitation .rr-envelope-flap-photo img,
+.royal-invitation .rr-card-photo img,
+.royal-invitation .rr-photo-medal img,
+.royal-invitation .rr-card-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.royal-invitation .rr-photo-veil {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.royal-invitation .rr-envelope-photo {
+  inset: 0;
+  z-index: 0;
+  opacity: 0.42;
+}
+
+.royal-invitation .rr-envelope-photo .rr-photo-veil {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--maroon-deep) 72%, transparent) 0%,
+      color-mix(in srgb, var(--night-deep) 88%, transparent) 100%
+    );
+}
+
+.royal-invitation .rr-envelope-photo.is-empty {
+  display: none;
+}
+
+.royal-invitation .rr-envelope-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 6 C36 14 42 18 50 20 C42 24 36 30 32 40 C28 30 22 24 14 20 C22 18 28 14 32 6Z' fill='none' stroke='%23b9893e' stroke-width='1.1' opacity='0.7'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%23b9893e' opacity='0.45'/%3E%3C/svg%3E");
+  background-size: 56px 56px;
+  mix-blend-mode: soft-light;
+}
+
+.royal-invitation .rr-envelope-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, transparent 30%, rgba(243, 232, 205, 0.06) 48%, transparent 62%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0 11px,
+      rgba(185, 137, 62, 0.035) 11px 12px
+    );
+  opacity: 0.9;
+}
+
+.royal-invitation .rr-envelope-liner {
+  position: absolute;
+  inset: 12px;
+  z-index: 2;
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(185, 137, 62, 0.12);
+  pointer-events: none;
+}
+
+.royal-invitation .rr-envelope-corner {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  color: #e7d3a4;
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.royal-invitation .rr-envelope-corner.is-tl {
+  top: 16px;
+  left: 16px;
+}
+
+.royal-invitation .rr-envelope-corner.is-tr {
+  top: 16px;
+  right: 16px;
+  transform: scaleX(-1);
+}
+
+.royal-invitation .rr-envelope-corner.is-bl {
+  bottom: 16px;
+  left: 16px;
+  transform: scaleY(-1);
+}
+
+.royal-invitation .rr-envelope-corner.is-br {
+  bottom: 16px;
+  right: 16px;
+  transform: scale(-1);
 }
 
 .royal-invitation .rr-envelope-flap {
@@ -568,13 +772,103 @@ body:has(.royal-invitation.palette-emerald) {
   background:
     linear-gradient(
       180deg,
-      color-mix(in srgb, var(--maroon) 40%, var(--night)) 0%,
-      var(--maroon-deep) 55%,
+      color-mix(in srgb, var(--maroon) 44%, var(--night)) 0%,
+      var(--maroon-deep) 52%,
       var(--night-deep) 100%
     ) !important;
   border-bottom: 1px solid var(--gold) !important;
-  transition: transform 0.85s cubic-bezier(0.4, 0.05, 0.2, 1);
+  transition: transform 0.9s cubic-bezier(0.4, 0.05, 0.2, 1);
   backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.royal-invitation .rr-envelope-flap-photo {
+  inset: 0;
+  z-index: 0;
+  opacity: 0.34;
+}
+
+.royal-invitation .rr-envelope-flap-photo .rr-photo-veil {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--maroon) 55%, transparent) 0%,
+      color-mix(in srgb, var(--maroon-deep) 78%, transparent) 55%,
+      color-mix(in srgb, var(--night-deep) 90%, transparent) 100%
+    );
+}
+
+.royal-invitation .rr-envelope-flap-photo.is-empty {
+  display: none;
+}
+
+.royal-invitation .rr-envelope-flap-pattern {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 4 L28 16 L40 20 L28 24 L24 36 L20 24 L8 20 L20 16 Z' fill='none' stroke='%23e7d3a4' stroke-width='1' opacity='0.65'/%3E%3C/svg%3E");
+  background-size: 40px 40px;
+  mix-blend-mode: soft-light;
+}
+
+.royal-invitation .rr-envelope-flap-edge {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 10%;
+  z-index: 2;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(231, 211, 164, 0.45), transparent);
+  pointer-events: none;
+}
+
+.royal-invitation .rr-envelope-flap-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(160deg, rgba(243, 232, 205, 0.1), transparent 45%);
+  pointer-events: none;
+}
+
+.royal-invitation .rr-photo-medallions {
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  z-index: 7;
+  display: flex;
+  gap: 4.6rem;
+  transform: translateX(-50%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.55s ease 0.35s, transform 0.7s cubic-bezier(0.22, 0.9, 0.25, 1) 0.35s;
+}
+
+.royal-invitation .rr-opening.is-opening .rr-photo-medallions {
+  opacity: 1;
+  transform: translateX(-50%) translateY(-6px);
+}
+
+.royal-invitation .rr-photo-medal {
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  border: 1.5px solid #e7d3a4;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 2px rgba(185, 137, 62, 0.35);
+}
+
+.royal-invitation .rr-photo-medal .rr-photo-veil {
+  background:
+    linear-gradient(180deg, transparent 35%, color-mix(in srgb, var(--night-deep) 55%, transparent) 100%),
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.12), transparent 55%);
+}
+
+.royal-invitation .rr-photo-medal.is-empty {
+  background:
+    radial-gradient(circle at 35% 30%, var(--maroon-soft), var(--maroon-deep));
 }
 
 .royal-invitation .rr-opening.is-opening .rr-envelope-flap {
@@ -586,7 +880,9 @@ body:has(.royal-invitation.palette-emerald) {
   inset: 0;
   border-radius: 10px 10px 14px 14px;
   pointer-events: none;
-  box-shadow: inset 0 0 0 1px rgba(231, 211, 164, 0.35);
+  box-shadow:
+    inset 0 0 0 1px rgba(231, 211, 164, 0.38),
+    inset 0 0 0 5px rgba(185, 137, 62, 0.08);
   z-index: 5;
 }
 
@@ -602,8 +898,8 @@ body:has(.royal-invitation.palette-emerald) {
   opacity: 0;
   pointer-events: none;
   transition:
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
-    opacity 0.45s ease 0.1s;
+    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.15s,
+    opacity 0.5s ease 0.1s;
 }
 
 .royal-invitation .rr-opening.is-opening .rr-card {
@@ -613,21 +909,93 @@ body:has(.royal-invitation.palette-emerald) {
 }
 
 .royal-invitation .rr-card-inner {
+  position: relative;
   height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  padding: 1rem 1.1rem;
+  gap: 0.28rem;
+  padding: 1.05rem 1.15rem;
   text-align: center;
   border-radius: 8px;
-  background: linear-gradient(165deg, var(--maroon-deep) 0%, var(--night-deep) 100%);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(185, 137, 62, 0.14), transparent 55%),
+    linear-gradient(165deg, var(--maroon-deep) 0%, var(--night-deep) 100%);
   border: 1px solid #e7d3a4;
   box-shadow:
-    0 14px 30px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(243, 232, 205, 0.14);
+    0 16px 34px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(243, 232, 205, 0.16);
   color: #f3e8cd;
+}
+
+.royal-invitation .rr-card-photo {
+  inset: 0;
+  z-index: 0;
+  opacity: 0.28;
+}
+
+.royal-invitation .rr-card-photo .rr-photo-veil {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--maroon-deep) 70%, transparent) 0%,
+      color-mix(in srgb, var(--night-deep) 92%, transparent) 100%
+    );
+}
+
+.royal-invitation .rr-card-photo.is-empty {
+  display: none;
+}
+
+.royal-invitation .rr-card-portraits {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-bottom: 0.15rem;
+}
+
+.royal-invitation .rr-card-portrait {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid #e7d3a4;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.royal-invitation .rr-card-portrait .rr-photo-veil {
+  background: linear-gradient(180deg, transparent 40%, rgba(0, 0, 0, 0.28) 100%);
+}
+
+.royal-invitation .rr-card-portrait.is-empty {
+  background: radial-gradient(circle at 35% 30%, var(--maroon-soft), var(--maroon-deep));
+}
+
+.royal-invitation .rr-card-frame {
+  position: absolute;
+  inset: 8px;
+  z-index: 1;
+  border: 1px solid rgba(185, 137, 62, 0.28);
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.royal-invitation .rr-card-inner > :not(.rr-card-photo):not(.rr-card-frame) {
+  position: relative;
+  z-index: 2;
+}
+
+.royal-invitation .rr-card-flourish {
+  width: 5.5rem;
+  height: auto;
+  margin: 0.15rem 0 0.05rem;
+  color: #e7d3a4;
+  opacity: 0.8;
 }
 
 .royal-invitation .rr-card-mono {
@@ -656,7 +1024,7 @@ body:has(.royal-invitation.palette-emerald) {
 }
 
 .royal-invitation .rr-card-date {
-  margin: 0.15rem 0 0;
+  margin: 0.1rem 0 0;
   font-size: 0.58rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -664,7 +1032,7 @@ body:has(.royal-invitation.palette-emerald) {
 }
 
 .royal-invitation .rr-card-note {
-  margin: 0.2rem 0 0;
+  margin: 0.15rem 0 0;
   font-size: 0.92rem;
   font-style: italic;
   color: #b9893e;
@@ -675,31 +1043,115 @@ body:has(.royal-invitation.palette-emerald) {
   top: 48%;
   left: 50%;
   z-index: 8;
-  width: 86px;
-  height: 86px;
+  width: 64px;
+  height: 64px;
+  padding: 0;
   border: none;
   border-radius: 50%;
   cursor: pointer;
-  transform: translate(-50%, -40%);
+  transform: translate(-50%, -42%);
+  background: transparent !important;
   color: #f3e8cd !important;
   -webkit-text-fill-color: #f3e8cd !important;
-  background: radial-gradient(circle at 32% 30%, var(--maroon-soft) 0%, var(--maroon) 55%, var(--maroon-deep) 100%) !important;
-  box-shadow:
-    0 10px 22px rgba(0, 0, 0, 0.45),
-    inset 0 2px 5px rgba(255, 255, 255, 0.28),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.35),
-    0 0 0 3px #b9893e,
-    0 0 18px rgba(185, 137, 62, 0.35);
-  animation: rr-seal-pulse 2.6s ease-in-out infinite;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+  animation: rr-seal-pulse 2.8s ease-in-out infinite;
   transition: transform 0.25s ease, opacity 0.45s ease, filter 0.45s ease;
 }
 
 .royal-invitation .rr-wax:hover:not(:disabled) {
-  transform: translate(-50%, -40%) scale(1.07);
+  transform: translate(-50%, -42%) scale(1.06);
 }
 
 .royal-invitation .rr-wax:disabled {
   cursor: default;
+}
+
+.royal-invitation .rr-wax-rim {
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  background:
+    conic-gradient(
+      from 210deg,
+      #8a6528,
+      #f3e8cd,
+      #b9893e,
+      #8a6528,
+      #e7d3a4,
+      #b9893e,
+      #8a6528
+    );
+  box-shadow: 0 0 12px rgba(185, 137, 62, 0.28);
+  pointer-events: none;
+}
+
+.royal-invitation .rr-wax-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 32% 28%, var(--maroon-soft) 0%, var(--maroon) 48%, var(--maroon-deep) 100%);
+  box-shadow:
+    inset 0 1px 4px rgba(255, 255, 255, 0.22),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.royal-invitation .rr-wax-ring {
+  position: absolute;
+  inset: 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 232, 205, 0.32);
+  pointer-events: none;
+}
+
+.royal-invitation .rr-wax-ring.is-inner {
+  inset: 9px;
+  border-color: rgba(185, 137, 62, 0.35);
+}
+
+.royal-invitation .rr-wax-mark {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.38rem;
+  line-height: 1;
+  color: #e7d3a4 !important;
+  -webkit-text-fill-color: #e7d3a4 !important;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.royal-invitation .rr-wax-mark.is-bot {
+  top: auto;
+  bottom: 11px;
+}
+
+.royal-invitation .rr-wax-tail {
+  position: absolute;
+  top: 78%;
+  width: 9px;
+  height: 18px;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(180deg, #e7d3a4 0%, #b9893e 55%, #7a5820 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  opacity: 0.85;
+}
+
+.royal-invitation .rr-wax-tail.is-left {
+  left: 34%;
+  transform: rotate(-16deg);
+  clip-path: polygon(15% 0, 85% 0, 100% 100%, 50% 82%, 0 100%);
+}
+
+.royal-invitation .rr-wax-tail.is-right {
+  right: 34%;
+  transform: rotate(16deg);
+  clip-path: polygon(15% 0, 85% 0, 100% 100%, 50% 82%, 0 100%);
 }
 
 .royal-invitation .rr-opening.is-breaking .rr-wax {
@@ -712,52 +1164,96 @@ body:has(.royal-invitation.palette-emerald) {
   filter: blur(2px);
 }
 
+.royal-invitation .rr-opening.is-opening .rr-wax-tail {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
 .royal-invitation .rr-wax-crest {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.12em;
-  font-family: var(--font-cinzel), serif;
-  font-size: 0.95rem;
-  letter-spacing: 0.08em;
+  gap: 0.08em;
+  margin-top: 1px;
+  font-family: var(--font-cinzel), Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #f3e8cd;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
 }
 
 .royal-invitation .rr-wax-crest i {
   font-style: normal;
-  font-size: 0.65em;
+  font-size: 0.58em;
+  opacity: 0.9;
   color: #e7d3a4;
 }
 
 .royal-invitation .rr-wax-crack {
   position: absolute;
-  inset: 18%;
+  inset: 14%;
   border-radius: 50%;
   opacity: 0;
   background:
     linear-gradient(115deg, transparent 46%, rgba(253, 249, 242, 0.55) 49%, transparent 52%),
     linear-gradient(210deg, transparent 44%, rgba(253, 249, 242, 0.4) 50%, transparent 56%);
   pointer-events: none;
+  z-index: 3;
 }
 
 .royal-invitation .rr-opening.is-breaking .rr-wax-crack {
   opacity: 1;
 }
 
-.royal-invitation .rr-opening-hint {
+.royal-invitation .rr-opening-actions {
   position: relative;
   z-index: 2;
-  margin: 0.35rem 0 0;
-  padding: 0.45rem 1.1rem;
+  margin-top: 0.45rem;
+  animation: rr-open-rise 1s 0.28s cubic-bezier(0.22, 0.7, 0.2, 1) backwards;
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.royal-invitation .rr-opening.is-breaking .rr-opening-actions,
+.royal-invitation .rr-opening.is-opening .rr-opening-actions {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.royal-invitation .rr-opening-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.5rem 1.2rem;
   border-radius: 999px;
-  border: 1px solid rgba(231, 211, 164, 0.55);
-  background: color-mix(in srgb, var(--night-deep) 55%, transparent);
+  border: 1px solid #e7d3a4;
+  background: color-mix(in srgb, var(--night-deep) 75%, transparent);
   font-size: 0.62rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #e7d3a4;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+}
+
+.royal-invitation .rr-opening-hint:hover:not(:disabled) {
+  border-color: rgba(231, 211, 164, 0.85);
+  background: color-mix(in srgb, var(--night) 70%, transparent);
+}
+
+.royal-invitation .rr-opening-hint:disabled {
+  cursor: default;
+}
+
+.royal-invitation .rr-opening-hint span {
+  display: inline-block;
+  animation: rr-open-nudge 1.8s ease-in-out infinite;
 }
 
 .royal-invitation .rr-replay-btn {
@@ -781,35 +1277,25 @@ body:has(.royal-invitation.palette-emerald) {
 @keyframes rr-seal-pulse {
   0%,
   100% {
-    box-shadow:
-      0 10px 22px rgba(0, 0, 0, 0.45),
-      inset 0 2px 5px rgba(255, 255, 255, 0.28),
-      inset 0 -4px 8px rgba(0, 0, 0, 0.35),
-      0 0 0 3px #b9893e,
-      0 0 0 0 rgba(185, 137, 62, 0);
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 0 rgba(185, 137, 62, 0));
   }
   50% {
-    box-shadow:
-      0 10px 22px rgba(0, 0, 0, 0.45),
-      inset 0 2px 5px rgba(255, 255, 255, 0.28),
-      inset 0 -4px 8px rgba(0, 0, 0, 0.35),
-      0 0 0 3px #e7d3a4,
-      0 0 22px 6px rgba(185, 137, 62, 0.35);
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 14px rgba(185, 137, 62, 0.45));
   }
 }
 
 @keyframes rr-seal-break {
   0% {
-    transform: translate(-50%, -40%) scale(1) rotate(0deg);
+    transform: translate(-50%, -42%) scale(1) rotate(0deg);
   }
   35% {
-    transform: translate(-50%, -40%) scale(1.12) rotate(-6deg);
+    transform: translate(-50%, -42%) scale(1.1) rotate(-5deg);
   }
   70% {
-    transform: translate(-52%, -36%) scale(1.05) rotate(8deg);
+    transform: translate(-52%, -38%) scale(1.04) rotate(7deg);
   }
   100% {
-    transform: translate(-50%, -28%) scale(0.9) rotate(12deg);
+    transform: translate(-50%, -30%) scale(0.88) rotate(10deg);
     opacity: 0.35;
   }
 }
@@ -824,14 +1310,82 @@ body:has(.royal-invitation.palette-emerald) {
   }
 }
 
+@keyframes rr-open-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rr-open-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes rr-open-mote {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.4;
+  }
+  85% {
+    opacity: 0.15;
+  }
+  100% {
+    transform: translateY(110vh) rotate(160deg);
+    opacity: 0;
+  }
+}
+
 @media (max-width: 480px) {
   .royal-invitation .rr-stage {
-    height: min(64vw, 250px);
+    height: min(64vw, 255px);
   }
 
   .royal-invitation .rr-wax {
-    width: 76px;
-    height: 76px;
+    width: 58px;
+    height: 58px;
+  }
+
+  .royal-invitation .rr-open-filigree {
+    opacity: 0.28;
+    width: 56px;
+    height: 56px;
+  }
+
+  .royal-invitation .rr-wax-crest {
+    font-size: 0.66rem;
+  }
+
+  .royal-invitation .rr-wax-tail {
+    height: 15px;
+    width: 8px;
+  }
+
+  .royal-invitation .rr-photo-medal {
+    width: 44px;
+    height: 44px;
+  }
+
+  .royal-invitation .rr-photo-medallions {
+    gap: 3.8rem;
+    bottom: 8%;
+  }
+
+  .royal-invitation .rr-card-portrait {
+    width: 32px;
+    height: 32px;
   }
 }
 
@@ -840,6 +1394,13 @@ body:has(.royal-invitation.palette-emerald) {
   .royal-invitation .rr-card,
   .royal-invitation .rr-wax,
   .royal-invitation .rr-opening,
+  .royal-invitation .rr-opening-glow,
+  .royal-invitation .rr-stage-glow,
+  .royal-invitation .rr-opening-mote,
+  .royal-invitation .rr-opening-hint span,
+  .royal-invitation .rr-opening-copy,
+  .royal-invitation .rr-stage,
+  .royal-invitation .rr-opening-actions,
   .royal-invitation .rr-count-digit,
   .royal-invitation .rr-fx-fall,
   .royal-invitation .rr-fx-sparkle,
