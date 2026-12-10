@@ -527,34 +527,48 @@ async function authCookieHeader(): Promise<HeadersInit> {
   }
 }
 
+async function readInvitationOnce(
+  url: string,
+  key: "template" | "work",
+  options: FetchFreshness = {}
+): Promise<InvitationTemplate | null> {
+  const headers = options.credentials ? await authCookieHeader() : {};
+  const fetcher = options.credentials ? authFetch : fetch;
+  const response = await fetcher(url, {
+    ...fetchCacheInit(options),
+    signal: serverFetchSignal(),
+    ...(options.credentials ? { credentials: options.credentials, headers } : {}),
+  });
+
+  if (!response.ok) {
+    return null;
+  }
+
+  const data = (await response.json()) as {
+    success?: boolean;
+    template?: InvitationTemplate;
+    work?: InvitationTemplate;
+  };
+
+  const invitation = key === "work" ? data.work || data.template : data.template;
+  return data.success && invitation ? invitation : null;
+}
+
 async function readInvitation(
   url: string,
   key: "template" | "work",
   options: FetchFreshness = {}
 ): Promise<InvitationTemplate | null> {
   try {
-    const headers = options.credentials ? await authCookieHeader() : {};
-    const fetcher = options.credentials ? authFetch : fetch;
-    const response = await fetcher(url, {
-      ...fetchCacheInit(options),
-      signal: serverFetchSignal(),
-      ...(options.credentials ? { credentials: options.credentials, headers } : {}),
-    });
-
-    if (!response.ok) {
+    return await readInvitationOnce(url, key, options);
+  } catch {
+    // One retry covers brief API/Mongo blips that otherwise become preview 404s.
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      return await readInvitationOnce(url, key, options);
+    } catch {
       return null;
     }
-
-    const data = (await response.json()) as {
-      success?: boolean;
-      template?: InvitationTemplate;
-      work?: InvitationTemplate;
-    };
-
-    const invitation = key === "work" ? data.work || data.template : data.template;
-    return data.success && invitation ? invitation : null;
-  } catch {
-    return null;
   }
 }
 

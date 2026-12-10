@@ -1,0 +1,15 @@
+/* Broken invitation photos: never show the browser broken-image glyph */
+[data-invite-root] img[data-invite-broken="1"] {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  max-width: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  position: absolute !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
