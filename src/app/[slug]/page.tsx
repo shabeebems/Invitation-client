@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { fetchWork, imageUrl, invitationTitle } from "@/lib/api";
 import { listingPhotos } from "@/lib/listing-photos";
+import GuestPoweredBy from "@/components/brand/GuestPoweredBy";
 import InvitationView from "@/components/templates/InvitationView";
 
 export async function generateMetadata({
@@ -65,5 +66,10 @@ export default async function WorkLivePage({
     notFound();
   }
 
-  return <InvitationView template={template} />;
+  return (
+    <>
+      <InvitationView template={template} />
+      <GuestPoweredBy />
+    </>
+  );
 }

@@ -1,6 +1,7 @@
 import { HERO_IMAGE_WIDTHS, heroImageUrl } from "@/lib/landing-assets";
 import { cormorant } from "@/lib/fonts";
 import LandingBotanical from "./LandingBotanical";
+import LandingHeroCtas from "./LandingHeroCtas";
 
 export default function LandingHero() {
   return (
@@ -36,12 +37,7 @@ export default function LandingHero() {
             From intimate gatherings to grand celebrations, find the perfect template to make your
             moments unforgettable.
           </p>
-          <a href="#templates" className="ld-cta">
-            Explore Templates
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </a>
+          <LandingHeroCtas />
         </div>
       </div>
     </section>
