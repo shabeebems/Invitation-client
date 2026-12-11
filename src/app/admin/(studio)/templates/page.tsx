@@ -2,6 +2,7 @@ import { fetchTemplates, imageUrl } from "@/lib/api";
 import Link from "next/link";
 import ThemePicker from "@/components/templates/ThemePicker";
 import TemplatePricingForm from "@/components/admin/TemplatePricingForm";
+import TemplateOrderForm from "@/components/admin/TemplateOrderForm";
 import TemplateListingImagesForm from "@/components/admin/TemplateListingImagesForm";
 import { EmptyState, PageHeader, Panel } from "@/components/admin/ui";
 
@@ -54,6 +55,7 @@ export default async function TemplatesPage() {
                     </Link>
                   </div>
                   <TemplateListingImagesForm slug={template.slug} images={template.images} />
+                  <TemplateOrderForm slug={template.slug} sortOrder={template.sortOrder} />
                   <TemplatePricingForm
                     slug={template.slug}
                     actualPrice={template.actualPrice}

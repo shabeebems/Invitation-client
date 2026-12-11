@@ -291,6 +291,8 @@ export type InvitationTemplate = {
   name: string;
   description: string;
   isActive: boolean;
+  /** Home-page listing rank; lower numbers appear first. */
+  sortOrder?: number;
   /** Template list price in rupees. */
   actualPrice?: number;
   /** Template offer price in rupees. */
@@ -380,6 +382,28 @@ export async function saveTemplatePricing(
   }
 
   return { actualPrice: data.template.actualPrice, offerPrice: data.template.offerPrice };
+}
+
+export async function saveTemplateOrder(
+  slug: string,
+  sortOrder: number
+): Promise<Pick<InvitationTemplate, "sortOrder">> {
+  const response = await authFetch(`${API_URL}/api/templates/${slug}/order`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ sortOrder }),
+  });
+  const data = (await response.json()) as {
+    success?: boolean;
+    message?: string;
+    template?: Pick<InvitationTemplate, "sortOrder">;
+  };
+
+  if (!response.ok || !data.success || !data.template) {
+    throw new Error(data.message || "Could not save order");
+  }
+
+  return { sortOrder: data.template.sortOrder };
 }
 
 export async function uploadTemplateListingImage(
