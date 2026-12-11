@@ -24,6 +24,7 @@ import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-section
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
 import { resolveMapsUrl } from "@/lib/maps-href";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
+import InvitationShareButton from "@/components/templates/shared/InvitationShareButton";
 
 export default function AureliaNocturneInvitation({
   template,
@@ -58,6 +59,9 @@ export default function AureliaNocturneInvitation({
     setFooterLayout,
     setStoryLayout,
     setDressColors,
+    previewing,
+    payOpen,
+    commitText,
     themeTitle,
     chrome,
     leaveModal,
@@ -263,6 +267,14 @@ export default function AureliaNocturneInvitation({
         {isSectionEnabled(enabled, "footer") ? (
           <AureliaFooter editing={editing} field={field} />
         ) : null}
+
+        <InvitationShareButton
+          draft={draft}
+          editing={editing}
+          hide={previewing || payOpen || sealed}
+          tone="aurelia"
+          onSave={(message) => commitText("shareMessage", message)}
+        />
       </div>
     </main>
   );

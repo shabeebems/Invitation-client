@@ -25,9 +25,8 @@ import {
   PROGRAM_ITEM_MAX,
   clampText,
 } from "@/lib/content-limits";
-import { buildHouseShareMessage } from "@/lib/share-message";
 import { resolveMapsUrl } from "@/lib/maps-href";
-import { useShareMessage } from "@/components/templates/shared/useShareMessage";
+import InvitationShareButton from "@/components/templates/shared/InvitationShareButton";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 
@@ -71,13 +70,6 @@ export default function HouseWarmingInvitation({
   const [openingKey, setOpeningKey] = useState(0);
   const onCoverChange = useCallback((covering: boolean) => setOpened(!covering), []);
   const heroSrc = imageUrl(draft.images, "hero");
-
-  const share = useShareMessage({
-    draft,
-    builtMessage: buildHouseShareMessage(content),
-    editing,
-    onSave: (message) => commitText("shareMessage", message),
-  });
 
   const program = content.programItems || [];
 
@@ -273,24 +265,14 @@ export default function HouseWarmingInvitation({
             />
           ) : null}
 
-          <a
-            className={`hw-wa fixed right-[max(1.5rem,env(safe-area-inset-right,0px))] z-[10060] inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/40 text-white no-underline shadow-lg transition-transform hover:scale-105 ${editable ? "bottom-[calc(max(14px,env(safe-area-inset-bottom,0px))+6.5rem)]" : "bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))]"} ${previewing || payOpen ? "pointer-events-none invisible" : ""}`}
-            href={share.href}
-            onClick={share.onClick}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={share.label}
-            aria-hidden={previewing || payOpen}
-          >
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M12 2a10 10 0 0 0-8.7 15l-1.2 4.3 4.4-1.2A10 10 0 1 0 12 2zm5.6 14.2c-.2.7-1.3 1.2-1.8 1.3-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-3.9-4.7-4.1-.2-.2-1.3-1.7-1.3-3.3 0-1.5.8-2.3 1.1-2.6.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5.2.6.7 2 .8 2.1.1.2.1.3 0 .5l-.3.5c-.1.2-.3.3-.4.5-.2.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1l.8-1c.2-.2.4-.2.6-.1.2.1 1.6.8 1.9.9.3.2.5.2.6.3.1.2.1 1-.1 1.7z"
-              />
-            </svg>
-          </a>
-          {share.modal}
-          {share.blockedNote}
+          <InvitationShareButton
+            draft={draft}
+            editing={editing}
+            hide={previewing || payOpen}
+            tone="house"
+            iconOnly
+            onSave={(message) => commitText("shareMessage", message)}
+          />
         </>
       ) : null}
     </main>

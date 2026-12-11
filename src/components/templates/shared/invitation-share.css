@@ -1,0 +1,195 @@
+/* Shared WhatsApp share control — tone classes match each invitation palette. */
+
+@keyframes invite-share-enter {
+  0% {
+    opacity: 0;
+    transform: translate(22px, 28px) scale(0.45);
+    filter: blur(2px);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-3px, -5px) scale(1.1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes invite-share-leave {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(18px, 24px) scale(0.4);
+    filter: blur(2px);
+  }
+}
+
+@keyframes invite-share-pulse {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+.invite-share-btn {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  z-index: 10060;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 999px;
+  padding: 0.7rem 1.15rem;
+  text-decoration: none;
+  letter-spacing: 0.16em;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  transform-origin: 85% 85%;
+  transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.invite-share-btn.is-editing {
+  bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 6.5rem);
+}
+
+.invite-share-btn.is-hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.invite-share-btn.is-icon {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+}
+
+.invite-share-btn.is-enter {
+  animation: invite-share-enter 0.55s cubic-bezier(0.2, 1.25, 0.36, 1) both;
+}
+
+.invite-share-btn.is-leave {
+  animation: invite-share-leave 0.34s ease-in both;
+  pointer-events: none;
+}
+
+.invite-share-pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid currentColor;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.invite-share-btn.is-enter .invite-share-pulse {
+  animation: invite-share-pulse 0.7s ease-out 0.12s both;
+}
+
+.invite-share-btn:hover:not(.is-enter):not(.is-leave) {
+  transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invite-share-btn.is-enter,
+  .invite-share-btn.is-leave,
+  .invite-share-btn.is-enter .invite-share-pulse {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+  }
+}
+
+.invite-share-label {
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .invite-share-btn:not(.is-icon) .invite-share-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .invite-share-btn:not(.is-icon) {
+    width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+  }
+}
+
+.invite-share-btn.tone-royal {
+  border: 1px solid rgba(243, 232, 205, 0.45);
+  color: #e7d3a4;
+  background: rgba(24, 18, 12, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.invite-share-btn.tone-velvet {
+  border: 1px solid rgba(215, 183, 124, 0.55);
+  color: var(--vh-champagne, #e7d3a4);
+  background: rgba(var(--vh-wine-rgb, 88, 24, 36), 0.82);
+}
+
+.invite-share-btn.tone-house {
+  right: max(1.5rem, env(safe-area-inset-right, 0px));
+  bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #fff;
+  background: rgba(24, 60, 44, 0.88);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+}
+
+.invite-share-btn.tone-house.is-editing {
+  bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 6.5rem);
+}
+
+.invite-share-btn.tone-botanical {
+  border: 1px solid rgba(90, 110, 72, 0.35);
+  color: #3f4f34;
+  background: rgba(247, 243, 232, 0.92);
+  box-shadow: 0 8px 20px rgba(55, 64, 40, 0.12);
+}
+
+.invite-share-btn.tone-ruby {
+  border: 1px solid rgba(232, 196, 140, 0.45);
+  color: #f3e2c0;
+  background: rgba(92, 18, 36, 0.88);
+}
+
+.invite-share-btn.tone-aurelia {
+  border: 1px solid rgba(220, 201, 166, 0.45);
+  color: #f5efe4;
+  background: rgba(11, 18, 38, 0.88);
+}
+
+.invite-share-btn.tone-cream {
+  border: 1px solid rgba(40, 36, 30, 0.18);
+  color: #2a2620;
+  background: rgba(251, 247, 239, 0.94);
+  box-shadow: 0 8px 18px rgba(40, 36, 30, 0.1);
+}

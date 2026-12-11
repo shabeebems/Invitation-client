@@ -23,6 +23,7 @@ import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-section
 import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
 import { resolveMapsUrl } from "@/lib/maps-href";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
+import InvitationShareButton from "@/components/templates/shared/InvitationShareButton";
 import { formatDateTimeLabel } from "@/components/templates/shared/addItemFormat";
 import {
   type InvitationTemplate,
@@ -64,6 +65,9 @@ export default function BotanicalScriptInvitation({
     setStoryLayout,
     setQuoteLayout,
     commitProgramItem,
+    previewing,
+    payOpen,
+    commitText,
     themeTitle,
     chrome,
     leaveModal,
@@ -324,6 +328,14 @@ export default function BotanicalScriptInvitation({
             onLayoutChange={setFooterLayout}
           />
         ) : null}
+
+        <InvitationShareButton
+          draft={draft}
+          editing={editing}
+          hide={previewing || payOpen || sealed}
+          tone="botanical"
+          onSave={(message) => commitText("shareMessage", message)}
+        />
       </div>
     </main>
   );

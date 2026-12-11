@@ -56,10 +56,9 @@ function weddingVenueLine(content: TemplateContent) {
   return clean(content.addressFull);
 }
 
-export function buildWeddingShareMessage(
-  content: TemplateContent,
-  options: { occasion?: string; closing?: string } = {}
-) {
+const SHARE_CLOSING = "We would be honored to have you with us.";
+
+function buildWeddingShareMessage(content: TemplateContent) {
   const parts: string[] = [];
   const bismillah = clean(content.bismillah);
   const couple = [clean(content.groomName), clean(content.brideName)].filter(Boolean).join(" & ");
@@ -69,7 +68,7 @@ export function buildWeddingShareMessage(
     parts.push(bismillah);
   }
 
-  const intro = [`You're invited to the ${options.occasion || "wedding"}${couple ? ` of *${couple}*` : ""}`];
+  const intro = [`You're invited to the wedding${couple ? ` of *${couple}*` : ""}`];
   if (families.length === 1) {
     intro.push(`Hosted by the family of ${families[0]}`);
   } else if (families.length === 2) {
@@ -87,15 +86,11 @@ export function buildWeddingShareMessage(
   }
 
   parts.push(intro.join("\n"));
-
-  if (options.closing) {
-    parts.push(options.closing);
-  }
-
+  parts.push(SHARE_CLOSING);
   return parts.join("\n\n");
 }
 
-export function buildHouseShareMessage(content: TemplateContent) {
+function buildHouseShareMessage(content: TemplateContent) {
   const parts: string[] = [];
   const bismillah = clean(content.bismillah);
   const houseName = clean(content.houseName);
@@ -128,12 +123,27 @@ export function buildHouseShareMessage(content: TemplateContent) {
     parts.push(`📍 *Address:*\n${address}`);
   }
 
+  parts.push(SHARE_CLOSING);
   return parts.join("\n\n");
+}
+
+/** One shared WhatsApp body for every template (wedding or housewarming). */
+export function buildInvitationShareMessage(content: TemplateContent) {
+  if (clean(content.houseName)) {
+    return buildHouseShareMessage(content);
+  }
+  return buildWeddingShareMessage(content);
 }
 
 /** The owner's edited message when set, otherwise the message built from the invitation details. */
 export function resolveShareMessage(content: TemplateContent, builtMessage: string) {
   return clean(content.shareMessage) || builtMessage;
+}
+
+/** Corner Share button is on by default; only explicit off values hide it. */
+export function isShareEnabled(content: TemplateContent | undefined) {
+  const raw = clean(content?.shareEnabled).toLowerCase();
+  return raw !== "false" && raw !== "0" && raw !== "off" && raw !== "no";
 }
 
 export function withInvitationLink(message: string, url: string) {

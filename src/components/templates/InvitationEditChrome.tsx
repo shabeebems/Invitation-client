@@ -171,6 +171,8 @@ export default function InvitationEditChrome({
   sectionCatalog,
   enabledSections,
   onSectionToggle,
+  shareEnabled = true,
+  onShareEnabledChange,
   selectedSongId = "",
   onSongChange,
   workId = "",
@@ -202,6 +204,8 @@ export default function InvitationEditChrome({
   sectionCatalog?: SectionDef[];
   enabledSections?: string[];
   onSectionToggle?: (sectionId: string, on: boolean) => void;
+  shareEnabled?: boolean;
+  onShareEnabledChange?: (on: boolean) => void;
   selectedSongId?: string;
   onSongChange?: (song: { id: string; title: string; url: string } | null) => void;
   workId?: string;
@@ -454,6 +458,26 @@ export default function InvitationEditChrome({
                   </label>
                 );
               })}
+              {onShareEnabledChange ? (
+                <>
+                  <p className="ed-panel-subtitle">Extras</p>
+                  <label className="ed-option ed-option--check ed-option--share">
+                    <span>
+                      Corner Share button
+                      <span className="ed-option-note">WhatsApp button on the corner</span>
+                    </span>
+                    <input
+                      type="checkbox"
+                      checked={shareEnabled}
+                      onChange={(event) => onShareEnabledChange(event.target.checked)}
+                    />
+                    <span className="ed-switch" aria-hidden="true" />
+                  </label>
+                  <p className="ed-panel-hint">
+                    Turns the floating Share button on or off for guests. Off hides it from the invitation.
+                  </p>
+                </>
+              ) : null}
             </div>
           ) : null}
 

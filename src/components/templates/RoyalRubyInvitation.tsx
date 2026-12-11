@@ -23,6 +23,7 @@ import { MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
 import { imageUrl, type InvitationTemplate } from "@/lib/api";
 import { resolveMapsUrl } from "@/lib/maps-href";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
+import InvitationShareButton from "@/components/templates/shared/InvitationShareButton";
 import { formatDayMonthPipe } from "@/components/templates/shared/addItemFormat";
 
 export default function RoyalRubyInvitation({
@@ -57,6 +58,9 @@ export default function RoyalRubyInvitation({
     addGalleryItemFromForm,
     removeGalleryItem,
     setGalleryLayout,
+    previewing,
+    payOpen,
+    commitText,
     themeTitle,
     chrome,
     leaveModal,
@@ -293,6 +297,14 @@ export default function RoyalRubyInvitation({
             onLayoutChange={setFooterLayout}
           />
         ) : null}
+
+        <InvitationShareButton
+          draft={draft}
+          editing={editing}
+          hide={previewing || payOpen || sealed}
+          tone="ruby"
+          onSave={(message) => commitText("shareMessage", message)}
+        />
       </div>
     </main>
   );

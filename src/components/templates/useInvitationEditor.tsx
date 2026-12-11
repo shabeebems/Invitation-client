@@ -41,6 +41,7 @@ import {
   type TemplateSectionFamily,
 } from "@/lib/template-sections";
 import { ambianceEffectsForFamily } from "@/lib/template-ambiance";
+import { isShareEnabled } from "@/lib/share-message";
 
 function clampContent(content: TemplateContent): TemplateContent {
   const next: TemplateContent = { ...content };
@@ -514,6 +515,10 @@ export function useInvitationEditor({
       void persist(nextContent);
       return { ...prev, content: nextContent };
     });
+  }
+
+  function setShareEnabled(on: boolean) {
+    commit("shareEnabled", on ? "true" : "false");
   }
 
   function commitEventDate(value: string, categoryName = "wedding"): boolean {
@@ -1184,6 +1189,8 @@ export function useInvitationEditor({
       sectionCatalog={sectionCatalog}
       enabledSections={enabledSections}
       onSectionToggle={sectionFamily ? setSectionEnabled : undefined}
+      shareEnabled={isShareEnabled(draft.content)}
+      onShareEnabledChange={setShareEnabled}
       selectedSongId={draft.content.selectedSongId || ""}
       onSongChange={setSelectedSong}
       workId={draft.source === "work" ? draft.id : ""}
@@ -1224,6 +1231,7 @@ export function useInvitationEditor({
     persist,
     field,
     commitText: commit,
+    setShareEnabled,
     commitEventDate,
     changeImage,
     changeGalleryImage,

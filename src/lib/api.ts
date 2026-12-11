@@ -74,6 +74,8 @@ export type TemplateContent = {
   shareText?: string;
   /** Owner-edited WhatsApp message; empty means it is built from the invitation details. */
   shareMessage?: string;
+  /** "false" hides the corner Share button; empty/true keeps it visible. */
+  shareEnabled?: string;
   envelopeTagline?: string;
   skipLabel?: string;
   openHint?: string;

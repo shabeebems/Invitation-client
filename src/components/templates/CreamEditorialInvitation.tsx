@@ -26,6 +26,7 @@ import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { MAX_LOVE_STORY_ITEMS, MAX_PROGRAM_ITEMS } from "@/lib/content-limits";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
+import InvitationShareButton from "@/components/templates/shared/InvitationShareButton";
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
 import { resolveMapsUrl } from "@/lib/maps-href";
 
@@ -70,6 +71,9 @@ export default function CreamEditorialInvitation({
     setFooterLayout,
     setStoryLayout,
     setDressColors,
+    previewing,
+    payOpen,
+    commitText,
     themeTitle,
     chrome,
     leaveModal,
@@ -461,6 +465,14 @@ export default function CreamEditorialInvitation({
             onLayoutChange={setMinimalFooterLayout}
           />
         ) : null}
+
+        <InvitationShareButton
+          draft={draft}
+          editing={editing}
+          hide={previewing || payOpen || sealed}
+          tone="cream"
+          onSave={(message) => commitText("shareMessage", message)}
+        />
       </div>
     </main>
   );

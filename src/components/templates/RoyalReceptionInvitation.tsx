@@ -19,12 +19,9 @@ import { normalizeAmbianceEffect, SiteAmbiance } from "@/components/templates/ro
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
 import { resolveMapsUrl } from "@/lib/maps-href";
-import { buildWeddingShareMessage } from "@/lib/share-message";
-import { useShareMessage } from "@/components/templates/shared/useShareMessage";
+import InvitationShareButton from "@/components/templates/shared/InvitationShareButton";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 import { formatMonthYear } from "@/components/templates/shared/addItemFormat";
-
-const SHARE_OPTIONS = { occasion: "wedding reception", closing: "Please join us with your duas 🤲" };
 
 export default function RoyalReceptionInvitation({
   template,
@@ -73,12 +70,6 @@ export default function RoyalReceptionInvitation({
   const brideImageUrl = imageUrl(draft.images, "bride");
   const groomsInitial = (content.groomName || "").trim().charAt(0) || "I";
   const bridesInitial = (content.brideName || "").trim().charAt(0) || "A";
-  const share = useShareMessage({
-    draft,
-    builtMessage: buildWeddingShareMessage(content, SHARE_OPTIONS),
-    editing,
-    onSave: (message) => commitText("shareMessage", message),
-  });
   const themeClass = /emerald/i.test(themeTitle) ? " palette-emerald" : " palette-velvet";
   const ambianceEffect = normalizeAmbianceEffect(content.ambianceEffect);
   const enabled = useMemo(
@@ -251,26 +242,13 @@ export default function RoyalReceptionInvitation({
 
         {isSectionEnabled(enabled, "footer") ? <RoyalFooter editable={editable} field={field} /> : null}
 
-      <a
-        className={`invite-share font-caps fixed right-[max(14px,env(safe-area-inset-right,0px))] z-[10060] inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#f3e8cd73] px-4 py-3 text-[10px] tracking-[2px] text-[#e7d3a4] uppercase no-underline ${editable ? "bottom-[calc(max(14px,env(safe-area-inset-bottom,0px))+6.5rem)]" : "bottom-[max(18px,env(safe-area-inset-bottom,0px))]"}${hideShare ? " pointer-events-none invisible" : ""}`}
-        href={share.href}
-        onClick={share.onClick}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={share.label}
-        aria-hidden={hideShare}
-        tabIndex={hideShare ? -1 : undefined}
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path
-            fill="currentColor"
-            d="M12 2a10 10 0 0 0-8.7 15l-1.2 4.3 4.4-1.2A10 10 0 1 0 12 2zm5.6 14.2c-.2.7-1.3 1.2-1.8 1.3-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-3.9-4.7-4.1-.2-.2-1.3-1.7-1.3-3.3 0-1.5.8-2.3 1.1-2.6.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .6.5.2.6.7 2 .8 2.1.1.2.1.3 0 .5l-.3.5c-.1.2-.3.3-.4.5-.2.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1l.8-1c.2-.2.4-.2.6-.1.2.1 1.6.8 1.9.9.3.2.5.2.6.3.1.2.1 1-.1 1.7z"
-          />
-        </svg>
-        <span className="max-sm:sr-only">Share</span>
-      </a>
-      {share.modal}
-      {share.blockedNote}
+      <InvitationShareButton
+        draft={draft}
+        editing={editing}
+        hide={hideShare}
+        tone="royal"
+        onSave={(message) => commitText("shareMessage", message)}
+      />
       </div>
     </main>
   );

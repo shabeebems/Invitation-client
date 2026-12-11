@@ -21,12 +21,9 @@ import { normalizeAmbianceEffect } from "@/lib/template-ambiance";
 import { isSectionEnabled, resolveEnabledSections } from "@/lib/template-sections";
 import { type InvitationTemplate, imageUrl } from "@/lib/api";
 import { resolveMapsUrl } from "@/lib/maps-href";
-import { buildWeddingShareMessage } from "@/lib/share-message";
-import { useShareMessage } from "@/components/templates/shared/useShareMessage";
+import InvitationShareButton from "@/components/templates/shared/InvitationShareButton";
 import { useAddItemModal } from "@/components/templates/shared/useAddItemModal";
 import { formatShortDate } from "@/components/templates/shared/addItemFormat";
-
-const SHARE_OPTIONS = { occasion: "wedding", closing: "We would be honored to have you with us." };
 
 export default function VelvetHeritageInvitation({
   template,
@@ -76,12 +73,6 @@ export default function VelvetHeritageInvitation({
   const openingDate = [content.weekday, [content.day, content.monthYear].filter(Boolean).join(" ")]
     .filter(Boolean)
     .join(" · ");
-  const share = useShareMessage({
-    draft,
-    builtMessage: buildWeddingShareMessage(content, SHARE_OPTIONS),
-    editing,
-    onSave: (message) => commitText("shareMessage", message),
-  });
   // Persist via velvet catalog; SiteAmbiance reuses the royal particle renderer.
   const ambianceEffect = normalizeRoyalAmbiance(
     normalizeAmbianceEffect(content.ambianceEffect, "velvet")
@@ -218,20 +209,13 @@ export default function VelvetHeritageInvitation({
           />
         ) : null}
 
-        <a
-          className={`vh-share vh-cap-title${editable ? " is-editing" : ""}${hideShare ? " is-hidden" : ""}`}
-          href={share.href}
-          onClick={share.onClick}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={share.label}
-          aria-hidden={hideShare}
-          tabIndex={hideShare ? -1 : undefined}
-        >
-          Share
-        </a>
-        {share.modal}
-        {share.blockedNote}
+        <InvitationShareButton
+          draft={draft}
+          editing={editing}
+          hide={hideShare}
+          tone="velvet"
+          onSave={(message) => commitText("shareMessage", message)}
+        />
       </div>
     </main>
   );
