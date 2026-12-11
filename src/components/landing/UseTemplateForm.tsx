@@ -66,6 +66,11 @@ function detailFieldsFor(categoryName: string): DetailField[] {
       WEEKDAY_FIELD,
       { key: "addressFull", label: "Full address", placeholder: "House, street and area" },
       { key: "venueCity", label: "City", placeholder: "e.g. Kozhikode" },
+      {
+        key: "mapsUrl",
+        label: "Map link",
+        placeholder: "Paste a Google Maps link",
+      },
       PHONE_FIELD,
     ];
   }
@@ -74,22 +79,15 @@ function detailFieldsFor(categoryName: string): DetailField[] {
     return [
       { key: "groomName", label: "Groom name", required: true, placeholder: "Enter groom's name" },
       { key: "brideName", label: "Bride name", required: true, placeholder: "Enter bride's name" },
-      {
-        key: "hostNames",
-        label: "Groom's parents",
-        required: true,
-        placeholder: "e.g. Mr. Abdul Rahman & Mrs. Amina",
-      },
-      {
-        key: "brideParents",
-        label: "Bride's parents",
-        required: true,
-        placeholder: "e.g. Mr. Nizar Ahmed & Mrs. Suhara",
-      },
       DATE_FIELD,
       WEEKDAY_FIELD,
       { key: "venueName", label: "Venue", required: true, placeholder: "e.g. Grand Palace Hall" },
       { key: "venueCity", label: "City", placeholder: "e.g. Kozhikode" },
+      {
+        key: "mapsUrl",
+        label: "Map link",
+        placeholder: "Paste a Google Maps link",
+      },
       PHONE_FIELD,
     ];
   }
@@ -100,6 +98,11 @@ function detailFieldsFor(categoryName: string): DetailField[] {
     WEEKDAY_FIELD,
     { key: "venueName", label: "Venue", required: true, placeholder: "e.g. Grand Palace Hall" },
     { key: "venueCity", label: "City", placeholder: "e.g. Kozhikode" },
+    {
+      key: "mapsUrl",
+      label: "Map link",
+      placeholder: "Paste a Google Maps link",
+    },
     PHONE_FIELD,
   ];
 }
@@ -302,7 +305,7 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
             <label
               key={field.key}
               className={`block text-[13px] font-medium text-[#3a4a40] ${
-                field.key === "addressFull" ? "sm:col-span-2" : ""
+                field.key === "addressFull" || field.key === "mapsUrl" ? "sm:col-span-2" : ""
               }`}
             >
               <span className="flex items-baseline justify-between gap-2">
