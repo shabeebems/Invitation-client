@@ -163,6 +163,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+.mi-amount-inline {
+  margin: 3px 0 0;
+  color: var(--mi-ink-soft);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mi-amount-inline s {
+  margin-left: 6px;
+  color: var(--mi-muted);
+  font-weight: 400;
+}
+
 .mi-tags {
   grid-area: tags;
   display: flex;
@@ -219,6 +232,34 @@
   white-space: nowrap;
 }
 
+.mi-amount {
+  display: none;
+  grid-area: amount;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  color: var(--mi-ink);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mi-amount-label {
+  color: var(--mi-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mi-amount-list {
+  color: var(--mi-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
 /* ---------- Actions ---------- */
 
 .mi-actions {
@@ -226,11 +267,42 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 2px;
+  gap: 6px;
 }
 
 .mi-actions > .mi-icon {
   display: none;
+}
+
+.mi-publish {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--mi-ink);
+  color: #fbf6ea;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s;
+}
+
+.mi-publish svg {
+  width: 14px;
+  height: 14px;
+}
+
+.mi-publish:hover {
+  background: #245440;
+}
+
+.mi-publish:focus-visible {
+  outline: 2px solid var(--mi-ink);
+  outline-offset: 2px;
 }
 
 .mi-icon {
@@ -497,8 +569,8 @@
 
   .mi-cols,
   .mi-row {
-    grid-template-columns: 96px minmax(0, 1fr) 140px 92px 112px 136px;
-    grid-template-areas: "thumb main cat status date actions";
+    grid-template-columns: 96px minmax(0, 1fr) 130px 84px 96px 112px 168px;
+    grid-template-areas: "thumb main cat status amount date actions";
     column-gap: 24px;
   }
 
@@ -525,6 +597,10 @@
     grid-area: status;
   }
 
+  .mi-col-amount {
+    grid-area: amount;
+  }
+
   .mi-col-date {
     grid-area: date;
   }
@@ -543,11 +619,16 @@
     font-size: 13px;
   }
 
+  .mi-amount {
+    display: flex;
+  }
+
   .mi-date {
     display: block;
   }
 
-  .mi-date-inline {
+  .mi-date-inline,
+  .mi-amount-inline {
     display: none;
   }
 }
@@ -555,7 +636,7 @@
 @media (min-width: 1280px) {
   .mi-cols,
   .mi-row {
-    grid-template-columns: 112px minmax(0, 1fr) 160px 100px 120px 136px;
+    grid-template-columns: 112px minmax(0, 1fr) 150px 92px 104px 120px 176px;
     column-gap: 28px;
   }
 

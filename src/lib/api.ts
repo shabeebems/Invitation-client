@@ -299,6 +299,8 @@ export type InvitationTemplate = {
   offerPrice?: number;
   /** Work payment state — source of truth for Live vs Draft. */
   paymentStatus?: "unpaid" | "paid";
+  /** Whole rupees charged when this work was published. */
+  paidAmount?: number | null;
   isPublished?: boolean;
   publishedAt?: string | null;
   createdAt?: string;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   API_URL,
   imageUrl,
@@ -12,12 +13,20 @@ import {
 } from "@/lib/api";
 import { authFetch } from "@/lib/auth-fetch";
 import { cormorant } from "@/lib/fonts";
+import { markNavigationStart } from "@/lib/navigation-busy";
+import PublishPaymentModal from "@/components/landing/PublishPaymentModal";
 import "./my-invitations.css";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
   year: "numeric",
+});
+
+const RUPEES = new Intl.NumberFormat("en-IN", {
+  style: "currency",
+  currency: "INR",
+  maximumFractionDigits: 0,
 });
 
 function PlusIcon() {
@@ -94,6 +103,16 @@ function MoreIcon() {
   );
 }
 
+function PublishIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 16V5" />
+      <path d="m8.5 8.5 3.5-3.5 3.5 3.5" />
+      <path d="M5 19h14" />
+    </svg>
+  );
+}
+
 function thumbFor(work: InvitationTemplate) {
   const url = imageUrl(work.images, "hero") || work.images?.[0]?.url || "";
 
@@ -109,6 +128,14 @@ function dateFor(work: InvitationTemplate) {
   return date && !Number.isNaN(date.getTime()) ? DATE_FORMAT.format(date) : "";
 }
 
+function amountFor(work: InvitationTemplate, live: boolean) {
+  if (live) {
+    return typeof work.paidAmount === "number" ? work.paidAmount : null;
+  }
+
+  return typeof work.offerPrice === "number" ? work.offerPrice : null;
+}
+
 function SkeletonRow() {
   return (
     <li className="mi-row mi-row--skeleton" aria-hidden="true">
@@ -122,11 +149,13 @@ function SkeletonRow() {
 }
 
 export default function MyInvitations() {
+  const router = useRouter();
   const [works, setWorks] = useState<InvitationTemplate[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copiedSlug, setCopiedSlug] = useState("");
   const [menuSlug, setMenuSlug] = useState("");
+  const [publishWork, setPublishWork] = useState<InvitationTemplate | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -200,6 +229,23 @@ export default function MyInvitations() {
     }
   }
 
+  function openPublish(work: InvitationTemplate) {
+    setMenuSlug("");
+    setPublishWork(work);
+  }
+
+  async function finishPublish(orderId?: string) {
+    const slug = publishWork?.slug;
+    if (!slug) {
+      return;
+    }
+
+    void orderId;
+    markNavigationStart();
+    router.push(`/user/published/${slug}`);
+    return slug;
+  }
+
   function renderMenu(work: InvitationTemplate) {
     const open = menuSlug === work.slug;
     const live = isInvitationLive(work);
@@ -232,7 +278,17 @@ export default function MyInvitations() {
                 <LinkIcon />
                 Copy guest link
               </button>
-            ) : null}
+            ) : (
+              <button
+                type="button"
+                role="menuitem"
+                className="mi-menu-item mi-menu-item--compact"
+                onClick={() => openPublish(work)}
+              >
+                <PublishIcon />
+                Publish
+              </button>
+            )}
             <Link
               href={invitationEditHref(work, "customer")}
               role="menuitem"
@@ -328,12 +384,19 @@ export default function MyInvitations() {
             <span className="mi-col-main">Invitation</span>
             <span className="mi-col-cat">Occasion</span>
             <span className="mi-col-status">Status</span>
+            <span className="mi-col-amount">Amount</span>
             <span className="mi-col-date">Updated</span>
           </li>
           {works.map((work) => {
             const thumb = thumbFor(work);
             const date = dateFor(work);
             const live = isInvitationLive(work);
+            const amount = amountFor(work, live);
+            const showListPrice =
+              !live &&
+              typeof work.actualPrice === "number" &&
+              typeof amount === "number" &&
+              work.actualPrice > amount;
             const primaryHref = live ? invitationLiveHref(work) : invitationEditHref(work, "customer");
             const copied = copiedSlug === work.slug;
 
@@ -352,6 +415,13 @@ export default function MyInvitations() {
                   </h2>
                   {work.description ? <p className="mi-desc">{work.description}</p> : null}
                   {date ? <p className="mi-date-inline">{date}</p> : null}
+                  {typeof amount === "number" ? (
+                    <p className="mi-amount-inline">
+                      {live ? "Paid " : ""}
+                      {RUPEES.format(amount)}
+                      {showListPrice ? <s>{RUPEES.format(work.actualPrice!)}</s> : null}
+                    </p>
+                  ) : null}
                 </div>
 
                 <div className="mi-tags">
@@ -362,10 +432,31 @@ export default function MyInvitations() {
                   </span>
                 </div>
 
+                <span className="mi-amount">
+                  {typeof amount === "number" ? (
+                    <>
+                      {live ? <span className="mi-amount-label">Paid</span> : null}
+                      <span className="mi-amount-value">{RUPEES.format(amount)}</span>
+                      {showListPrice ? <s className="mi-amount-list">{RUPEES.format(work.actualPrice!)}</s> : null}
+                    </>
+                  ) : (
+                    "—"
+                  )}
+                </span>
+
                 <span className="mi-date">{date}</span>
 
                 <div className="mi-actions">
-                  {live ? (
+                  {!live ? (
+                    <button
+                      type="button"
+                      className="mi-publish"
+                      onClick={() => openPublish(work)}
+                    >
+                      <PublishIcon />
+                      Publish
+                    </button>
+                  ) : (
                     <button
                       type="button"
                       className={`mi-icon${copied ? " is-done" : ""}`}
@@ -375,7 +466,7 @@ export default function MyInvitations() {
                     >
                       {copied ? <CheckIcon /> : <LinkIcon />}
                     </button>
-                  ) : null}
+                  )}
                   <Link
                     href={invitationEditHref(work, "customer")}
                     className="mi-icon"
@@ -395,6 +486,15 @@ export default function MyInvitations() {
       <p className={`mi-toast${copiedSlug ? " is-visible" : ""}`} role="status" aria-live="polite">
         {copiedSlug ? "Guest link copied" : ""}
       </p>
+
+      <PublishPaymentModal
+        open={Boolean(publishWork)}
+        templateId={publishWork?.templateId || ""}
+        workSlug={publishWork?.slug}
+        invitationName={publishWork?.name || "Invitation"}
+        onClose={() => setPublishWork(null)}
+        onSuccess={finishPublish}
+      />
     </div>
   );
 }

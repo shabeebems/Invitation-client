@@ -1,11 +1,13 @@
 "use client";
 
-import { FormEvent, useMemo, useRef, useState } from "react";
+import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   createWork,
+  fetchWorks,
   invitationEditHref,
+  isInvitationLive,
   type InvitationTemplate,
   type TemplateContent,
 } from "@/lib/api";
@@ -19,6 +21,8 @@ import {
 } from "@/lib/event-date";
 import { markNavigationStart } from "@/lib/navigation-busy";
 import { maxForContentField } from "@/lib/content-limits";
+import ExistingDraftModal from "@/components/landing/ExistingDraftModal";
+import BrandLoader from "@/components/brand/BrandLoader";
 
 type DetailField = {
   key: keyof TemplateContent;
@@ -174,6 +178,12 @@ function EventDateField({
   );
 }
 
+function newestDraftFirst(a: InvitationTemplate, b: InvitationTemplate) {
+  const aTime = Date.parse(a.updatedAt || a.createdAt || "") || 0;
+  const bTime = Date.parse(b.updatedAt || b.createdAt || "") || 0;
+  return bTime - aTime;
+}
+
 export default function UseTemplateForm({ template }: { template: InvitationTemplate }) {
   const router = useRouter();
   const categoryName = template.categoryName || "";
@@ -182,6 +192,47 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
   const [details, setDetails] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [checkingDrafts, setCheckingDrafts] = useState(true);
+  const [existingDraft, setExistingDraft] = useState<InvitationTemplate | null>(null);
+  const [useExistingPrompt, setUseExistingPrompt] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void fetchWorks({ credentials: "include" })
+      .then((works) => {
+        if (cancelled) {
+          return;
+        }
+
+        const draft =
+          works
+            .filter((work) => work.templateId === template.id && !isInvitationLive(work))
+            .sort(newestDraftFirst)[0] || null;
+
+        setExistingDraft(draft);
+        setUseExistingPrompt(Boolean(draft));
+        setCheckingDrafts(false);
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCheckingDrafts(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [template.id]);
+
+  function continueExistingDraft() {
+    if (!existingDraft) {
+      return;
+    }
+
+    markNavigationStart();
+    router.push(invitationEditHref(existingDraft, "customer"));
+  }
 
   function setEventDate(value: string) {
     if (value && !isEventDateAllowed(value)) {
@@ -273,8 +324,20 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
     }
   }
 
+  if (checkingDrafts) {
+    return <BrandLoader variant="inline" label="Checking invitations" />;
+  }
+
   return (
     <form onSubmit={(event) => void onSubmit(event)} noValidate>
+      {useExistingPrompt && existingDraft ? (
+        <ExistingDraftModal
+          invitationName={existingDraft.name || template.name}
+          onContinue={continueExistingDraft}
+          onCreateNew={() => setUseExistingPrompt(false)}
+        />
+      ) : null}
+
       <p className="text-xs font-medium text-[#8d8f87]">
         Step 1 of 2 · {template.categoryName || "Invitation"}
       </p>
