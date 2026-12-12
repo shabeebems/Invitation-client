@@ -144,8 +144,9 @@ export default function RoyalReceptionInvitation({
             onLayoutChange={setCountdownLayout}
             onEventDateChange={(value) => {
               commitEventDate(value, "wedding");
-                }}
-              />
+            }}
+            createdAt={draft.createdAt}
+          />
             ) : null}
 
         {isSectionEnabled(enabled, "couple") ? (

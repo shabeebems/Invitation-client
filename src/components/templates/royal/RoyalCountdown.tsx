@@ -6,10 +6,11 @@ import LayoutPicker, {
   normalizeLayoutId,
   type CountdownLayout,
 } from "@/components/templates/royal/LayoutPicker";
+import { EventDateHint } from "@/components/templates/shared/DatePickerInput";
 import { useCountdown } from "@/components/templates/shared/useCountdown";
 import {
-  EVENT_DATE_TOO_SOON_MESSAGE,
-  isEventDateAllowed,
+  eventDateError,
+  maxDatetimeLocal,
   minDatetimeLocal,
   toDatetimeLocal,
 } from "@/lib/event-date";
@@ -61,6 +62,7 @@ export default function RoyalCountdown({
   field,
   onLayoutChange,
   onEventDateChange,
+  createdAt,
 }: {
   eventDateIso?: string;
   weekday?: string;
@@ -72,6 +74,7 @@ export default function RoyalCountdown({
   field: (key: string, className?: string, multiline?: boolean) => ReactNode;
   onLayoutChange?: (layout: CountdownLayout) => void;
   onEventDateChange?: (value: string) => void;
+  createdAt?: string | null;
 }) {
   const countdown = useCountdown(eventDateIso);
   const [pulse, setPulse] = useState(false);
@@ -80,6 +83,7 @@ export default function RoyalCountdown({
   const dateInputRef = useRef<HTMLInputElement>(null);
   const activeLayout = normalizeLayoutId(layout, COUNTDOWN_LAYOUTS, "classic");
   const minDateTime = minDatetimeLocal();
+  const maxDateTime = maxDatetimeLocal(createdAt);
 
   useEffect(() => {
     if (prevSeconds.current !== countdown.seconds) {
@@ -134,6 +138,7 @@ export default function RoyalCountdown({
               type="datetime-local"
               className="rr-date-picker-input"
               min={minDateTime}
+              max={maxDateTime}
               value={toDatetimeLocal(eventDateIso)}
               inputMode="none"
               autoComplete="off"
@@ -142,8 +147,9 @@ export default function RoyalCountdown({
               onBeforeInput={(event) => event.preventDefault()}
               onChange={(event) => {
                 const next = event.target.value;
-                if (next && !isEventDateAllowed(next)) {
-                  setDateError(EVENT_DATE_TOO_SOON_MESSAGE);
+                const error = next ? eventDateError(next, { createdAt }) : "";
+                if (error) {
+                  setDateError(error);
                   return;
                 }
                 setDateError("");
@@ -159,6 +165,9 @@ export default function RoyalCountdown({
         ) : (
           <p className="rr-date-line font-caps">{dateLine}</p>
         )}
+        {canEditDate ? (
+          <EventDateHint createdAt={createdAt} style={{ color: "#e7d3a4", maxWidth: 360, margin: "8px auto 0" }} />
+        ) : null}
         {dateError ? <p className="rr-date-picker-error font-caps">{dateError}</p> : null}
       </div>
     );

@@ -31,7 +31,7 @@ import {
   clampText,
   maxForContentField,
 } from "@/lib/content-limits";
-import { isEventDateAllowed, partsFromEventDate, toEventDateIso } from "@/lib/event-date";
+import { eventDateError, partsFromEventDate, toEventDateIso } from "@/lib/event-date";
 import { prepareImageForUpload } from "@/lib/prepare-image-upload";
 import { loadSession } from "@/lib/session";
 import {
@@ -526,8 +526,10 @@ export function useInvitationEditor({
       return false;
     }
 
-    if (!isEventDateAllowed(value)) {
+    const dateError = eventDateError(value, { createdAt: draftRef.current.createdAt });
+    if (dateError) {
       setStatus("error");
+      setStatusMessage(dateError);
       return false;
     }
 

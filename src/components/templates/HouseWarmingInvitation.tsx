@@ -201,6 +201,7 @@ export default function HouseWarmingInvitation({
               onEventDateChange={(value) => {
                 commitEventDate(value, "house");
               }}
+              createdAt={draft.createdAt}
             />
           ) : null}
 

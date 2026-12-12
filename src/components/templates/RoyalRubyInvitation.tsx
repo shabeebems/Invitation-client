@@ -222,6 +222,7 @@ export default function RoyalRubyInvitation({
             field={field}
             onLayoutChange={setCountdownLayout}
             onEventDateChange={(value) => commitEventDate(value, "wedding")}
+            createdAt={draft.createdAt}
           />
         ) : null}
 

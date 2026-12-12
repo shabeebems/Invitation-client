@@ -349,6 +349,7 @@ export default function RubyCountdown({
   field,
   onLayoutChange,
   onEventDateChange,
+  createdAt,
 }: {
   editing: boolean;
   layout?: string;
@@ -356,6 +357,7 @@ export default function RubyCountdown({
   field: (key: string, className?: string, multiline?: boolean) => ReactNode;
   onLayoutChange?: (layout: RubyCountdownLayout) => void;
   onEventDateChange?: (value: string) => void;
+  createdAt?: string | null;
 }) {
   const activeLayout = normalizeLayoutId(layout, RUBY_COUNTDOWN_LAYOUTS, "gold-rings");
   const dateText = formatEventDate(eventDateIso);
@@ -370,6 +372,7 @@ export default function RubyCountdown({
         <DatePickerInput
           value={toDatetimeLocal(eventDateIso)}
           onChange={onEventDateChange}
+          createdAt={createdAt}
           aria-label="Choose event date and time"
         />
       </label>

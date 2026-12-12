@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
 import { AureliaLotus, Reveal } from "@/components/templates/aurelia/AureliaDecor";
 import { useCountdown } from "@/components/templates/shared/useCountdown";
-import DatePickerInput from "@/components/templates/shared/DatePickerInput";
+import DatePickerInput, { EventDateHint } from "@/components/templates/shared/DatePickerInput";
 import {
   AURELIA_COUNTDOWN_LAYOUTS,
   type AureliaCountdownLayout,
@@ -34,6 +34,7 @@ export default function AureliaCountdown({
   field,
   onLayoutChange,
   onEventDateChange,
+  createdAt,
 }: {
   editing: boolean;
   layout?: string;
@@ -41,6 +42,7 @@ export default function AureliaCountdown({
   field: (key: string, className?: string, multiline?: boolean) => ReactNode;
   onLayoutChange?: (layout: AureliaCountdownLayout) => void;
   onEventDateChange?: (value: string) => void;
+  createdAt?: string | null;
 }) {
   const activeLayout = normalizeLayoutId(layout, AURELIA_COUNTDOWN_LAYOUTS, "tabular-quartet");
   const count = useCountdown(eventDateIso);
@@ -59,6 +61,8 @@ export default function AureliaCountdown({
       <DatePickerInput
         value={toDatetimeLocal(eventDateIso)}
         onChange={onEventDateChange}
+        createdAt={createdAt}
+        hint={!lined}
         aria-label="Choose event date and time"
       />
     );
@@ -66,11 +70,14 @@ export default function AureliaCountdown({
       <label className={className}>
         Event date
         {lined ? (
-          <span className="au-cx-date-row">
-            <i aria-hidden="true" />
-            {input}
-            <i aria-hidden="true" />
-          </span>
+          <>
+            <span className="au-cx-date-row">
+              <i aria-hidden="true" />
+              {input}
+              <i aria-hidden="true" />
+            </span>
+            <EventDateHint createdAt={createdAt} />
+          </>
         ) : (
           input
         )}

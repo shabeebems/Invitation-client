@@ -61,6 +61,7 @@ export default function CreamCountdown({
   onLayoutChange,
   onEventDateChange,
   onChangeImage,
+  createdAt,
 }: {
   editing: boolean;
   layout?: string;
@@ -70,6 +71,7 @@ export default function CreamCountdown({
   onLayoutChange?: (layout: CreamCountdownLayout) => void;
   onEventDateChange?: (value: string) => void;
   onChangeImage?: (file: File) => void;
+  createdAt?: string | null;
 }) {
   const activeLayout = normalizeLayoutId(layout, CREAM_COUNTDOWN_LAYOUTS, "rose-band");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -109,6 +111,7 @@ export default function CreamCountdown({
         <DatePickerInput
           value={toDatetimeLocal(eventDateIso)}
           onChange={onEventDateChange}
+          createdAt={createdAt}
           aria-label="Choose event date and time"
         />
       </label>

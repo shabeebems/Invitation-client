@@ -224,6 +224,7 @@ export default function AureliaNocturneInvitation({
             field={field}
             onLayoutChange={setCountdownLayout}
             onEventDateChange={(value) => commitEventDate(value, "wedding")}
+            createdAt={draft.createdAt}
           />
         ) : null}
 

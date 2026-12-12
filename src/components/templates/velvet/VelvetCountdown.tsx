@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
+import { EventDateHint } from "@/components/templates/shared/DatePickerInput";
 import { useCountdown } from "@/components/templates/shared/useCountdown";
 import {
   VelvetCdDivider,
@@ -17,8 +18,8 @@ import {
   type VelvetCountdownLayout,
 } from "@/components/templates/velvet/velvet-layouts";
 import {
-  EVENT_DATE_TOO_SOON_MESSAGE,
-  isEventDateAllowed,
+  eventDateError,
+  maxDatetimeLocal,
   minDatetimeLocal,
   toDatetimeLocal,
 } from "@/lib/event-date";
@@ -51,6 +52,7 @@ export default function VelvetCountdown({
   field,
   onLayoutChange,
   onEventDateChange,
+  createdAt,
 }: {
   eventDateIso?: string;
   layout?: string;
@@ -58,6 +60,7 @@ export default function VelvetCountdown({
   field: (key: string, className?: string, multiline?: boolean) => ReactNode;
   onLayoutChange?: (layout: VelvetCountdownLayout) => void;
   onEventDateChange?: (value: string) => void;
+  createdAt?: string | null;
 }) {
   const countdown = useCountdown(eventDateIso);
   const [dateError, setDateError] = useState("");
@@ -74,6 +77,7 @@ export default function VelvetCountdown({
     VELVET_COUNTDOWN_LAYOUT_ALIASES
   );
   const minDateTime = minDatetimeLocal();
+  const maxDateTime = maxDatetimeLocal(createdAt);
   const pickerDark = DARK_LAYOUTS.includes(activeLayout);
   const showHex = activeLayout === "lantern-hex";
   const showHeart = activeLayout === "lantern-hex";
@@ -125,6 +129,7 @@ export default function VelvetCountdown({
         type="datetime-local"
         className="vh-cd-date-input"
         min={minDateTime}
+        max={maxDateTime}
         value={toDatetimeLocal(eventDateIso || "")}
         inputMode="none"
         autoComplete="off"
@@ -133,13 +138,18 @@ export default function VelvetCountdown({
         onBeforeInput={(event) => event.preventDefault()}
         onChange={(event) => {
           const value = event.target.value;
-          if (!isEventDateAllowed(value)) {
-            setDateError(EVENT_DATE_TOO_SOON_MESSAGE);
+          const error = eventDateError(value, { createdAt });
+          if (error) {
+            setDateError(error);
             return;
           }
           setDateError("");
           onEventDateChange?.(value);
         }}
+      />
+      <EventDateHint
+        createdAt={createdAt}
+        style={{ maxWidth: 360, margin: "8px auto 0", color: pickerDark ? "#f3e8cd" : undefined }}
       />
       {dateError ? <p className="vh-cd-date-error">{dateError}</p> : null}
     </div>

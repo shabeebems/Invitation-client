@@ -419,6 +419,7 @@ export default function CreamEditorialInvitation({
             onLayoutChange={setCountdownLayout}
             onEventDateChange={(value) => commitEventDate(value, "wedding")}
             onChangeImage={(file) => changeImage(file, "countdown")}
+            createdAt={draft.createdAt}
           />
         ) : null}
 

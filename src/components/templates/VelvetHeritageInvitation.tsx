@@ -137,6 +137,7 @@ export default function VelvetHeritageInvitation({
             field={field}
             onLayoutChange={setCountdownLayout}
             onEventDateChange={(value) => commitEventDate(value, "wedding")}
+            createdAt={draft.createdAt}
           />
         ) : null}
 

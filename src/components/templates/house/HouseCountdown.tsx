@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { EventDateHint } from "@/components/templates/shared/DatePickerInput";
 import LayoutPicker, { normalizeLayoutId } from "@/components/templates/shared/LayoutPicker";
 import {
   CalendarIcon,
@@ -15,8 +16,8 @@ import {
   type HouseCountdownLayout,
 } from "@/components/templates/house/house-layouts";
 import {
-  EVENT_DATE_TOO_SOON_MESSAGE,
-  isEventDateAllowed,
+  eventDateError,
+  maxDatetimeLocal,
   minDatetimeLocal,
   partsFromEventDate,
   toDatetimeLocal,
@@ -116,14 +117,18 @@ function MetaChip({
 function TapToChangeButton({
   dateInputRef,
   minDateTime,
+  maxDateTime,
   eventDateIso,
+  createdAt,
   onEventDateChange,
   setDateError,
   openDatePicker,
 }: {
   dateInputRef: React.RefObject<HTMLInputElement | null>;
   minDateTime: string;
+  maxDateTime: string;
   eventDateIso?: string;
+  createdAt?: string | null;
   onEventDateChange?: (value: string) => void;
   setDateError: (err: string) => void;
   openDatePicker: () => void;
@@ -143,6 +148,7 @@ function TapToChangeButton({
         type="datetime-local"
         className="absolute inset-0 z-[2] h-full w-full cursor-pointer opacity-[0.011]"
         min={minDateTime}
+        max={maxDateTime}
         value={toDatetimeLocal(eventDateIso)}
         inputMode="none"
         autoComplete="off"
@@ -151,8 +157,9 @@ function TapToChangeButton({
         onBeforeInput={(event) => event.preventDefault()}
         onChange={(event) => {
           const next = event.target.value;
-          if (next && !isEventDateAllowed(next)) {
-            setDateError(EVENT_DATE_TOO_SOON_MESSAGE);
+          const error = next ? eventDateError(next, { createdAt }) : "";
+          if (error) {
+            setDateError(error);
             return;
           }
           setDateError("");
@@ -484,6 +491,7 @@ export default function HouseCountdown({
   layout,
   onLayoutChange,
   onEventDateChange,
+  createdAt,
 }: {
   field: (key: string, className?: string, multiline?: boolean) => ReactNode;
   editing: boolean;
@@ -495,11 +503,13 @@ export default function HouseCountdown({
   layout?: string;
   onLayoutChange?: (layout: HouseCountdownLayout) => void;
   onEventDateChange?: (value: string) => void;
+  createdAt?: string | null;
 }) {
   const countdown = useCountdown(eventDateIso || "");
   const [dateError, setDateError] = useState("");
   const dateInputRef = useRef<HTMLInputElement>(null);
   const minDateTime = minDatetimeLocal();
+  const maxDateTime = maxDatetimeLocal(createdAt);
   const canEditDate = Boolean(editing && onEventDateChange);
 
   function openDatePicker() {
@@ -550,7 +560,9 @@ export default function HouseCountdown({
     <TapToChangeButton
       dateInputRef={dateInputRef}
       minDateTime={minDateTime}
+      maxDateTime={maxDateTime}
       eventDateIso={eventDateIso}
+      createdAt={createdAt}
       onEventDateChange={onEventDateChange}
       setDateError={setDateError}
       openDatePicker={openDatePicker}
@@ -624,6 +636,12 @@ export default function HouseCountdown({
 
       <div className="relative z-[1]">
         {meta}
+        {editing && onEventDateChange ? (
+          <EventDateHint
+            createdAt={createdAt}
+            style={{ maxWidth: 380, margin: "-1rem auto 1.5rem", color: "var(--color-terracotta-dark)" }}
+          />
+        ) : null}
         {dateError ? (
           <p className="mt-[-1rem] mb-6 text-center text-[0.78rem] font-medium text-rose-700 sm:text-[0.84rem]">
             {dateError}

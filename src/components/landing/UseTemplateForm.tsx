@@ -13,9 +13,10 @@ import {
 } from "@/lib/api";
 import { cormorant } from "@/lib/fonts";
 import {
-  EVENT_DATE_TOO_SOON_MESSAGE,
+  eventDateError,
+  eventDateRangeHint,
   formatEventDateDisplay,
-  isEventDateAllowed,
+  maxDatetimeLocal,
   minDatetimeLocal,
   partsFromEventDate,
 } from "@/lib/event-date";
@@ -163,6 +164,7 @@ function EventDateField({
         required={required}
         type="datetime-local"
         min={minDatetimeLocal()}
+        max={maxDatetimeLocal()}
         value={value}
         inputMode="none"
         autoComplete="off"
@@ -174,6 +176,9 @@ function EventDateField({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full opacity-0"
       />
+      <span className="mt-1 block text-[11px] font-normal leading-tight text-[#8d8f87]">
+        {eventDateRangeHint()}
+      </span>
     </span>
   );
 }
@@ -235,9 +240,12 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
   }
 
   function setEventDate(value: string) {
-    if (value && !isEventDateAllowed(value)) {
-      setError(EVENT_DATE_TOO_SOON_MESSAGE);
-      return;
+    if (value) {
+      const dateError = eventDateError(value);
+      if (dateError) {
+        setError(dateError);
+        return;
+      }
     }
 
     setError("");
@@ -268,9 +276,12 @@ export default function UseTemplateForm({ template }: { template: InvitationTemp
       }
     }
 
-    if (details.eventDateIso && !isEventDateAllowed(details.eventDateIso)) {
-      setError(EVENT_DATE_TOO_SOON_MESSAGE);
-      return;
+    if (details.eventDateIso) {
+      const dateError = eventDateError(details.eventDateIso);
+      if (dateError) {
+        setError(dateError);
+        return;
+      }
     }
 
     if (!isValidPhone(String(details.contactPhone || "").trim())) {
