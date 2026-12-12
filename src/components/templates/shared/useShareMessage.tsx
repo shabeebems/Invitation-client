@@ -1,15 +1,27 @@
 "use client";
 
-import { useEffect, useState, type MouseEvent } from "react";
-import { isInvitationLive, type InvitationTemplate } from "@/lib/api";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { imageUrl, isInvitationLive, type InvitationTemplate, type TemplateImage } from "@/lib/api";
 import {
   invitationShareUrl,
-  openWhatsAppShare,
+  loadShareImage,
   resolveShareMessage,
+  shareInvitationOnWhatsApp,
   whatsappShareHref,
   withInvitationLink,
 } from "@/lib/share-message";
 import ShareMessageModal from "./ShareMessageModal";
+
+/** Main photo attached to the share: the hero, else the first useful photo. */
+function shareImageUrl(images: TemplateImage[] | undefined) {
+  for (const slot of ["hero", "heroAlt", "couple", "envelope", "countdown"]) {
+    const url = imageUrl(images, slot);
+    if (url) {
+      return url;
+    }
+  }
+  return "";
+}
 
 /**
  * WhatsApp share for an invitation: guests open WhatsApp with the message and link,
@@ -38,6 +50,25 @@ export function useShareMessage({
     setShareUrl(invitationShareUrl(draft));
   }, [draft.slug, draft.source, draft.paymentStatus, draft.isPublished]);
 
+  const photoUrl = shareImageUrl(draft.images);
+  const imageFile = useRef<File | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    imageFile.current = null;
+    if (!live || editing || !photoUrl) {
+      return;
+    }
+    void loadShareImage(photoUrl).then((file) => {
+      if (!cancelled) {
+        imageFile.current = file;
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [live, editing, photoUrl]);
+
   function onClick(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
 
@@ -53,7 +84,8 @@ export function useShareMessage({
       return;
     }
 
-    openWhatsAppShare(withInvitationLink(message, url));
+    // The photo is prefetched so navigator.share still runs inside the tap gesture.
+    void shareInvitationOnWhatsApp(withInvitationLink(message, url), imageFile.current);
   }
 
   const modal = open ? (

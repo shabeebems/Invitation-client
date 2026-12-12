@@ -157,3 +157,51 @@ export function whatsappShareHref(message: string) {
 export function openWhatsAppShare(message: string) {
   window.open(whatsappShareHref(message), "_blank", "noopener,noreferrer");
 }
+
+/** Phones/tablets only — desktop browsers keep the plain WhatsApp link. */
+function canShareFilesNatively() {
+  if (typeof navigator === "undefined" || typeof navigator.canShare !== "function") {
+    return false;
+  }
+  return typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+}
+
+/** Download the invitation photo as a File so it can be attached to a native share. */
+export async function loadShareImage(url: string): Promise<File | null> {
+  if (!url || !canShareFilesNatively()) {
+    return null;
+  }
+
+  try {
+    const response = await fetch(url, { mode: "cors" });
+    if (!response.ok) {
+      return null;
+    }
+    const blob = await response.blob();
+    const type = blob.type || "image/jpeg";
+    const extension = type.split("/")[1]?.split("+")[0] || "jpg";
+    const file = new File([blob], `invitation.${extension}`, { type });
+    return navigator.canShare({ files: [file] }) ? file : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Share the invitation photo together with the message. Opens the phone's share sheet
+ * (pick WhatsApp) with the image attached and the text as its caption.
+ * Falls back to the plain WhatsApp text link when files cannot be shared.
+ */
+export async function shareInvitationOnWhatsApp(message: string, image: File | null) {
+  if (image) {
+    try {
+      await navigator.share({ files: [image], text: message });
+      return;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") {
+        return;
+      }
+    }
+  }
+  openWhatsAppShare(message);
+}
